@@ -177,6 +177,13 @@ started, the brands on the scoreboard now, and the signup form, with no
 banner. The page, its OG image and the home card never show "Day 0" or
 unpublished numbers.
 
+Once the latest day in `days` is `end`, the tracker is final (`isFinal` in
+`src/lib/tracker.ts`): the page, its OG image, the home card and the tracker
+index say "Final" in place of "Day N of M", use the past tense and drop
+"updated daily". Nothing else changes and the file is not edited: it stays in
+the repo as that year's record. `/tracker/` lists every tracker, newest
+first, so a finished one stays reachable after `CURRENT_TRACKER` moves on.
+
 ```yaml
 ---
 slug: black-friday-2026

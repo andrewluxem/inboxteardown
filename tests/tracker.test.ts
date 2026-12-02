@@ -6,13 +6,16 @@ import {
   earliestMention,
   firstMentionRows,
   firstUpdate,
+  isFinal,
   launchGrid,
   preStartLabel,
   preStartNote,
   showsData,
   startedDefinition,
+  trackerHeadline,
   unknownTrackerBrands,
 } from '../src/lib/tracker';
+import { frontmatter } from './helpers';
 
 describe('Black Friday dates', () => {
   it('is the day after the fourth Thursday of November, with Cyber Monday 3 days later', () => {
@@ -94,6 +97,31 @@ describe('day label', () => {
     expect(showsData(t)).toBe(true);
     expect(dayLabel(t.start, t)).toBe('Day 3 of 29');
     expect(dayLabel(t.start, { ...t, days: [] })).toBe('First update Nov 3');
+  });
+  it('is "Final" once the last day is in, and only then', () => {
+    const live = { ...base, published: true, days };
+    expect(isFinal(live)).toBe(false);
+    expect(trackerHeadline(live)).toEqual({ count: '1 of 3', rest: 'brands have started Black Friday' });
+    const lastDay = { date: '2026-11-30', launched_cumulative: 2, sends: 9, sends_vs_baseline: 50 };
+    const done = { ...live, days: [...days, lastDay] };
+    expect(isFinal(done)).toBe(true);
+    expect(dayLabel(done.start, done)).toBe('Final');
+    expect(trackerHeadline(done)).toEqual({ count: '2 of 3', rest: 'brands started Black Friday' });
+    // Unpublished data is never final, and neither is no tracker at all.
+    expect(isFinal({ ...done, published: false })).toBe(false);
+    expect(isFinal(undefined)).toBe(false);
+  });
+});
+
+describe('the Black Friday 2026 record', () => {
+  // The finished tracker stays in the repo as the 2026 record for later
+  // comparison. Nothing writes this file any more; a change to it should be
+  // deliberate.
+  const t: Tracker = trackerSchema.parse(frontmatter(new URL('../src/content/tracker/black-friday-2026.md', import.meta.url).pathname));
+  it('is complete and final: every day from Nov 2 to Nov 30', () => {
+    expect(isFinal(t)).toBe(true);
+    expect(t.days.map((d) => d.date)).toEqual(launchGrid('2026-11-02', '2026-11-30').calendar);
+    expect(dayLabel(t.start, t)).toBe('Final');
   });
 });
 

@@ -8,7 +8,7 @@ import { brandSlugs } from '../lib/brands';
 import { getAllEmails } from '../lib/content';
 import { formatDateTimeMT, formatMedium, formatShort } from '../lib/dates';
 import { ogPath } from '../lib/og';
-import { dayLabel, earliestMention, firstMentionRows, launchGrid, preStartLabel, preStartNote, startedDefinition, trackerProgress } from '../lib/tracker';
+import { dayLabel, earliestMention, firstMentionRows, isFinal, launchGrid, preStartLabel, preStartNote, startedDefinition, trackerHeadline, trackerProgress } from '../lib/tracker';
 import { median } from '../lib/scoring';
 import type { Tracker } from '../lib/schemas';
 
@@ -33,12 +33,20 @@ const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}
 const catMax = Math.max(1, ...t.categories.map((c) => Math.abs(c.sends_vs_baseline)));
 const categories = [...t.categories].sort((a, b) => b.sends_vs_baseline - a.sends_vs_baseline);
 const updated = t.updated_at ? formatDateTimeMT(t.updated_at) : latest ? formatMedium(latest.date) : 'not yet';
+// Once the last day is in, the page is that year's record: no day count, no "updated daily".
+const final = isFinal(t);
+const headline = trackerHeadline(t);
+const range = `${formatShort(t.start)} to ${final ? formatMedium(t.end) : formatShort(t.end)}`;
+const description = final
+  ? `${launched} of ${t.cohort_size} tracked brands started Black Friday email, ${range}. Final results.`
+  : `${launched} of ${t.cohort_size} tracked brands have started Black Friday email. Updated daily.`;
 ---
-<Base title={t.title} description={`${launched} of ${t.cohort_size} tracked brands have started Black Friday email. Updated daily.`} ogImage={ogPath.tracker(t.slug)}>
-  <p class="eyebrow num">{t.title} · {dayLabel(t.start, t)} · Updated {updated}</p>
-  <h1 class="display bf-h1"><span class="accent">{launched} of {t.cohort_size}</span> brands have started Black Friday</h1>
-  <p class="lede bf-lede">Cohort of {t.cohort_size} brands, frozen {formatMedium(t.cohort_frozen)}. Tracking runs {formatShort(t.start)} to {formatShort(t.end)}.</p>
+<Base title={t.title} description={description} ogImage={ogPath.tracker(t.slug)}>
+  <p class="eyebrow num">{t.title} · {dayLabel(t.start, t)} · {final ? range : `Updated ${updated}`}</p>
+  <h1 class="display bf-h1"><span class="accent">{headline.count}</span> {headline.rest}</h1>
+  <p class="lede bf-lede">Cohort of {t.cohort_size} brands, frozen {formatMedium(t.cohort_frozen)}. Tracking {final ? 'ran' : 'runs'} {formatShort(t.start)} to {formatShort(t.end)}.</p>
   <p class="bf-def">{startedDefinition()} {preStartNote(t.start)}</p>
+  {final && <p class="bf-def">This tracker is closed. Its numbers stay here as the {t.end.slice(0, 4)} record. <a href="/tracker/">All trackers</a></p>}
 
   <dl class="bf-stats">
     <div class="card stat">

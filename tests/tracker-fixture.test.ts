@@ -94,6 +94,14 @@ describe('build with the fixture in place', () => {
     expect(read('watchlist/index.html')).toMatch(/<input type="hidden" name="source" value="\/watchlist\/"/);
   });
 
+  it('lists the tracker on the tracker index, also in its pre-start state', () => {
+    const html = read('tracker/index.html');
+    expect(html).toContain('href="/tracker/black-friday-2026/"');
+    expect(html).toContain('First update Nov 3');
+    for (const leak of ['Day 3', '3 of 4', 'Final']) expect(html, leak).not.toContain(leak);
+    expect(read('sitemap-0.xml')).toContain('<loc>https://www.inboxteardown.com/tracker/</loc>');
+  });
+
   it('builds the tracker OG image', () => {
     expect(existsSync(join(dist, 'og/tracker/black-friday-2026.png'))).toBe(true);
   });

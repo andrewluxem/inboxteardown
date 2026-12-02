@@ -3,7 +3,7 @@ import { CURRENT_TRACKER, CURRENT_TRACKER_START, getTrackers } from '../../../li
 import { formatShort } from '../../../lib/dates';
 import { pngResponse, renderOgPng } from '../../../lib/og';
 import type { Tracker } from '../../../lib/schemas';
-import { dayLabel, firstUpdate, showsData, trackerProgress } from '../../../lib/tracker';
+import { dayLabel, firstUpdate, showsData, trackerHeadline } from '../../../lib/tracker';
 
 // One image per tracker page, including the pre-start page built while the
 // current tracker has no content file. Until data may be shown (published
@@ -30,11 +30,11 @@ export async function GET({ props }: APIContext<{ tracker?: Tracker }>) {
       }),
     );
   }
-  const { launched } = trackerProgress(t);
+  const { count, rest } = trackerHeadline(t);
   return pngResponse(
     await renderOgPng({
       eyebrow: `${t.title} · ${dayLabel(start, t)}`,
-      headline: [{ text: `${launched} of ${t.cohort_size}`, accent: true }, { text: 'brands have started Black Friday' }],
+      headline: [{ text: count, accent: true }, { text: rest }],
     }),
   );
 }

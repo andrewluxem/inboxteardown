@@ -39,11 +39,36 @@ export function firstUpdate(start: string): string {
   return addDays(start, 1);
 }
 
-/** "First update Nov 3" until data may be shown, then "Day 3 of 29". Never "Day 0". */
+/**
+ * True once the tracker has its last day: its data may be shown and the
+ * latest day is `end`. Nothing is added after that, so every surface (page,
+ * OG image, home card, tracker index) reads as a finished record: "Final",
+ * past tense, no "updated daily". The file itself is unchanged; it stays in
+ * the repo as that year's record.
+ */
+export function isFinal(t: Tracker | undefined): boolean {
+  return !!t && showsData(t) && trackerProgress(t).latest?.date === t.end;
+}
+
+/** "First update Nov 3" until data may be shown, then "Day 3 of 29", then "Final". Never "Day 0". */
 export function dayLabel(start: string, t?: Tracker): string {
   if (!t || !showsData(t)) return `First update ${formatShort(firstUpdate(start))}`;
+  if (isFinal(t)) return 'Final';
   const { dayN, totalDays } = trackerProgress(t);
   return `Day ${dayN} of ${totalDays}`;
+}
+
+/**
+ * The headline in two parts, "44 of 46" and "brands have started Black
+ * Friday" ("brands started Black Friday" once final), shared by the page,
+ * its OG image and the tracker index.
+ */
+export function trackerHeadline(t: Tracker): { count: string; rest: string } {
+  const { launched } = trackerProgress(t);
+  return {
+    count: `${launched} of ${t.cohort_size}`,
+    rest: isFinal(t) ? 'brands started Black Friday' : 'brands have started Black Friday',
+  };
 }
 
 /**
