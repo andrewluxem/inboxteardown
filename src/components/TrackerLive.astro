@@ -8,7 +8,7 @@ import { brandSlugs } from '../lib/brands';
 import { getAllEmails } from '../lib/content';
 import { formatDateTimeMT, formatMedium, formatShort } from '../lib/dates';
 import { ogPath } from '../lib/og';
-import { dayLabel, earliestMention, firstMentionRows, launchGrid, preStartLabel, preStartNote, startedDefinition, trackerProgress } from '../lib/tracker';
+import { dayLabel, earliestMention, firstMentionRows, isFinal, launchGrid, preStartLabel, preStartNote, seasonSummary, startedDefinition, trackerHeadline, trackerProgress } from '../lib/tracker';
 import { median } from '../lib/scoring';
 import type { Tracker } from '../lib/schemas';
 
@@ -33,28 +33,86 @@ const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}
 const catMax = Math.max(1, ...t.categories.map((c) => Math.abs(c.sends_vs_baseline)));
 const categories = [...t.categories].sort((a, b) => b.sends_vs_baseline - a.sends_vs_baseline);
 const updated = t.updated_at ? formatDateTimeMT(t.updated_at) : latest ? formatMedium(latest.date) : 'not yet';
+// Once the last day is in, the page is that year's record: no day count, no "updated daily".
+const final = isFinal(t);
+const headline = trackerHeadline(t);
+const range = `${formatShort(t.start)} to ${final ? formatMedium(t.end) : formatShort(t.end)}`;
+const year = t.end.slice(0, 4);
+// The wrap-up: whole-season figures, shown only once the tracker is final.
+const season = final ? seasonSummary(t) : undefined;
+const count = (n: number) => n.toLocaleString('en-US');
+// "A", "A and B", or "A, B and 3 more".
+const lastNames = season?.last?.brands ?? [];
+const lastBrands = lastNames.length <= 2 ? lastNames.join(' and ') : `${lastNames.slice(0, 2).join(', ')} and ${lastNames.length - 2} more`;
+const peakIsBlackFriday = !!season?.peak && season.peak.date === season.blackFriday?.date;
+const description = season
+  ? `Black Friday ${year} has wrapped up. ${launched} of ${t.cohort_size} tracked brands ran Black Friday email and sent ${count(season.totalSends)} emails, ${range}. Final results.`
+  : `${launched} of ${t.cohort_size} tracked brands have started Black Friday email. Updated daily.`;
 ---
-<Base title={t.title} description={`${launched} of ${t.cohort_size} tracked brands have started Black Friday email. Updated daily.`} ogImage={ogPath.tracker(t.slug)}>
-  <p class="eyebrow num">{t.title} · {dayLabel(t.start, t)} · Updated {updated}</p>
-  <h1 class="display bf-h1"><span class="accent">{launched} of {t.cohort_size}</span> brands have started Black Friday</h1>
-  <p class="lede bf-lede">Cohort of {t.cohort_size} brands, frozen {formatMedium(t.cohort_frozen)}. Tracking runs {formatShort(t.start)} to {formatShort(t.end)}.</p>
+<Base title={t.title} description={description} ogImage={ogPath.tracker(t.slug)}>
+  <p class="eyebrow num">{t.title} · {dayLabel(t.start, t)} · {final ? range : `Updated ${updated}`}</p>
+  <h1 class="display bf-h1"><span class="accent">{headline.count}</span> {headline.rest}</h1>
+  {season ? (
+    <p class="lede bf-lede">Black Friday {year} has wrapped up. {launched} of the {t.cohort_size} brands we track ran Black Friday email, and together they sent {count(season.totalSends)} campaign emails from {formatShort(t.start)} to {formatShort(t.end)}.</p>
+  ) : (
+    <p class="lede bf-lede">Cohort of {t.cohort_size} brands, frozen {formatMedium(t.cohort_frozen)}. Tracking runs {formatShort(t.start)} to {formatShort(t.end)}.</p>
+  )}
   <p class="bf-def">{startedDefinition()} {preStartNote(t.start)}</p>
+  {final && <p class="bf-def">This tracker is closed. The cohort of {t.cohort_size} brands was frozen {formatMedium(t.cohort_frozen)}, and these numbers stay here as the {year} record. <a href="/tracker/">All trackers</a></p>}
 
-  <dl class="bf-stats">
+  <dl class:list={['bf-stats', { 'bf-stats--season': !!season }]}>
     <div class="card stat">
       <dt class="eyebrow label">Earliest mention</dt>
       <dd class="value">{earliest ? earliest.label : 'None yet'}</dd>
       {earliest && <dd class="stat-sub">{earliest.brand}</dd>}
     </div>
-    <div class="card stat">
-      <dt class="eyebrow label">Sends vs. baseline</dt>
-      <dd class="value">{latest ? signed(latest.sends_vs_baseline) : 'n/a'}</dd>
-      {latest && <dd class="stat-sub">{latest.sends} sends on {formatShort(latest.date)}</dd>}
-    </div>
+    {season ? (
+      <Fragment>
+        <div class="card stat">
+          <dt class="eyebrow label">Emails sent</dt>
+          <dd class="value">{count(season.totalSends)}</dd>
+          <dd class="stat-sub">{season.sendsPerDay} a day over {season.dayCount} days, {signed(season.avgVsBaseline)} vs. baseline</dd>
+        </div>
+        {season.peak && (
+          <div class="card stat">
+            <dt class="eyebrow label">Biggest day</dt>
+            <dd class="value">{formatShort(season.peak.date)}</dd>
+            <dd class="stat-sub">{season.peak.name ? `${season.peak.name}: ` : ''}{season.peak.sends} sends, {signed(season.peak.sends_vs_baseline)} vs. baseline{!peakIsBlackFriday && season.blackFriday ? `. Black Friday: ${season.blackFriday.sends}` : ''}</dd>
+          </div>
+        )}
+        {season.fiveDays && (
+          <div class="card stat">
+            <dt class="eyebrow label">Thanksgiving to Cyber Monday</dt>
+            <dd class="value">{count(season.fiveDays.sends)}</dd>
+            <dd class="stat-sub">{season.fiveDays.share}% of all sends in 5 of {season.dayCount} days</dd>
+          </div>
+        )}
+        {season.half && (
+          <div class="card stat">
+            <dt class="eyebrow label">Half the cohort by</dt>
+            <dd class="value">{formatShort(season.half.date)}</dd>
+            <dd class="stat-sub">{season.half.launched} of {t.cohort_size} started{season.half.daysBefore > 0 ? `, ${season.half.daysBefore} days before Black Friday` : ''}</dd>
+          </div>
+        )}
+        {season.last && (
+          <div class="card stat">
+            <dt class="eyebrow label">Last to start</dt>
+            <dd class="value">{formatShort(season.last.date)}</dd>
+            <dd class="stat-sub">{lastBrands}{season.last.name ? `, on ${season.last.name}` : ''}</dd>
+          </div>
+        )}
+      </Fragment>
+    ) : (
+      <div class="card stat">
+        <dt class="eyebrow label">Sends vs. baseline</dt>
+        <dd class="value">{latest ? signed(latest.sends_vs_baseline) : 'n/a'}</dd>
+        {latest && <dd class="stat-sub">{latest.sends} sends on {formatShort(latest.date)}</dd>}
+      </div>
+    )}
     <div class="card stat">
       <dt class="eyebrow label">Median headline discount</dt>
       <dd class="value">{medianDiscount !== undefined ? `${medianDiscount}%` : 'n/a'}</dd>
-      <dd class="stat-sub">{discounts.length} of {t.brands.length} brands lead with a % off</dd>
+      <dd class="stat-sub">{discounts.length} of {t.brands.length} brands {final ? 'led' : 'lead'} with a % off</dd>
     </div>
     <div class="card stat">
       <dt class="eyebrow label">Avg score, BF sends</dt>
@@ -143,6 +201,8 @@ const updated = t.updated_at ? formatDateTimeMT(t.updated_at) : latest ? formatM
   .bf-lede { margin-top: 18px; }
   .bf-def { margin-top: 12px; max-width: var(--measure); color: var(--ink-2); }
   .bf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 32px; }
+  /* The wrap-up has eight cards: four across on wide screens so dates stay on one line. */
+  @media (min-width: 900px) { .bf-stats--season { grid-template-columns: repeat(4, 1fr); } }
   .bf-stats .stat { display: flex; flex-direction: column; }
   .bf-stats .label { order: -1; margin-bottom: 6px; }
   .stat-sub { margin-top: 6px; font-size: var(--text-sm); color: var(--muted); }

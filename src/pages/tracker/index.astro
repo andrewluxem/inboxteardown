@@ -1,0 +1,56 @@
+---
+// Every tracker, newest first: the current one (also before its content file
+// exists) and the finished ones, which stay here as that year's record. Each
+// links to its own page; a tracker's data shows here only when its page shows it.
+import Base from '../../layouts/Base.astro';
+import { CURRENT_TRACKER, CURRENT_TRACKER_START, getTrackers } from '../../lib/content';
+import { formatMedium, formatShort } from '../../lib/dates';
+import { dayLabel, firstUpdate, isFinal, showsData, trackerHeadline } from '../../lib/tracker';
+
+const files = (await getTrackers()).map((t) => t.data);
+const rows = files.map((t) => ({
+  slug: t.slug,
+  title: t.title,
+  start: t.start,
+  label: dayLabel(t.start, t),
+  range: `${formatShort(t.start)} to ${formatMedium(t.end)}`,
+  summary: showsData(t)
+    ? `${trackerHeadline(t).count} ${trackerHeadline(t).rest}.${isFinal(t) ? ' Kept as the record for that year.' : ' Updated daily.'}`
+    : `Tracking starts ${formatShort(t.start)}.`,
+}));
+if (!files.some((t) => t.slug === CURRENT_TRACKER)) {
+  rows.push({
+    slug: CURRENT_TRACKER,
+    title: `Black Friday ${CURRENT_TRACKER_START.slice(0, 4)} tracker`,
+    start: CURRENT_TRACKER_START,
+    label: dayLabel(CURRENT_TRACKER_START),
+    range: `From ${formatMedium(CURRENT_TRACKER_START)}`,
+    summary: `Tracking starts ${formatShort(CURRENT_TRACKER_START)}. First update ${formatShort(firstUpdate(CURRENT_TRACKER_START))}.`,
+  });
+}
+rows.sort((a, b) => b.start.localeCompare(a.start));
+---
+<Base title="Trackers" description="Every Inbox Teardown tracker: the one running now and the finished ones, kept as the record.">
+  <p class="eyebrow">Trackers</p>
+  <h1 class="display trk-title">Seasonal trackers</h1>
+  <p class="lede">One retail moment at a time, measured across a fixed set of brands in our inbox. Finished trackers stay here unchanged.</p>
+  <ol class="trk-list">
+    {rows.map((r) => (
+      <li class="trk-item">
+        <p class="eyebrow num">{r.label} · {r.range}</p>
+        <h2 class="display trk-h"><a href={`/tracker/${r.slug}/`}>{r.title}</a></h2>
+        <p class="trk-sum">{r.summary}</p>
+      </li>
+    ))}
+  </ol>
+</Base>
+<style>
+  .trk-title { margin-top: 12px; }
+  .lede { margin-top: 16px; }
+  .trk-list { list-style: none; padding: 0; margin-top: 40px; border-top: 2px solid var(--ink); }
+  .trk-item { padding-block: 24px; border-bottom: 1px solid var(--rule); }
+  .trk-h { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem); margin-top: 8px; }
+  .trk-h a { text-decoration: none; }
+  .trk-h a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+  .trk-sum { margin-top: 10px; color: var(--ink-2); max-width: var(--measure); }
+</style>

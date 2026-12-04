@@ -6,13 +6,17 @@ import {
   earliestMention,
   firstMentionRows,
   firstUpdate,
+  isFinal,
   launchGrid,
   preStartLabel,
   preStartNote,
+  seasonSummary,
   showsData,
   startedDefinition,
+  trackerHeadline,
   unknownTrackerBrands,
 } from '../src/lib/tracker';
+import { frontmatter } from './helpers';
 
 describe('Black Friday dates', () => {
   it('is the day after the fourth Thursday of November, with Cyber Monday 3 days later', () => {
@@ -94,6 +98,66 @@ describe('day label', () => {
     expect(showsData(t)).toBe(true);
     expect(dayLabel(t.start, t)).toBe('Day 3 of 29');
     expect(dayLabel(t.start, { ...t, days: [] })).toBe('First update Nov 3');
+  });
+  it('is "Final" once the last day is in, and only then', () => {
+    const live = { ...base, published: true, days };
+    expect(isFinal(live)).toBe(false);
+    expect(trackerHeadline(live)).toEqual({ count: '1 of 3', rest: 'brands have started Black Friday' });
+    const lastDay = { date: '2026-11-30', launched_cumulative: 2, sends: 9, sends_vs_baseline: 50 };
+    const done = { ...live, days: [...days, lastDay] };
+    expect(isFinal(done)).toBe(true);
+    expect(dayLabel(done.start, done)).toBe('Final');
+    expect(trackerHeadline(done)).toEqual({ count: '2 of 3', rest: 'brands participated in Black Friday' });
+    // Unpublished data is never final, and neither is no tracker at all.
+    expect(isFinal({ ...done, published: false })).toBe(false);
+    expect(isFinal(undefined)).toBe(false);
+  });
+});
+
+describe('the Black Friday 2026 record', () => {
+  // The finished tracker stays in the repo as the 2026 record for later
+  // comparison. Nothing writes this file any more; a change to it should be
+  // deliberate.
+  const t: Tracker = trackerSchema.parse(frontmatter(new URL('../src/content/tracker/black-friday-2026.md', import.meta.url).pathname));
+  it('is complete and final: every day from Nov 2 to Nov 30', () => {
+    expect(isFinal(t)).toBe(true);
+    expect(t.days.map((d) => d.date)).toEqual(launchGrid('2026-11-02', '2026-11-30').calendar);
+    expect(dayLabel(t.start, t)).toBe('Final');
+  });
+  it('sums up the season from the file alone', () => {
+    expect(seasonSummary(t)).toEqual({
+      totalSends: 1808,
+      dayCount: 29,
+      sendsPerDay: 62,
+      avgVsBaseline: 74,
+      peak: { date: '2026-11-30', launched_cumulative: 44, sends: 119, sends_vs_baseline: 231, name: 'Cyber Monday' },
+      blackFriday: { date: '2026-11-27', launched_cumulative: 44, sends: 111, sends_vs_baseline: 209 },
+      fiveDays: { sends: 516, share: 29 },
+      half: { date: '2026-11-15', launched: 23, daysBefore: 12 },
+      last: { date: '2026-11-27', name: 'Black Friday', brands: ['Patagonia', 'e.l.f. Cosmetics'] },
+    });
+  });
+});
+
+describe('season summary', () => {
+  const day = (date: string, launched_cumulative: number, sends: number, sends_vs_baseline: number) => ({ date, launched_cumulative, sends, sends_vs_baseline });
+  const short = { ...trackerSchema.parse(frontmatter(new URL('../src/content/tracker/black-friday-2026.md', import.meta.url).pathname)), cohort_size: 4 };
+  it('leaves out what the days cannot support', () => {
+    // Two days, neither in Thanksgiving week, and the cohort never reaches half.
+    const s = seasonSummary({ ...short, days: [day('2026-11-02', 0, 10, 0), day('2026-11-03', 1, 30, 200)] });
+    expect(s.totalSends).toBe(40);
+    expect(s.sendsPerDay).toBe(20);
+    expect(s.avgVsBaseline).toBe(100);
+    expect(s.peak).toMatchObject({ date: '2026-11-03', sends: 30, name: undefined });
+    expect(s.blackFriday).toBeUndefined();
+    expect(s.fiveDays).toBeUndefined();
+    expect(s.half).toBeUndefined();
+    expect(seasonSummary({ ...short, brands: [], days: [day('2026-11-02', 0, 10, 0)] }).last).toBeUndefined();
+  });
+  it('takes the earlier day when two days tie for the biggest', () => {
+    const s = seasonSummary({ ...short, days: [day('2026-11-26', 2, 50, 10), day('2026-11-27', 4, 50, 10)] });
+    expect(s.peak).toMatchObject({ date: '2026-11-26', name: 'Thanksgiving' });
+    expect(s.half).toEqual({ date: '2026-11-26', launched: 2, daysBefore: 1 });
   });
 });
 
