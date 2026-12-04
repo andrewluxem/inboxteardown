@@ -107,7 +107,7 @@ describe('day label', () => {
     const done = { ...live, days: [...days, lastDay] };
     expect(isFinal(done)).toBe(true);
     expect(dayLabel(done.start, done)).toBe('Final');
-    expect(trackerHeadline(done)).toEqual({ count: '2 of 3', rest: 'brands started Black Friday' });
+    expect(trackerHeadline(done)).toEqual({ count: '2 of 3', rest: 'brands participated in Black Friday' });
     // Unpublished data is never final, and neither is no tracker at all.
     expect(isFinal({ ...done, published: false })).toBe(false);
     expect(isFinal(undefined)).toBe(false);

@@ -92,14 +92,14 @@ export function seasonSummary(t: Tracker) {
 
 /**
  * The headline in two parts, "44 of 46" and "brands have started Black
- * Friday" ("brands started Black Friday" once final), shared by the page,
+ * Friday" ("brands participated in Black Friday" once final), shared by the page,
  * its OG image and the tracker index.
  */
 export function trackerHeadline(t: Tracker): { count: string; rest: string } {
   const { launched } = trackerProgress(t);
   return {
     count: `${launched} of ${t.cohort_size}`,
-    rest: isFinal(t) ? 'brands started Black Friday' : 'brands have started Black Friday',
+    rest: isFinal(t) ? 'brands participated in Black Friday' : 'brands have started Black Friday',
   };
 }
 
