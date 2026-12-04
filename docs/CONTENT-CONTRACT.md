@@ -184,6 +184,13 @@ index say "Final" in place of "Day N of M", use the past tense and drop
 the repo as that year's record. `/tracker/` lists every tracker, newest
 first, so a finished one stays reachable after `CURRENT_TRACKER` moves on.
 
+A final tracker's page opens with the wrap-up: a sentence saying the season
+has wrapped up, and whole-season cards in place of the latest-day card (emails
+sent with the average day against baseline, the biggest day, Thanksgiving to
+Cyber Monday, the day half the cohort had started, the last brands to
+start). All of it is computed from
+the file by `seasonSummary` in `src/lib/tracker.ts`; nothing is hand-entered.
+
 ```yaml
 ---
 slug: black-friday-2026

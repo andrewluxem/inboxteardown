@@ -59,6 +59,38 @@ export function dayLabel(start: string, t?: Tracker): string {
 }
 
 /**
+ * Whole-season figures for a finished tracker, from its file alone: total and
+ * average volume, the biggest day, Black Friday itself, the five days from
+ * Thanksgiving to Cyber Monday, the day half the cohort had started, and
+ * the last brands to start.
+ * Each day's `sends_vs_baseline` is that day's sends against one fixed
+ * baseline, so the mean of the daily figures is the average day against it.
+ */
+export function seasonSummary(t: Tracker) {
+  const { bf, cm } = blackFridayDates(Number(t.end.slice(0, 4)));
+  const thanksgiving = addDays(bf, -1);
+  const names = new Map([[thanksgiving, 'Thanksgiving'], [bf, 'Black Friday'], [cm, 'Cyber Monday']]);
+  const days = t.days;
+  const totalSends = days.reduce((n, d) => n + d.sends, 0);
+  const peak = days.reduce<(typeof days)[number] | undefined>((a, d) => (!a || d.sends > a.sends ? d : a), undefined);
+  const five = days.filter((d) => d.date >= thanksgiving && d.date <= cm);
+  const fiveSends = five.reduce((n, d) => n + d.sends, 0);
+  const half = days.find((d) => d.launched_cumulative * 2 >= t.cohort_size);
+  const lastDate = t.brands.reduce((m, b) => (b.first_mention > m ? b.first_mention : m), '');
+  return {
+    totalSends,
+    dayCount: days.length,
+    sendsPerDay: days.length ? Math.round(totalSends / days.length) : 0,
+    avgVsBaseline: days.length ? Math.round(days.reduce((n, d) => n + d.sends_vs_baseline, 0) / days.length) : 0,
+    peak: peak && { ...peak, name: names.get(peak.date) },
+    blackFriday: days.find((d) => d.date === bf),
+    fiveDays: five.length === 5 ? { sends: fiveSends, share: totalSends ? Math.round((100 * fiveSends) / totalSends) : 0 } : undefined,
+    half: half && { date: half.date, launched: half.launched_cumulative, daysBefore: daysBetween(half.date, bf) },
+    last: lastDate ? { date: lastDate, name: names.get(lastDate), brands: t.brands.filter((b) => b.first_mention === lastDate).map((b) => b.brand).sort() } : undefined,
+  };
+}
+
+/**
  * The headline in two parts, "44 of 46" and "brands have started Black
  * Friday" ("brands started Black Friday" once final), shared by the page,
  * its OG image and the tracker index.
