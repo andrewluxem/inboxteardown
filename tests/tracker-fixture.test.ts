@@ -73,10 +73,12 @@ describe('build with the fixture in place', () => {
   it('is in the sitemap and linked from the nav and the home page', () => {
     expect(read('sitemap-0.xml')).toContain('<loc>https://www.inboxteardown.com/tracker/black-friday-2026/</loc>');
     const nav = (path: string) => read(path).match(/<nav class="nav-desktop"[\s\S]*?<\/nav>/)?.[0] ?? '';
-    for (const page of ['tracker/black-friday-2026/index.html', 'methodology/index.html', 'index.html']) {
-      expect(nav(page), page).toContain('href="/tracker/black-friday-2026/"');
+    // The nav and the home card go to the tracker index, which links each tracker.
+    for (const page of ['tracker/black-friday-2026/index.html', 'tracker/index.html', 'methodology/index.html', 'index.html']) {
+      expect(nav(page), page).toContain('href="/tracker/"');
+      expect(nav(page), page).not.toContain('href="/tracker/black-friday-2026/"');
     }
-    expect(read('index.html')).toContain('See the tracker');
+    expect(read('index.html')).toMatch(/<a class="btn btn--ghost" href="\/tracker\/"[^>]*>See the tracker<\/a>/);
   });
 
   it('renders the pre-start state and none of the unpublished data', () => {
