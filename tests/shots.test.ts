@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { imageSize, shotCaption } from '../src/lib/shots';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { FALLBACK_SIZE, imageSize, remoteSizesOff, screenshotSize, shotCaption } from '../src/lib/shots';
 
 const hex = (h: string) => Uint8Array.from(h.match(/../g)!.map((x) => parseInt(x, 16)));
 
@@ -30,5 +30,32 @@ describe('shotCaption', () => {
     expect(shotCaption({ width: 640, height: 2000 })).toBe(
       "As received, at the email's full width (640px), which is wider than a phone.",
     );
+  });
+});
+
+describe('SHOT_SIZES=offline', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+  it('is off unless the value is exactly "offline"', () => {
+    expect(remoteSizesOff({})).toBe(false);
+    expect(remoteSizesOff({ SHOT_SIZES: '' })).toBe(false);
+    expect(remoteSizesOff({ SHOT_SIZES: '1' })).toBe(false);
+    expect(remoteSizesOff({ SHOT_SIZES: 'offline' })).toBe(true);
+  });
+  it('gives the fallback size for a remote screenshot without any request', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    vi.stubEnv('SHOT_SIZES', 'offline');
+    expect(await screenshotSize('https://example.invalid/shots/2026-12-01/offline-case.webp')).toEqual(FALLBACK_SIZE);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+  it('still asks for the size when the switch is not set', async () => {
+    const fetchSpy = vi.fn().mockRejectedValue(new Error('no network in tests'));
+    vi.stubGlobal('fetch', fetchSpy);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await screenshotSize('https://example.invalid/shots/2026-12-01/online-case.webp')).toEqual(FALLBACK_SIZE);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 });

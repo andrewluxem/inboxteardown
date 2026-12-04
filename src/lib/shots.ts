@@ -68,8 +68,18 @@ export function shotCaption(size: Size): string {
     : 'As received, at phone width.';
 }
 
+/**
+ * True when remote screenshot sizes must not be fetched: SHOT_SIZES=offline.
+ * A build then uses FALLBACK_SIZE for every Blob URL and makes no network
+ * request for them. For builds that only check structure (the tracker fixture
+ * test), where thousands of Range requests add minutes and a timeout risk
+ * without changing what is asserted. Never set it for a production build.
+ */
+export const remoteSizesOff = (env: Record<string, string | undefined> = process.env) => env.SHOT_SIZES === 'offline';
+
 /** The screenshot's pixel size, or FALLBACK_SIZE when it can't be read. */
 export function screenshotSize(ref: string): Promise<Size> {
+  if (!ref.startsWith('/shots/') && remoteSizesOff()) return Promise.resolve(FALLBACK_SIZE);
   let p = cache.get(ref);
   if (!p) {
     p = headerBytes(ref)
