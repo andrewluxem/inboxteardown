@@ -44,10 +44,15 @@ describe('tracker fixtures', () => {
     expect(anyTrackerSchema.parse(frontmatter(FIXTURE))).toEqual(t);
   });
 
-  it('the committed stub is the same tracker with no data', () => {
-    const stub: DeliveryTracker = deliveryTrackerSchema.parse(frontmatter(join(ROOT, TARGET)));
-    expect(stub).toEqual({ ...t, updated_at: undefined, days: [], brands: [], categories: [] });
-    expect(stub.published).toBe(false);
+  it('describes the same tracker as the real file', () => {
+    // Only the fields that never change: the nightly publisher rewrites the
+    // real file's data (and a later PR flips published), and this test runs
+    // in that publish's site checks.
+    const fixed = (x: DeliveryTracker) => {
+      const { slug, kind, title, start, end, cohort_frozen, cohort_size, recorded_since } = x;
+      return { slug, kind, title, start, end, cohort_frozen, cohort_size, recorded_since };
+    };
+    expect(fixed(deliveryTrackerSchema.parse(frontmatter(join(ROOT, TARGET))))).toEqual(fixed(t));
   });
 
   it('a Black Friday file without kind validates exactly as before', () => {
