@@ -49,33 +49,39 @@ describe('auto-pr-scope workflow', () => {
     expect(check('auto/x', ['src/content/scoreboard-old/a.md']).code).toBe(1);
     expect(check('auto/x', ['src/content/scoreboardx.md']).code).toBe(1);
   });
-  it('passes an auto/ PR that changes the Black Friday tracker file, alone or with boards', () => {
-    expect(check('auto/2026-11-03', ['src/content/tracker/black-friday-2026.md']).code).toBe(0);
-    expect(
-      check('auto/2026-11-03', ['src/content/scoreboard/2026-11-03.md', 'src/content/tracker/black-friday-2026.md']).code,
-    ).toBe(0);
+  it('passes an auto/ PR that changes the Christmas delivery tracker file, alone or with boards', () => {
+    expect(check('auto/2026-12-04', ['src/content/tracker/christmas-delivery-2026.md']).code).toBe(0);
+    const r = check('auto/2026-12-04', ['src/content/scoreboard/2026-12-04.md', 'src/content/tracker/christmas-delivery-2026.md']);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain('all 2 changed files are boards or the Christmas delivery tracker file');
+  });
+  it('fails the finished Black Friday 2026 tracker file: it is the record, no bot writes it', () => {
+    const r = check('auto/2026-12-04', ['src/content/scoreboard/2026-12-04.md', 'src/content/tracker/black-friday-2026.md']);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('::error file=src/content/tracker/black-friday-2026.md::');
   });
   it('fails any other tracker path', () => {
     for (const f of [
-      'src/content/tracker/black-friday-2027.md',
+      'src/content/tracker/black-friday-2026.md',
+      'src/content/tracker/christmas-delivery-2027.md',
       'src/content/tracker/.gitkeep',
-      'src/content/tracker/black-friday-2026.md.bak',
-      'src/content/tracker/black-friday-2026xmd',
-      'src/content/tracker/sub/black-friday-2026.md',
-      'xsrc/content/tracker/black-friday-2026.md',
+      'src/content/tracker/christmas-delivery-2026.md.bak',
+      'src/content/tracker/christmas-delivery-2026xmd',
+      'src/content/tracker/sub/christmas-delivery-2026.md',
+      'xsrc/content/tracker/christmas-delivery-2026.md',
     ]) {
-      const r = check('auto/2026-11-03', ['src/content/tracker/black-friday-2026.md', f]);
+      const r = check('auto/2026-12-04', ['src/content/tracker/christmas-delivery-2026.md', f]);
       expect(r.code, f).toBe(1);
       expect(r.out).toContain(`::error file=${f}::`);
     }
   });
   it('fails any other src path next to the tracker file', () => {
-    for (const f of ['src/lib/tracker.ts', 'src/components/TrackerLive.astro', 'src/content/pages/privacy.md', 'src/content/teardowns/a.md']) {
-      expect(check('auto/x', ['src/content/tracker/black-friday-2026.md', f]).code, f).toBe(1);
+    for (const f of ['src/lib/tracker.ts', 'src/components/TrackerDelivery.astro', 'src/content/pages/privacy.md', 'src/content/teardowns/a.md']) {
+      expect(check('auto/x', ['src/content/tracker/christmas-delivery-2026.md', f]).code, f).toBe(1);
     }
   });
   it('fails a rename into the tracker file from elsewhere (its old path)', () => {
-    expect(check('auto/x', ['src/content/tracker/black-friday-2026.md', 'src/content/tracker/draft.md']).code).toBe(1);
+    expect(check('auto/x', ['src/content/tracker/christmas-delivery-2026.md', 'src/content/tracker/draft.md']).code).toBe(1);
   });
   it('passes an auto/teardown- PR that changes only one weekly teardown post', () => {
     const r = check('auto/teardown-2026-11-01', ['src/content/teardowns/2026-11-01-week-of-2026-10-25.md']);
@@ -99,6 +105,7 @@ describe('auto-pr-scope workflow', () => {
       'src/content/teardowns/sub/2026-11-01-week-of-2026-10-25.md',
       'src/content/teardowns/2026-11-1-week-of-2026-10-25.md',
       'src/content/tracker/black-friday-2026.md',
+      'src/content/tracker/christmas-delivery-2026.md',
     ]) {
       expect(check('auto/teardown-2026-11-01', [f]).code, f).toBe(1);
     }
