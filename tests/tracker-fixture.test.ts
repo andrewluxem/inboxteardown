@@ -117,8 +117,11 @@ describe('build with the fixtures in place', () => {
 
   it('renders the pre-start state, none of the unpublished data, no Black Friday words and no signup form', () => {
     const html = read('tracker/christmas-delivery-2026/index.html');
-    expect(html).toContain('First update <span');
-    expect(html).toContain('Tracking starts Dec 1. From Dec 2, this page shows which brands in our inbox have promised Christmas delivery');
+    // Built after Dec 1, so the pre-start words are in the past tense.
+    expect(html).toContain('Tracking since <span class="accent"');
+    expect(html).toContain('Tracking since Dec 1. The first update is coming soon. This page will show which brands in our inbox have promised Christmas delivery');
+    expect(html).not.toContain('Tracking starts');
+    expect(html).not.toContain('First update');
     expect(html).toContain('What counts');
     // Brand names (board data, some with "Black Friday" in them) are listed
     // under "Brands we track now"; the page's own words come before that.
@@ -133,7 +136,8 @@ describe('build with the fixtures in place', () => {
   it('the home card shows the current tracker with its own words', () => {
     const card = read('index.html').match(/<section class="card" aria-labelledby="rail-tracker"[\s\S]*?<\/section>/)?.[0] ?? '';
     expect(card).toContain('Get It In Time for Christmas 2026');
-    expect(card).toContain('First update Dec 2');
+    expect(card).toContain('Tracking since Dec 1');
+    expect(card).not.toContain('First update');
     expect(card).toContain('promised Christmas delivery and named an order-by date');
     expect(card).not.toContain('Black Friday');
   });
@@ -144,10 +148,11 @@ describe('build with the fixtures in place', () => {
     const bf = html.indexOf('href="/tracker/black-friday-2026/"');
     expect(xmas).toBeGreaterThan(-1);
     expect(bf).toBeGreaterThan(xmas);
-    expect(html).toContain('First update Dec 2');
+    expect(html).toContain('Tracking since Dec 1');
     expect(html).toContain('44 of 46 brands participated in Black Friday.');
     const row = html.slice(xmas, html.indexOf('</li>', xmas));
-    expect(row).toContain('Tracking starts Dec 1.');
+    expect(row).toContain('Tracking since Dec 1. The first update is coming soon.');
+    expect(row).not.toContain('Tracking starts');
     expect(row).not.toContain('of 46');
     expect(read('sitemap-0.xml')).toContain('<loc>https://www.inboxteardown.com/tracker/</loc>');
   });

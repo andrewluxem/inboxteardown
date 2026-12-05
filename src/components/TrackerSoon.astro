@@ -27,7 +27,7 @@ const first = formatShort(firstUpdate(start));
 ---
 <Base title={title} description={copy.description} ogImage={ogPath.tracker(tracker?.slug ?? CURRENT_TRACKER)}>
   <p class="eyebrow num">{title}</p>
-  <h1 class="display soon-h1">First update <span class="accent">{first}</span></h1>
+  <h1 class="display soon-h1">{copy.h1.text}<span class="accent">{copy.h1.accent}</span></h1>
   <p class="lede soon-lede">{copy.lede}</p>
 
   <section class="section" aria-labelledby="soon-started">

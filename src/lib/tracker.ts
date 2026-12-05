@@ -1,4 +1,4 @@
-import { addDays, dateRange, daysBetween, formatShort } from './dates';
+import { addDays, dateRange, daysBetween, formatShort, mtDate } from './dates';
 import { MENTIONS_RECORDED_SINCE, type AnyTracker, type DeliveryTracker, type Tracker } from './schemas';
 
 /** The kinds of tracker: a file without `kind` is a Black Friday tracker. */
@@ -67,9 +67,38 @@ export function isFinal(t: AnyTracker | undefined): boolean {
   return !!t && showsData(t) && trackerProgress(t).latest?.date === t.end;
 }
 
-/** "First update Nov 3" until data may be shown, then "Day 3 of 29", then "Final". Never "Day 0". */
-export function dayLabel(start: string, t?: AnyTracker): string {
-  if (!t || !showsData(t)) return `First update ${formatShort(firstUpdate(start))}`;
+/**
+ * Today in Denver when the site is built. The site is rebuilt with every
+ * nightly board, so pre-start wording moves to the past tense with it.
+ */
+export function buildDay(): string {
+  return mtDate(new Date());
+}
+
+/** True once today is past the tracker's start date. */
+export function hasStarted(start: string, today: string = buildDay()): boolean {
+  return today > start;
+}
+
+/**
+ * The pre-start sentence for the tracker index: "Tracking starts Dec 1."
+ * until the start date, then "Tracking since Dec 1. The first update is
+ * coming soon."
+ */
+export function preStartSummary(start: string, today: string = buildDay()): string {
+  return hasStarted(start, today)
+    ? `Tracking since ${formatShort(start)}. The first update is coming soon.`
+    : `Tracking starts ${formatShort(start)}. First update ${formatShort(firstUpdate(start))}.`;
+}
+
+/**
+ * "First update Nov 3" until data may be shown ("Tracking since Nov 2" once
+ * today is past start), then "Day 3 of 29", then "Final". Never "Day 0".
+ */
+export function dayLabel(start: string, t?: AnyTracker, today: string = buildDay()): string {
+  if (!t || !showsData(t)) {
+    return hasStarted(start, today) ? `Tracking since ${formatShort(start)}` : `First update ${formatShort(firstUpdate(start))}`;
+  }
   if (isFinal(t)) return 'Final';
   const { dayN, totalDays } = trackerProgress(t);
   return `Day ${dayN} of ${totalDays}`;
@@ -127,16 +156,25 @@ export function trackerHeadline(t: AnyTracker): { count: string; rest: string } 
  * OG image), including before a content file exists. Only a Black Friday
  * tracker has a signup list.
  */
-export function trackerCopy(kind: TrackerKind, start: string) {
+export function trackerCopy(kind: TrackerKind, start: string, today: string = buildDay()) {
   const year = start.slice(0, 4);
   const first = formatShort(firstUpdate(start));
+  const started = hasStarted(start, today);
+  const when = started
+    ? `Tracking since ${formatShort(start)}. The first update is coming soon.`
+    : `Tracking starts ${formatShort(start)}.`;
+  // The big pre-start line: "First update Dec 2", or "Tracking since Dec 1" once past start.
+  const h1 = started ? { text: 'Tracking since ', accent: formatShort(start) } : { text: 'First update ', accent: first };
   if (kind === 'delivery') {
     return {
       title: `Get It In Time for Christmas ${year}`,
       card: 'Which brands in our inbox have promised Christmas delivery and named an order-by date, updated daily.',
       cardFinal: `Christmas ${year} delivery tracking has wrapped up. See which brands named an order-by date, when, and the final numbers.`,
-      description: `Which brands in our inbox have named a Christmas ${year} order-by date. Tracking starts ${formatShort(start)}.`,
-      lede: `Tracking starts ${formatShort(start)}. From ${first}, this page shows which brands in our inbox have promised Christmas delivery and named an order-by date, updated daily.`,
+      description: `Which brands in our inbox have named a Christmas ${year} order-by date. ${when}`,
+      lede: started
+        ? `${when} This page will show which brands in our inbox have promised Christmas delivery and named an order-by date, updated daily.`
+        : `${when} From ${first}, this page shows which brands in our inbox have promised Christmas delivery and named an order-by date, updated daily.`,
+      h1,
       definitionHeading: 'What counts',
       definition: deliveryDefinition(),
       signupList: undefined,
@@ -146,8 +184,11 @@ export function trackerCopy(kind: TrackerKind, start: string) {
     title: `Black Friday ${year} tracker`,
     card: 'Which brands in our inbox have started Black Friday email, updated daily.',
     cardFinal: `Black Friday ${year} has wrapped up. See which brands in our inbox started Black Friday email, when, and the final numbers.`,
-    description: `Which brands have started Black Friday ${year} email. Tracking starts ${formatShort(start)}.`,
-    lede: `Tracking starts ${formatShort(start)}. From ${first}, this page shows which brands in our inbox have started Black Friday email, updated daily.`,
+    description: `Which brands have started Black Friday ${year} email. ${when}`,
+    lede: started
+      ? `${when} This page will show which brands in our inbox have started Black Friday email, updated daily.`
+      : `${when} From ${first}, this page shows which brands in our inbox have started Black Friday email, updated daily.`,
+    h1,
     definitionHeading: 'What counts as started',
     definition: startedDefinition(),
     signupList: 'bfcm' as const,

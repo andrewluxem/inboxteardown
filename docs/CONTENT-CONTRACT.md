@@ -177,7 +177,9 @@ The page is always public: indexable, in the sitemap and the nav, and linked
 from the home page. `published` only decides whether the data shows. Until
 the file says `published: true` and has at least one day (or while there is
 no file), the page is the pre-start page: "First update Nov 3" (the day
-after `start`, when the first daily update appears), what counts, the brands
+after `start`, when the first daily update appears; once the build day is
+past `start`, "Tracking since Nov 2. The first update is coming soon.",
+here and on the home card, tracker index and OG image), what counts, the brands
 on the scoreboard now, and (Black Friday only) the signup form, with no
 banner. Its words come from the kind: the file's, or `CURRENT_TRACKER_KIND`
 in `src/lib/content.ts` while there is no file. The page, its OG image and the home card never show "Day 0" or

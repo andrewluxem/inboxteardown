@@ -5,7 +5,7 @@
 import Base from '../../layouts/Base.astro';
 import { CURRENT_TRACKER, CURRENT_TRACKER_KIND, CURRENT_TRACKER_START, getTrackers } from '../../lib/content';
 import { formatMedium, formatShort } from '../../lib/dates';
-import { dayLabel, firstUpdate, isFinal, showsData, trackerCopy, trackerHeadline } from '../../lib/tracker';
+import { dayLabel, isFinal, preStartSummary, showsData, trackerCopy, trackerHeadline } from '../../lib/tracker';
 
 const files = (await getTrackers()).map((t) => t.data);
 const rows = files.map((t) => ({
@@ -16,7 +16,7 @@ const rows = files.map((t) => ({
   range: `${formatShort(t.start)} to ${formatMedium(t.end)}`,
   summary: showsData(t)
     ? `${trackerHeadline(t).count} ${trackerHeadline(t).rest}.${isFinal(t) ? ' Kept as the record for that year.' : ' Updated daily.'}`
-    : `Tracking starts ${formatShort(t.start)}.`,
+    : preStartSummary(t.start),
 }));
 if (!files.some((t) => t.slug === CURRENT_TRACKER)) {
   rows.push({
@@ -25,7 +25,7 @@ if (!files.some((t) => t.slug === CURRENT_TRACKER)) {
     start: CURRENT_TRACKER_START,
     label: dayLabel(CURRENT_TRACKER_START),
     range: `From ${formatMedium(CURRENT_TRACKER_START)}`,
-    summary: `Tracking starts ${formatShort(CURRENT_TRACKER_START)}. First update ${formatShort(firstUpdate(CURRENT_TRACKER_START))}.`,
+    summary: preStartSummary(CURRENT_TRACKER_START),
   });
 }
 rows.sort((a, b) => b.start.localeCompare(a.start));
