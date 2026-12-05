@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { scoreboardSchema, teardownSchema, trackerSchema } from '../src/lib/schemas';
+import { anyTrackerSchema, scoreboardSchema, teardownSchema } from '../src/lib/schemas';
 import { frontmatter } from './helpers';
 
 const root = join(import.meta.dirname, '..');
@@ -21,7 +21,8 @@ describe('content schemas accept the fixtures', () => {
     expect(teardownSchema.safeParse(frontmatter(join(content('teardowns'), f))).success).toBe(true);
   });
   it.each(mdFiles('tracker'))('tracker/%s', (f) => {
-    expect(trackerSchema.safeParse(frontmatter(join(content('tracker'), f))).success).toBe(true);
+    const r = anyTrackerSchema.safeParse(frontmatter(join(content('tracker'), f)));
+    expect(r.error?.issues ?? []).toEqual([]);
   });
 });
 

@@ -1,15 +1,17 @@
 ---
 // Home-page card for the current tracker. It links to the tracker index,
-// which lists the current tracker and the finished ones.
-import { CURRENT_TRACKER_START, getTracker } from '../lib/content';
-import { dayLabel, isFinal } from '../lib/tracker';
+// which lists the current tracker and the finished ones. Its words come from
+// the tracker's kind (the file's, or CURRENT_TRACKER_KIND before one exists).
+import { CURRENT_TRACKER_KIND, CURRENT_TRACKER_START, getTracker } from '../lib/content';
+import { dayLabel, isFinal, trackerCopy, trackerKind } from '../lib/tracker';
 
 const t = (await getTracker())?.data;
-const title = t?.title ?? `Black Friday ${CURRENT_TRACKER_START.slice(0, 4)} tracker`;
+const copy = trackerCopy(t ? trackerKind(t) : CURRENT_TRACKER_KIND, t?.start ?? CURRENT_TRACKER_START);
+const title = t?.title ?? copy.title;
 ---
 <section class="card" aria-labelledby="rail-tracker">
   <p class="eyebrow">{dayLabel(CURRENT_TRACKER_START, t)}</p>
   <h2 id="rail-tracker" class="display" style="font-size: 1.75rem; margin-top: 6px;">{title}</h2>
-  <p class="muted">{isFinal(t) ? `Black Friday ${t!.end.slice(0, 4)} has wrapped up. See which brands in our inbox started Black Friday email, when, and the final numbers.` : 'Which brands in our inbox have started Black Friday email, updated daily.'}</p>
+  <p class="muted">{isFinal(t) ? copy.cardFinal : copy.card}</p>
   <a class="btn btn--ghost" href="/tracker/">See the tracker</a>
 </section>
