@@ -1,14 +1,31 @@
 import { addDays, dateRange, daysBetween, formatShort } from './dates';
-import { MENTIONS_RECORDED_SINCE, type Tracker } from './schemas';
+import { MENTIONS_RECORDED_SINCE, type AnyTracker, type DeliveryTracker, type Tracker } from './schemas';
 
-/** Headline numbers shared by the tracker page and its OG image. */
-export function trackerProgress(t: Tracker) {
-  const latest = [...t.days].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+/** The kinds of tracker: a file without `kind` is a Black Friday tracker. */
+export type TrackerKind = 'black-friday' | 'delivery';
+
+export function trackerKind(t: AnyTracker): TrackerKind {
+  return 'kind' in t && t.kind === 'delivery' ? 'delivery' : 'black-friday';
+}
+
+export function isDelivery(t: AnyTracker | undefined): t is DeliveryTracker {
+  return !!t && trackerKind(t) === 'delivery';
+}
+
+/**
+ * Headline numbers shared by the tracker page and its OG image. `launched`
+ * is the headline count: brands started (Black Friday) or brands that have
+ * named an order-by date (delivery).
+ */
+export function trackerProgress(t: AnyTracker) {
+  const days: (Tracker['days'][number] | DeliveryTracker['days'][number])[] = [...t.days];
+  const latest = days.sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const launched = !latest ? 0 : 'order_by_cumulative' in latest ? latest.order_by_cumulative : latest.launched_cumulative;
   return {
     latest,
     dayN: latest ? daysBetween(t.start, latest.date) + 1 : 0,
     totalDays: dateRange(t.start, t.end).length,
-    launched: latest?.launched_cumulative ?? 0,
+    launched,
   };
 }
 
@@ -16,7 +33,7 @@ export function trackerProgress(t: Tracker) {
  * Tracker brands whose brand_slug is not in the board data. A per-file
  * schema cannot see the boards, so src/lib/content.ts runs this at build.
  */
-export function unknownTrackerBrands(t: Pick<Tracker, 'brands'>, boardSlugs: Iterable<string>): string[] {
+export function unknownTrackerBrands(t: { brands: { brand_slug: string }[] }, boardSlugs: Iterable<string>): string[] {
   const known = new Set(boardSlugs);
   return t.brands.map((b) => b.brand_slug).filter((slug) => !known.has(slug));
 }
@@ -27,7 +44,7 @@ export function unknownTrackerBrands(t: Pick<Tracker, 'brands'>, boardSlugs: Ite
  * shows the pre-start state. `published: false` means "don't show data yet",
  * nothing more: the page stays public either way.
  */
-export function showsData(t: Tracker | undefined): boolean {
+export function showsData(t: AnyTracker | undefined): boolean {
   return !!t && t.published && t.days.length > 0;
 }
 
@@ -46,12 +63,12 @@ export function firstUpdate(start: string): string {
  * past tense, no "updated daily". The file itself is unchanged; it stays in
  * the repo as that year's record.
  */
-export function isFinal(t: Tracker | undefined): boolean {
+export function isFinal(t: AnyTracker | undefined): boolean {
   return !!t && showsData(t) && trackerProgress(t).latest?.date === t.end;
 }
 
 /** "First update Nov 3" until data may be shown, then "Day 3 of 29", then "Final". Never "Day 0". */
-export function dayLabel(start: string, t?: Tracker): string {
+export function dayLabel(start: string, t?: AnyTracker): string {
   if (!t || !showsData(t)) return `First update ${formatShort(firstUpdate(start))}`;
   if (isFinal(t)) return 'Final';
   const { dayN, totalDays } = trackerProgress(t);
@@ -95,12 +112,59 @@ export function seasonSummary(t: Tracker) {
  * Friday" ("brands participated in Black Friday" once final), shared by the page,
  * its OG image and the tracker index.
  */
-export function trackerHeadline(t: Tracker): { count: string; rest: string } {
+export function trackerHeadline(t: AnyTracker): { count: string; rest: string } {
   const { launched } = trackerProgress(t);
+  const final = isFinal(t);
+  const rest = isDelivery(t)
+    ? final ? 'brands named a Christmas order-by date' : 'brands have named a Christmas order-by date'
+    : final ? 'brands participated in Black Friday' : 'brands have started Black Friday';
+  return { count: `${launched} of ${t.cohort_size}`, rest };
+}
+
+/**
+ * Words that depend on the kind of tracker, for every surface that has no
+ * data to show (the pre-start page, the home card, the tracker index, the
+ * OG image), including before a content file exists. Only a Black Friday
+ * tracker has a signup list.
+ */
+export function trackerCopy(kind: TrackerKind, start: string) {
+  const year = start.slice(0, 4);
+  const first = formatShort(firstUpdate(start));
+  if (kind === 'delivery') {
+    return {
+      title: `Get It In Time for Christmas ${year}`,
+      card: 'Which brands in our inbox have promised Christmas delivery and named an order-by date, updated daily.',
+      cardFinal: `Christmas ${year} delivery tracking has wrapped up. See which brands named an order-by date, when, and the final numbers.`,
+      description: `Which brands in our inbox have named a Christmas ${year} order-by date. Tracking starts ${formatShort(start)}.`,
+      lede: `Tracking starts ${formatShort(start)}. From ${first}, this page shows which brands in our inbox have promised Christmas delivery and named an order-by date, updated daily.`,
+      definitionHeading: 'What counts',
+      definition: deliveryDefinition(),
+      signupList: undefined,
+    };
+  }
   return {
-    count: `${launched} of ${t.cohort_size}`,
-    rest: isFinal(t) ? 'brands participated in Black Friday' : 'brands have started Black Friday',
+    title: `Black Friday ${year} tracker`,
+    card: 'Which brands in our inbox have started Black Friday email, updated daily.',
+    cardFinal: `Black Friday ${year} has wrapped up. See which brands in our inbox started Black Friday email, when, and the final numbers.`,
+    description: `Which brands have started Black Friday ${year} email. Tracking starts ${formatShort(start)}.`,
+    lede: `Tracking starts ${formatShort(start)}. From ${first}, this page shows which brands in our inbox have started Black Friday email, updated daily.`,
+    definitionHeading: 'What counts as started',
+    definition: startedDefinition(),
+    signupList: 'bfcm' as const,
   };
+}
+
+/**
+ * What counts for the delivery tracker, in plain words. Same rule as the
+ * scorer's delivery.py.
+ */
+export function deliveryDefinition(): string {
+  return (
+    'A brand has promised Christmas delivery with its first email in our inbox that ties ordering to arrival by Christmas: ' +
+    'get it by Christmas or by Dec 24, holiday delivery, a shipping deadline, or order by a date for Christmas. ' +
+    'Its order-by dates are the dates it says to order by. We look in the subject, preheader, body (excluding the footer) ' +
+    'and image alt text; text inside images is not read yet.'
+  );
 }
 
 /**
@@ -163,22 +227,26 @@ export interface AxisMark {
 
 /**
  * The launch chart's columns, one per day from `start` to `end`, and the axis
- * labels under them: the first day, then every 7th day after it, plus BF and
- * CM. A weekly label within 2 days of BF or CM is dropped so they don't collide.
+ * labels under them: the first day, then every 7th day after it, plus the
+ * marked days (default: BF and CM). A weekly label within 2 days of a
+ * marked day is dropped so they don't collide.
  */
-export function launchGrid(start: string, end: string): { calendar: string[]; axis: Map<string, AxisMark> } {
+export function launchGrid(
+  start: string,
+  end: string,
+  marks?: { date: string; top: string }[],
+): { calendar: string[]; axis: Map<string, AxisMark> } {
   const calendar = dateRange(start, end);
   const { bf, cm } = blackFridayDates(Number(start.slice(0, 4)));
-  const marked = [bf, cm].filter((d) => d >= start && d <= end);
+  const marked = (marks ?? [{ date: bf, top: 'BF' }, { date: cm, top: 'CM' }]).filter((m) => m.date >= start && m.date <= end);
   const axis = new Map<string, AxisMark>();
   let month = '';
   calendar.forEach((date, i) => {
-    if (i % 7 !== 0 || marked.some((m) => Math.abs(daysBetween(date, m)) <= 2)) return;
+    if (i % 7 !== 0 || marked.some((m) => Math.abs(daysBetween(date, m.date)) <= 2)) return;
     const label = formatShort(date);
     axis.set(date, { date: date.slice(5, 7) === month ? label.replace(/^\S+ /, '') : label });
     month = date.slice(5, 7);
   });
-  if (marked.includes(bf)) axis.set(bf, { top: 'BF', date: formatShort(bf) });
-  if (marked.includes(cm)) axis.set(cm, { top: 'CM', date: formatShort(cm) });
+  for (const m of marked) axis.set(m.date, { top: m.top, date: formatShort(m.date) });
   return { calendar, axis };
 }

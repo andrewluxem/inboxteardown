@@ -3,7 +3,7 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { brandPages, brandSlugs, flatten, windowEnd, type FlatEmail } from './brands';
 import { fillSiteTokens } from './site-tokens';
-import { unknownTrackerBrands } from './tracker';
+import { trackerKind, unknownTrackerBrands, type TrackerKind } from './tracker';
 import type { ScoreboardDay } from './schemas';
 
 let cachedDays: ScoreboardDay[] | undefined;
@@ -63,13 +63,18 @@ export async function getTeardowns(): Promise<TeardownEntry[]> {
   return entries.sort((a, b) => b.data.date.localeCompare(a.data.date) || b.data.number - a.data.number);
 }
 
-export const CURRENT_TRACKER = 'black-friday-2026';
+export const CURRENT_TRACKER = 'christmas-delivery-2026';
 /**
  * First day of the current tracker, and the single source for it: the page
  * shows a "First update" state before this date or until a content file exists, and
  * the current tracker's content file must use the same `start`.
  */
-export const CURRENT_TRACKER_START = '2026-11-02';
+export const CURRENT_TRACKER_START = '2026-12-01';
+/**
+ * The current tracker's kind, for the words every surface uses while it has
+ * no content file (its file's own kind wins once there is one).
+ */
+export const CURRENT_TRACKER_KIND: TrackerKind = 'delivery';
 
 let cachedTrackers: CollectionEntry<'tracker'>[] | undefined;
 
@@ -86,6 +91,9 @@ export async function getTrackers(): Promise<CollectionEntry<'tracker'>[]> {
       throw new Error(
         `Tracker "${t.id}.md" has start ${t.data.start}; the current tracker starts ${CURRENT_TRACKER_START} (CURRENT_TRACKER_START in src/lib/content.ts).`,
       );
+    }
+    if (t.data.slug === CURRENT_TRACKER && trackerKind(t.data) !== CURRENT_TRACKER_KIND) {
+      throw new Error(`Tracker "${t.id}.md" is kind ${trackerKind(t.data)}; the current tracker is ${CURRENT_TRACKER_KIND} (CURRENT_TRACKER_KIND in src/lib/content.ts).`);
     }
   }
   cachedTrackers = entries;
