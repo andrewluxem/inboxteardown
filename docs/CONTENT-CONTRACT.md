@@ -168,13 +168,19 @@ Markdown body.
 The tracker page is built from this file alone. It is served at
 `/tracker/<slug>/`.
 
+There are two kinds of tracker. A file without `kind` is a Black Friday
+tracker (below, unchanged). A file with `kind: delivery` is a Christmas
+delivery tracker ("Tracker, kind: delivery" further down). The schema reads
+each file as exactly one of them.
+
 The page is always public: indexable, in the sitemap and the nav, and linked
 from the home page. `published` only decides whether the data shows. Until
 the file says `published: true` and has at least one day (or while there is
 no file), the page is the pre-start page: "First update Nov 3" (the day
-after `start`, when the first daily update appears), what counts as
-started, the brands on the scoreboard now, and the signup form, with no
-banner. The page, its OG image and the home card never show "Day 0" or
+after `start`, when the first daily update appears), what counts, the brands
+on the scoreboard now, and (Black Friday only) the signup form, with no
+banner. Its words come from the kind: the file's, or `CURRENT_TRACKER_KIND`
+in `src/lib/content.ts` while there is no file. The page, its OG image and the home card never show "Day 0" or
 unpublished numbers.
 
 Once the latest day in `days` is `end`, the tracker is final (`isFinal` in
@@ -235,6 +241,82 @@ the original spec, because the page needs an update time, an October
 baseline and a way to mark mentions before `start`, and must be built from
 this file alone. All three are optional; files without them still validate.
 
+## Tracker, kind: delivery
+
+Written by the scorer's `scripts/export_delivery_tracker.py` with the
+`delivery.py` rule (`RULE_VERSION` delivery-1), and rendered by
+`TrackerDelivery.astro`. Which brands have promised Christmas delivery, and
+which have named an order-by date. Built from this file alone.
+
+```yaml
+---
+slug: christmas-delivery-2026
+kind: delivery
+title: "Get It In Time for Christmas 2026"
+start: 2026-12-01               # the current tracker must match CURRENT_TRACKER_START
+end: 2026-12-25
+cohort_frozen: 2026-12-04
+published: false
+cohort_size: 46
+recorded_since: 2026-11-01      # the first send date a promise counts from
+updated_at: 2026-12-04T09:07:32Z  # optional
+days:                           # each date within start..end, once
+  - { date: 2026-12-01, promised_cumulative: 3, order_by_cumulative: 2, sends: 78, delivery_sends: 2, sends_vs_baseline: 117 }
+brands:                         # brands that have promised delivery
+  - brand: Aerie
+    brand_slug: aerie
+    industry: fashion
+    first_promise: 2026-12-02
+    first_order_by: 2026-12-02  # null while every stated date is personalized-only, or none is stated
+    order_by:
+      - { date: 2026-12-21, tier: standard, first_seen: 2026-12-02, time: "9am EST" }
+      - { date: 2026-12-23, tier: fast, first_seen: 2026-12-02, time: "1pm EST" }
+    countdown_sends: 0
+    fallbacks: []               # any of pickup, same_day, egift
+    delivery_sends: 2
+    avg_score: 22.5
+  # pre_start: true when first_promise is before start
+  # order_by[].personalized: true when the date covers personalized or custom items only
+categories:
+  - { industry: fashion, brands: 24, order_by: 2 }
+---
+```
+
+`tier` is `standard`, `fast` or `unknown` (no shipping method named).
+`time` is the time and zone as the email states them, kept as text, or null.
+
+Rules (the schema enforces them; the brand check runs at build):
+
+- Each `days[].date` falls within `start..end` and appears once; in date
+  order `promised_cumulative` and `order_by_cumulative` never decrease.
+- `order_by_cumulative` is at most `promised_cumulative`, which is at most
+  `cohort_size`; `delivery_sends` is at most `sends`.
+- The latest day's `promised_cumulative` equals the number of `brands`, and
+  its `order_by_cumulative` equals the number of brands whose
+  `first_order_by` is not null.
+- `first_order_by` is null exactly when the brand has no order-by date that
+  is not personalized-only.
+- `first_promise` is on or after `recorded_since`; `pre_start` is `true`
+  exactly when `first_promise` is before `start`.
+- Each `order_by[]` has `first_seen` on or after `recorded_since` and on or
+  before its `date`, and `date` on or before `end`.
+- `countdown_sends` is at most `delivery_sends`; each category's `order_by` is
+  at most its `brands`, and the categories' `brands` add up to `cohort_size`.
+
+What the page shows:
+
+- Headline: `order_by_cumulative` of `cohort_size` brands have named a
+  Christmas order-by date. Personalized-only dates do not count.
+- "Order by": the latest date for standard shipping or with no method
+  named, with a footnote. "Fastest": the latest date for a `fast` tier.
+  Personalized-only dates, countdowns and fallbacks are notes.
+- Cards: earliest promise, median order-by (the lower median of the "Order
+  by" dates), latest order-by and its brands, and the latest day's delivery
+  share. Once final, the last card is the whole-season share.
+- A cumulative chart with Dec 19 (USPS) and Dec 24 marked, the USPS 2026
+  send-by dates as a reference line linking USPS, and the note "Read from
+  email text; text inside images is not read yet."
+
 ## Pages: `src/content/pages/*.md`
 
 `methodology.md` and `privacy.md`. Frontmatter: `title`, `description`,
@@ -253,7 +335,9 @@ naming the file:
 - An email `id` that appears in more than one file.
 - A teardown that features an email id that does not exist.
 - A tracker brand whose `brand_slug` is not in any scoreboard file.
-- A `black-friday-2026` tracker whose `start` is not `CURRENT_TRACKER_START`
-  (2026-11-02, in `src/lib/content.ts`). That constant is the one place the
-  start date is set: the "Starts" page reads it, and this check keeps the
-  content file (and so the launch chart) in line with it.
+- The current tracker (`CURRENT_TRACKER`, now `christmas-delivery-2026`)
+  whose `start` is not `CURRENT_TRACKER_START` (2026-12-01, in
+  `src/lib/content.ts`), or whose kind is not `CURRENT_TRACKER_KIND`
+  (`delivery`). Those constants are the one place the start date and kind
+  are set: the pre-start page reads them, and this check keeps the content
+  file (and so the chart) in line with them.

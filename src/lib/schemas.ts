@@ -197,8 +197,11 @@ export const teardownSchema = z.strictObject({
 const pct = z.number();
 
 /**
- * The first send date whose scorer records carry the Black Friday match
- * (bfcm.py). No first_mention can be earlier: nothing before it is recorded.
+ * The Black Friday tracker's recorded-since date: the first send date whose
+ * scorer records carry the Black Friday match (bfcm.py). No first_mention
+ * can be earlier: nothing before it is recorded. A file without `kind` is a
+ * Black Friday tracker and uses this; a `kind: delivery` file carries its
+ * own `recorded_since`.
  */
 export const MENTIONS_RECORDED_SINCE = '2026-10-19';
 
@@ -291,6 +294,144 @@ export const trackerSchema = z
     });
   });
 
+/**
+ * A `kind: delivery` tracker (the Christmas delivery tracker, written by the
+ * scorer's scripts/export_delivery_tracker.py with the delivery.py rule).
+ * Which brands have promised Christmas delivery and named an order-by date.
+ * See CONTENT-CONTRACT.md "Tracker, kind: delivery".
+ */
+export const deliveryTierSchema = z.enum(['standard', 'fast', 'unknown']);
+export const fallbackSchema = z.enum(['pickup', 'same_day', 'egift']);
+
+export const deliveryTrackerSchema = z
+  .strictObject({
+    slug: z.string().regex(SLUG),
+    kind: z.literal('delivery'),
+    title: z.string().min(1),
+    start: isoDate,
+    end: isoDate,
+    cohort_frozen: isoDate,
+    published: z.boolean().default(false),
+    cohort_size: z.number().int().positive(),
+    // The first send date a promise counts from (the exporter's mention_lookback).
+    recorded_since: isoDate,
+    updated_at: isoDateTime.optional(),
+    days: z.array(
+      z.strictObject({
+        date: isoDate,
+        promised_cumulative: z.number().int().min(0),
+        order_by_cumulative: z.number().int().min(0),
+        sends: z.number().int().min(0),
+        delivery_sends: z.number().int().min(0),
+        sends_vs_baseline: pct,
+      }),
+    ),
+    brands: z.array(
+      z.strictObject({
+        brand: z.string().min(1),
+        brand_slug: z.string().regex(SLUG),
+        industry: industrySchema,
+        first_promise: isoDate,
+        pre_start: z.literal(true).optional(),
+        // First send date with an order-by date that is not personalized-only.
+        first_order_by: isoDate.nullable(),
+        order_by: z.array(
+          z.strictObject({
+            date: isoDate,
+            tier: deliveryTierSchema, // as stated; "unknown" when no shipping method is named
+            first_seen: isoDate,
+            time: z.string().min(1).nullable(), // as the email states it, e.g. "11:59pm PT"
+            personalized: z.literal(true).optional(), // covers personalized or custom items only
+          }),
+        ),
+        countdown_sends: z.number().int().min(0),
+        fallbacks: z.array(fallbackSchema),
+        delivery_sends: z.number().int().min(1),
+        avg_score: z.number().min(8).max(40),
+      }),
+    ),
+    categories: z.array(
+      z.strictObject({
+        industry: industrySchema,
+        brands: z.number().int().min(0),
+        order_by: z.number().int().min(0),
+      }),
+    ),
+  })
+  .superRefine((t, ctx) => {
+    const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
+    t.days.forEach((d, i) => {
+      if (d.date < t.start || d.date > t.end) issue(['days', i, 'date'], `${d.date} is outside ${t.start}..${t.end}`);
+      if (d.promised_cumulative > t.cohort_size) issue(['days', i, 'promised_cumulative'], 'exceeds cohort_size');
+      if (d.order_by_cumulative > d.promised_cumulative) {
+        issue(['days', i, 'order_by_cumulative'], 'exceeds promised_cumulative');
+      }
+      if (d.delivery_sends > d.sends) issue(['days', i, 'delivery_sends'], 'exceeds sends');
+    });
+    const byDate = t.days.map((d, i) => ({ d, i })).sort((a, b) => a.d.date.localeCompare(b.d.date));
+    byDate.forEach(({ d, i }, k) => {
+      const prev = byDate[k - 1]?.d;
+      if (!prev) return;
+      if (prev.date === d.date) {
+        issue(['days', i, 'date'], `${d.date} appears more than once`);
+        return;
+      }
+      for (const key of ['promised_cumulative', 'order_by_cumulative'] as const) {
+        if (d[key] < prev[key]) {
+          issue(['days', i, key], `${d[key]} on ${d.date} is less than ${prev[key]} on ${prev.date}; it never decreases`);
+        }
+      }
+    });
+    const latest = byDate.at(-1)?.d;
+    if ((latest?.promised_cumulative ?? 0) !== t.brands.length) {
+      issue(['brands'], `${t.brands.length} brands listed but the latest promised_cumulative is ${latest?.promised_cumulative ?? 0}; they must match`);
+    }
+    const named = t.brands.filter((b) => b.first_order_by !== null).length;
+    if ((latest?.order_by_cumulative ?? 0) !== named) {
+      issue(['brands'], `${named} brands have first_order_by but the latest order_by_cumulative is ${latest?.order_by_cumulative ?? 0}; they must match`);
+    }
+    t.brands.forEach((b, i) => {
+      if (b.first_promise < t.recorded_since) {
+        issue(['brands', i, 'first_promise'], `${b.first_promise} is before recorded_since ${t.recorded_since}`);
+      }
+      if (b.first_promise < t.start && !b.pre_start) {
+        issue(['brands', i, 'pre_start'], `${b.first_promise} is before start ${t.start} but pre_start is not true`);
+      }
+      if (b.pre_start && b.first_promise >= t.start) {
+        issue(['brands', i, 'pre_start'], `pre_start is true but ${b.first_promise} is on or after start ${t.start}`);
+      }
+      if (b.countdown_sends > b.delivery_sends) issue(['brands', i, 'countdown_sends'], 'exceeds delivery_sends');
+      const plain = b.order_by.filter((o) => !o.personalized);
+      if ((b.first_order_by === null) !== (plain.length === 0)) {
+        issue(['brands', i, 'first_order_by'], `first_order_by ${b.first_order_by} with ${plain.length} order-by dates that are not personalized`);
+      }
+      b.order_by.forEach((o, j) => {
+        if (o.first_seen < t.recorded_since || o.first_seen > o.date || o.date > t.end) {
+          issue(['brands', i, 'order_by', j], `order-by ${o.date} first seen ${o.first_seen} is outside ${t.recorded_since}..${t.end} or after its date`);
+        }
+      });
+    });
+    t.categories.forEach((c, i) => {
+      if (c.order_by > c.brands) issue(['categories', i, 'order_by'], 'exceeds brands');
+    });
+    if (t.categories.length && t.categories.reduce((n, c) => n + c.brands, 0) !== t.cohort_size) {
+      issue(['categories'], 'category brands do not add up to cohort_size');
+    }
+  });
+
+/**
+ * Every tracker file: a file without `kind` is a Black Friday tracker and
+ * validates exactly as `trackerSchema`; `kind: delivery` validates as
+ * `deliveryTrackerSchema`. Issues are those of the one schema it is read as.
+ */
+export const anyTrackerSchema = z.unknown().transform((v, ctx): AnyTracker => {
+  const kind = v && typeof v === 'object' ? (v as { kind?: unknown }).kind : undefined;
+  const r = kind === undefined ? trackerSchema.safeParse(v) : deliveryTrackerSchema.safeParse(v);
+  if (r.success) return r.data;
+  for (const i of r.error.issues) ctx.addIssue({ code: 'custom', path: i.path, message: i.message });
+  return z.NEVER;
+});
+
 export const pageSchema = z.strictObject({
   title: z.string().min(1),
   description: z.string().min(1),
@@ -349,6 +490,8 @@ export type Email = z.infer<typeof emailSchema>;
 export type ScoreboardDay = z.infer<typeof scoreboardSchema>;
 export type Teardown = z.infer<typeof teardownSchema>;
 export type Tracker = z.infer<typeof trackerSchema>;
+export type DeliveryTracker = z.infer<typeof deliveryTrackerSchema>;
+export type AnyTracker = Tracker | DeliveryTracker;
 export type Dimensions = z.infer<typeof dimensionsSchema>;
 export type BrandRedirects = z.infer<typeof brandRedirectsSchema>;
 export type CheckResult = z.infer<typeof checkSchema>['result'];
