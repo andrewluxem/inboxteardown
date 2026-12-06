@@ -1,0 +1,228 @@
+---
+// The `kind: delivery` tracker page (Get It In Time for Christmas) once its
+// file is published with a day of data (until then, TrackerSoon), built from
+// its content file alone. Same classes and tokens as TrackerLive.
+import Base from '../layouts/Base.astro';
+import { industryLabel } from '../config/industries';
+import { TOTAL_MAX } from '../config/rubric';
+import { brandSlugs } from '../lib/brands';
+import { getAllEmails } from '../lib/content';
+import { formatDateTimeMT, formatMedium, formatShort } from '../lib/dates';
+import { ogPath } from '../lib/og';
+import { dayLabel, deliveryDefinition, isFinal, trackerHeadline, trackerProgress } from '../lib/tracker';
+import {
+  USPS_2026,
+  brandNotes,
+  dateWithTime,
+  dayShare,
+  deliveryCards,
+  deliveryGrid,
+  deliveryPreStartNote,
+  deliveryRows,
+  deliverySeason,
+  fastestDate,
+  orderByDate,
+  promiseLabel,
+} from '../lib/tracker-delivery';
+import type { DeliveryTracker } from '../lib/schemas';
+
+interface Props { tracker: DeliveryTracker }
+const { tracker: t } = Astro.props;
+
+const knownBrands = new Set(brandSlugs(await getAllEmails()));
+const { calendar, axis } = deliveryGrid(t.start, t.end);
+const byDate = new Map(t.days.map((d) => [d.date, d]));
+const days = [...t.days].sort((a, b) => a.date.localeCompare(b.date));
+const { latest, launched } = trackerProgress(t);
+const cards = deliveryCards(t);
+const rows = deliveryRows(t);
+const final = isFinal(t);
+const season = final ? deliverySeason(t) : undefined;
+const headline = trackerHeadline(t);
+const updated = t.updated_at ? formatDateTimeMT(t.updated_at) : latest ? formatMedium(latest.date) : 'not yet';
+const range = `${formatShort(t.start)} to ${final ? formatMedium(t.end) : formatShort(t.end)}`;
+const year = t.end.slice(0, 4);
+const count = (n: number) => n.toLocaleString('en-US');
+const names = (xs: string[]) => (xs.length <= 2 ? xs.join(' and ') : `${xs.slice(0, 2).join(', ')} and ${xs.length - 2} more`);
+const usps = USPS_2026.dates.map((d) => `${d.service} ${formatShort(d.date)}`).join(', ');
+const catRows = [...t.categories].sort((a, b) => b.order_by / Math.max(1, b.brands) - a.order_by / Math.max(1, a.brands) || a.industry.localeCompare(b.industry));
+const description = final
+  ? `Christmas ${year} delivery tracking has wrapped up. ${launched} of ${t.cohort_size} tracked brands named a Christmas order-by date. Final results.`
+  : `${launched} of ${t.cohort_size} tracked brands have named a Christmas order-by date. Updated daily.`;
+---
+<Base title={t.title} description={description} ogImage={ogPath.tracker(t.slug)}>
+  <p class="eyebrow num">{t.title} · {dayLabel(t.start, t)} · {final ? range : `Updated ${updated}`}</p>
+  <h1 class="display bf-h1"><span class="accent">{headline.count}</span> {headline.rest}</h1>
+  {season ? (
+    <p class="lede bf-lede">Christmas {year} delivery tracking has wrapped up. {launched} of the {t.cohort_size} brands we track named an order-by date, and {count(season.totalDelivery)} of their {count(season.totalSends)} campaign emails from {formatShort(t.start)} to {formatShort(t.end)} carried a delivery promise.</p>
+  ) : (
+    <p class="lede bf-lede">Cohort of {t.cohort_size} brands, frozen {formatMedium(t.cohort_frozen)}. Tracking runs {formatShort(t.start)} to {formatShort(t.end)}.</p>
+  )}
+  <p class="bf-def">{deliveryDefinition()} {deliveryPreStartNote(t)}</p>
+  <p class="bf-def">For reference, USPS recommends sending by: {usps} (contiguous US). <a href={USPS_2026.url}>USPS 2026 holiday shipping dates</a></p>
+  {final && <p class="bf-def">This tracker is closed. The cohort of {t.cohort_size} brands was frozen {formatMedium(t.cohort_frozen)}, and these numbers stay here as the {year} record. <a href="/tracker/">All trackers</a></p>}
+
+  <dl class="bf-stats">
+    <div class="card stat">
+      <dt class="eyebrow label">Earliest promise</dt>
+      <dd class="value">{cards.earliest ? cards.earliest.label : 'None yet'}</dd>
+      {cards.earliest && <dd class="stat-sub">{cards.earliest.brand}</dd>}
+    </div>
+    <div class="card stat">
+      <dt class="eyebrow label">Median order-by</dt>
+      <dd class="value">{cards.median ? formatShort(cards.median.date) : 'n/a'}</dd>
+      {cards.median && <dd class="stat-sub">Across {cards.median.n} {cards.median.n === 1 ? 'brand' : 'brands'}, standard or unspecified shipping</dd>}
+    </div>
+    <div class="card stat">
+      <dt class="eyebrow label">Latest order-by</dt>
+      <dd class="value">{cards.latest ? formatShort(cards.latest.date) : 'n/a'}</dd>
+      {cards.latest && <dd class="stat-sub">{names(cards.latest.brands)}</dd>}
+    </div>
+    {season ? (
+      <div class="card stat">
+        <dt class="eyebrow label">Delivery emails</dt>
+        <dd class="value">{season.share}%</dd>
+        <dd class="stat-sub">{count(season.totalDelivery)} of {count(season.totalSends)} campaign emails{season.peak ? `; most on ${formatShort(season.peak.date)}, ${season.peak.pct}%` : ''}</dd>
+      </div>
+    ) : (
+      <div class="card stat">
+        <dt class="eyebrow label">Delivery share, latest day</dt>
+        <dd class="value">{cards.share ? `${cards.share.pct}%` : 'n/a'}</dd>
+        {cards.share && <dd class="stat-sub">{cards.share.delivery} of {cards.share.sends} campaign emails on {formatShort(cards.share.date)}</dd>}
+      </div>
+    )}
+  </dl>
+
+  <section class="section" aria-labelledby="named-heading">
+    <div class="section-head">
+      <h2 id="named-heading" class="display">Brands with an order-by date, cumulative</h2>
+      <p class="eyebrow">{t.cohort_size} brands in the cohort</p>
+    </div>
+    <div class="card chart-card" style={`--days: ${calendar.length}`}>
+      <ol class="launch" aria-label="Brands with an order-by date per day">
+        {calendar.map((date) => {
+          const d = byDate.get(date);
+          return (
+            <li class:list={['launch-day', { future: !d }]}>
+              <span class="sr-only">{formatShort(date)}: {d ? `${d.order_by_cumulative} of ${t.cohort_size} named an order-by date, ${d.promised_cumulative} promised delivery` : 'no data yet'}</span>
+              <span class="launch-bar" aria-hidden="true" style={d ? `height: ${(d.order_by_cumulative / t.cohort_size) * 100}%` : undefined} />
+            </li>
+          );
+        })}
+      </ol>
+      <ol class="launch-axis eyebrow" aria-hidden="true">
+        {calendar.map((date, i) => {
+          const a = axis.get(date);
+          return (
+            <li class:list={{ marked: a?.top, last: i === calendar.length - 1 }}>
+              {a?.top && <span class="ax-top">{a.top}</span>}
+              {a && <span class="ax-date">{a.date}</span>}
+            </li>
+          );
+        })}
+      </ol>
+      <p class="stat-sub">USPS: Dec 19, the last USPS Priority Mail Express date. Eve: Dec 24.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="orderby-heading">
+    <h2 id="orderby-heading" class="display">Order-by dates</h2>
+    <div class="table-scroll card">
+      <table class="bf-table">
+        <thead>
+          <tr><th scope="col">Brand</th><th scope="col">Order by*</th><th scope="col">Fastest</th><th scope="col">First promise</th><th scope="col">Delivery emails</th><th scope="col">Avg score</th><th scope="col">Notes</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((b) => {
+            const o = orderByDate(b);
+            const f = fastestDate(b);
+            return (
+              <tr>
+                <th scope="row">{knownBrands.has(b.brand_slug) ? <a href={`/brand/${b.brand_slug}/`}>{b.brand}</a> : b.brand}</th>
+                <td class="num">{o ? dateWithTime(o) : 'None stated'}</td>
+                <td class="num">{f ? dateWithTime(f) : 'None stated'}</td>
+                <td class="num">{promiseLabel(t, b)}</td>
+                <td class="num">{b.delivery_sends}</td>
+                <td class="num">{b.avg_score.toFixed(1)}<small>/{TOTAL_MAX}</small></td>
+                <td class="stat-sub">{brandNotes(b).join('. ')}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="bf-def">* The latest date a brand gave for standard shipping or with no shipping method named. Fastest: the latest date it gave for an express, 2-day, overnight or similar tier. Dates for personalized or custom items only are notes, not order-by dates. Times are as the emails state them.</p>
+  </section>
+
+  <section class="section" aria-labelledby="share-heading">
+    <h2 id="share-heading" class="display">Delivery emails by day</h2>
+    <ul class="cats card">
+      {days.map((d) => (
+        <li>
+          <span class="cat-name num">{formatShort(d.date)}</span>
+          <span class="cat-track" aria-hidden="true"><span class="cat-bar" style={`width: ${dayShare(d)}%`} /></span>
+          <span class="num cat-val">{d.delivery_sends}/{d.sends}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="bf-def">Cohort campaign emails each day, and how many of them carried a delivery promise.</p>
+  </section>
+
+  <section class="section" aria-labelledby="cat-heading">
+    <h2 id="cat-heading" class="display">Order-by dates by category</h2>
+    <ul class="cats card">
+      {catRows.map((c) => (
+        <li>
+          <span class="cat-name">{industryLabel(c.industry)}</span>
+          <span class="cat-track" aria-hidden="true"><span class="cat-bar" style={`width: ${c.brands ? (c.order_by / c.brands) * 100 : 0}%`} /></span>
+          <span class="num cat-val">{c.order_by} of {c.brands}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <p class="bf-def">Read from email text; text inside images is not read yet. <a href="/tracker/">All trackers</a></p>
+</Base>
+
+<style>
+  .bf-h1 { margin-top: 14px; max-width: 18ch; }
+  .bf-lede { margin-top: 18px; }
+  .bf-def { margin-top: 12px; max-width: var(--measure); color: var(--ink-2); }
+  .bf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 32px; }
+  .bf-stats .stat { display: flex; flex-direction: column; }
+  .bf-stats .label { order: -1; margin-bottom: 6px; }
+  .stat-sub { margin-top: 6px; font-size: var(--text-sm); color: var(--muted); }
+
+  .chart-card { padding: 20px 20px 12px; }
+  .launch, .launch-axis { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); gap: 3px; }
+  .launch { height: 200px; border-bottom: 1px solid var(--ink); }
+  .launch-day { display: flex; align-items: flex-end; }
+  .launch-bar { width: 100%; background: var(--strong-fg); min-height: 2px; }
+  .launch-day.future .launch-bar { height: 6px; background: var(--rule); }
+  .launch-axis { margin-top: 8px; font-size: 0.6875rem; letter-spacing: 0.04em; }
+  .launch-axis li { white-space: nowrap; overflow: visible; display: flex; flex-direction: column; }
+  .launch-axis li.last { align-items: flex-end; }
+  .ax-top { font-weight: 600; color: var(--ink); }
+
+  .table-scroll { overflow-x: auto; padding: 0; margin-top: 16px; }
+  .bf-table { width: 100%; min-width: 820px; border-collapse: collapse; }
+  .bf-table th, .bf-table td { padding: 12px 16px; text-align: left; border-top: 1px solid var(--rule-2); vertical-align: top; }
+  .bf-table thead th { background: var(--header-bg-2); border-top: 0; font-family: var(--font-mono); font-size: var(--eyebrow); font-weight: 500; text-transform: uppercase; letter-spacing: var(--tracking); color: var(--muted); }
+  .bf-table tbody th { font-weight: 600; }
+  .bf-table tbody th a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+
+  .cats { list-style: none; padding: 8px 20px; margin-top: 16px; }
+  .cats li { display: grid; grid-template-columns: 110px minmax(0, 1fr) 64px; gap: 14px; align-items: center; padding-block: 9px; border-top: 1px solid var(--rule-2); }
+  .cats li:first-child { border-top: 0; }
+  .cat-name { font-size: var(--text-sm); font-weight: 500; }
+  .cat-track { height: 16px; background: var(--header-bg-2); }
+  .cat-bar { display: block; height: 100%; background: var(--strong-fg); }
+  .cat-val { text-align: right; font-size: var(--text-sm); }
+
+  @media (max-width: 520px) {
+    .launch, .launch-axis { gap: 1px; }
+    .launch { height: 150px; }
+    .launch-axis { font-size: 0.625rem; }
+    .launch-axis li.marked .ax-date { display: none; }
+  }
+</style>

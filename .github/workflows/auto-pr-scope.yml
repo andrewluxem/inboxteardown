@@ -4,7 +4,9 @@
 #                    src/content/teardowns/YYYY-MM-DD-week-of-YYYY-MM-DD.md
 #                    (checked first: these branches are auto/* too)
 #   other auto/*     the nightly publisher: src/content/scoreboard/ and the
-#                    one tracker file src/content/tracker/black-friday-2026.md
+#                    current tracker file
+#                    src/content/tracker/christmas-delivery-2026.md (the
+#                    finished Black Friday 2026 file is not writable)
 # Any other changed path (including the old path of a rename) fails this
 # check; every other PR passes. Runs no PR code: the file list comes from the
 # GitHub API.
@@ -36,9 +38,9 @@ jobs:
               what='src/content/teardowns/YYYY-MM-DD-week-of-YYYY-MM-DD.md'
               ok='are weekly teardown posts' ;;
             auto/*)
-              allowed='^(src/content/scoreboard/.+|src/content/tracker/black-friday-2026\.md)$'
-              what='src/content/scoreboard/ and src/content/tracker/black-friday-2026.md'
-              ok='are boards or the Black Friday tracker file' ;;
+              allowed='^(src/content/scoreboard/.+|src/content/tracker/christmas-delivery-2026\.md)$'
+              what='src/content/scoreboard/ and src/content/tracker/christmas-delivery-2026.md'
+              ok='are boards or the Christmas delivery tracker file' ;;
             *) echo "head branch $HEAD_REF is not auto/*: nothing to check"; exit 0 ;;
           esac
           files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" \

@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { pageSchema, scoreboardSchema, teardownSchema, trackerSchema } from './lib/schemas';
+import { anyTrackerSchema, pageSchema, scoreboardSchema, teardownSchema } from './lib/schemas';
 
 export const collections = {
   scoreboard: defineCollection({
@@ -13,7 +13,7 @@ export const collections = {
   }),
   tracker: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/tracker' }),
-    schema: trackerSchema,
+    schema: anyTrackerSchema,
   }),
   pages: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/pages' }),
