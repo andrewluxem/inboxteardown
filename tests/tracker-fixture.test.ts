@@ -57,7 +57,11 @@ describe('build with the fixture in place', () => {
       cpSync(join(ROOT, entry), join(copy, entry), { recursive: true });
     }
     cpSync(FIXTURE, join(copy, TARGET));
-    execFileSync(join(ROOT, 'node_modules/.bin/astro'), ['build'], { cwd: copy, stdio: 'pipe' });
+    // SHOT_SIZES=offline: this build checks tracker pages, the nav and the
+    // sitemap, none of which depend on screenshot sizes. Without it the build
+    // makes one Range request to Vercel Blob per screenshot (thousands), and
+    // on a slow night that alone runs past this hook's limit.
+    execFileSync(join(ROOT, 'node_modules/.bin/astro'), ['build'], { cwd: copy, stdio: 'pipe', env: { ...process.env, SHOT_SIZES: 'offline' } });
     dist = join(copy, 'dist');
   }, 300_000);
   afterAll(() => {
