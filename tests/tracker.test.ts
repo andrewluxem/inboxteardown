@@ -6,13 +6,16 @@ import {
   earliestMention,
   firstMentionRows,
   firstUpdate,
+  hasStarted,
   isFinal,
   launchGrid,
   preStartLabel,
+  preStartSummary,
   preStartNote,
   seasonSummary,
   showsData,
   startedDefinition,
+  trackerCopy,
   trackerHeadline,
   unknownTrackerBrands,
 } from '../src/lib/tracker';
@@ -80,24 +83,45 @@ describe('day label', () => {
     slug: 'black-friday-2026', title: 'Black Friday 2026 tracker', start: '2026-11-02', end: '2026-11-30',
     cohort_frozen: '2026-10-26', published: false, cohort_size: 3, days: [], brands: [], categories: [],
   };
+  const BEFORE = '2026-11-01'; // a build day before start
   it('says "First update Nov 3" (the day after start) before day 1, never "Day 0"', () => {
     expect(firstUpdate('2026-11-02')).toBe('2026-11-03');
-    expect(dayLabel('2026-11-02')).toBe('First update Nov 3');
-    expect(dayLabel('2026-11-02', base)).toBe('First update Nov 3');
-    expect(dayLabel('2027-11-30')).toBe('First update Dec 1');
+    expect(dayLabel('2026-11-02', undefined, BEFORE)).toBe('First update Nov 3');
+    expect(dayLabel('2026-11-02', base, BEFORE)).toBe('First update Nov 3');
+    expect(dayLabel('2027-11-30', undefined, BEFORE)).toBe('First update Dec 1');
     expect(showsData(base)).toBe(false);
     expect(showsData(undefined)).toBe(false);
   });
   const days = [{ date: '2026-11-04', launched_cumulative: 1, sends: 4, sends_vs_baseline: 0 }];
   it('stays "First update Nov 3" while unpublished, even with data', () => {
     expect(showsData({ ...base, days })).toBe(false);
-    expect(dayLabel(base.start, { ...base, days })).toBe('First update Nov 3');
+    expect(dayLabel(base.start, { ...base, days }, BEFORE)).toBe('First update Nov 3');
+  });
+  it('reads in the past tense once the build day is past start, until data shows', () => {
+    expect(hasStarted('2026-11-02', '2026-11-02')).toBe(false); // the start day itself
+    expect(hasStarted('2026-11-02', '2026-11-03')).toBe(true);
+    expect(dayLabel(base.start, undefined, '2026-11-02')).toBe('First update Nov 3');
+    expect(dayLabel(base.start, undefined, '2026-11-03')).toBe('Tracking since Nov 2');
+    expect(dayLabel(base.start, { ...base, days }, '2026-12-04')).toBe('Tracking since Nov 2');
+    expect(dayLabel(base.start, { ...base, published: true, days }, '2026-12-04')).toBe('Day 3 of 29');
+    expect(preStartSummary('2026-12-01', '2026-11-30')).toBe('Tracking starts Dec 1. First update Dec 2.');
+    expect(preStartSummary('2026-12-01', '2026-12-04')).toBe('Tracking since Dec 1. The first update is coming soon.');
+    for (const kind of ['delivery', 'black-friday'] as const) {
+      const before = trackerCopy(kind, '2026-12-01', '2026-11-30');
+      const after = trackerCopy(kind, '2026-12-01', '2026-12-04');
+      expect(before.h1).toEqual({ text: 'First update ', accent: 'Dec 2' });
+      expect(before.lede).toMatch(/^Tracking starts Dec 1\. From Dec 2, this page shows /);
+      expect(after.h1).toEqual({ text: 'Tracking since ', accent: 'Dec 1' });
+      expect(after.lede).toMatch(/^Tracking since Dec 1\. The first update is coming soon\. This page will show /);
+      expect(after.description).toMatch(/Tracking since Dec 1\. The first update is coming soon\.$/);
+      expect(after.lede + after.description).not.toContain('Tracking starts');
+    }
   });
   it('counts days from the start once published with data', () => {
     const t = { ...base, published: true, days };
     expect(showsData(t)).toBe(true);
     expect(dayLabel(t.start, t)).toBe('Day 3 of 29');
-    expect(dayLabel(t.start, { ...t, days: [] })).toBe('First update Nov 3');
+    expect(dayLabel(t.start, { ...t, days: [] }, BEFORE)).toBe('First update Nov 3');
   });
   it('is "Final" once the last day is in, and only then', () => {
     const live = { ...base, published: true, days };

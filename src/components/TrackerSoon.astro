@@ -1,35 +1,38 @@
 ---
 // The tracker page until its data may be shown: no content file yet, one with
 // `published: false`, or one with no days. Evergreen only: when tracking
-// starts, what counts as started, the brands we track now, and how to get
-// notified. Always public (indexable, in the sitemap and nav), no banner.
+// starts, what counts, the brands we track now, and (a Black Friday tracker
+// only) how to get notified. Always public (indexable, in the sitemap and
+// nav), no banner. Its words come from the tracker's kind.
 import Base from '../layouts/Base.astro';
 import SignupForm from './SignupForm.astro';
 import { CURRENT_TRACKER, getTrackedBrands } from '../lib/content';
 import { formatShort } from '../lib/dates';
 import { ogPath } from '../lib/og';
-import { firstUpdate, startedDefinition } from '../lib/tracker';
-import type { Tracker } from '../lib/schemas';
+import { firstUpdate, trackerCopy, trackerKind, type TrackerKind } from '../lib/tracker';
+import type { AnyTracker } from '../lib/schemas';
 
 interface Props {
   start: string;
+  /** The kind when there is no content file. */
+  kind: TrackerKind;
   /** The content file, when one exists (its data is never shown here). */
-  tracker?: Tracker;
+  tracker?: AnyTracker;
 }
 const { start, tracker } = Astro.props;
-const year = start.slice(0, 4);
-const title = tracker?.title ?? `Black Friday ${year} tracker`;
+const copy = trackerCopy(tracker ? trackerKind(tracker) : Astro.props.kind, start);
+const title = tracker?.title ?? copy.title;
 const brands = await getTrackedBrands();
 const first = formatShort(firstUpdate(start));
 ---
-<Base title={title} description={`Which brands have started Black Friday ${year} email. Tracking starts ${formatShort(start)}.`} ogImage={ogPath.tracker(tracker?.slug ?? CURRENT_TRACKER)}>
+<Base title={title} description={copy.description} ogImage={ogPath.tracker(tracker?.slug ?? CURRENT_TRACKER)}>
   <p class="eyebrow num">{title}</p>
-  <h1 class="display soon-h1">First update <span class="accent">{first}</span></h1>
-  <p class="lede soon-lede">Tracking starts {formatShort(start)}. From {first}, this page shows which brands in our inbox have started Black Friday email, updated daily.</p>
+  <h1 class="display soon-h1">{copy.h1.text}<span class="accent">{copy.h1.accent}</span></h1>
+  <p class="lede soon-lede">{copy.lede}</p>
 
   <section class="section" aria-labelledby="soon-started">
-    <h2 id="soon-started" class="display soon-h2">What counts as started</h2>
-    <p class="soon-def">{startedDefinition()}</p>
+    <h2 id="soon-started" class="display soon-h2">{copy.definitionHeading}</h2>
+    <p class="soon-def">{copy.definition}</p>
   </section>
 
   <section class="section" aria-labelledby="soon-brands">
@@ -40,12 +43,14 @@ const first = formatShort(firstUpdate(start));
     </ul>
   </section>
 
-  <section class="section card dark soon-cta" aria-labelledby="soon-notify">
-    <p class="eyebrow">Get notified</p>
-    <h2 id="soon-notify" class="display soon-h2">Email me the day the first brand starts</h2>
-    <p class="soon-cta-sub">This page updates daily from {first}.</p>
-    <SignupForm list="bfcm" button="Email me the day the first brand starts" />
-  </section>
+  {copy.signupList && (
+    <section class="section card dark soon-cta" aria-labelledby="soon-notify">
+      <p class="eyebrow">Get notified</p>
+      <h2 id="soon-notify" class="display soon-h2">Email me the day the first brand starts</h2>
+      <p class="soon-cta-sub">This page updates daily from {first}.</p>
+      <SignupForm list={copy.signupList} button="Email me the day the first brand starts" />
+    </section>
+  )}
 </Base>
 
 <style>

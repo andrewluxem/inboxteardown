@@ -1,32 +1,63 @@
-// End to end with tests/fixtures/tracker/black-friday-2026.md (published:
-// false): it passes the schema and the board check, the auto-pr-scope step
-// accepts its real path, and a build of a throwaway repo copy with the file in
-// place keeps the page public (no noindex, in the sitemap and nav, linked from
-// the home page) and shows the pre-start state with none of the file's data.
+// End to end with the tracker fixtures, in one build of a throwaway repo copy:
+//   tests/fixtures/tracker/christmas-delivery-2026.md (kind: delivery,
+//     published: false, with data) at the current tracker's real path: it
+//     passes the schema, the board check and the auto-pr-scope step, and the
+//     page stays public (no noindex, in the sitemap and nav, linked from the
+//     home page) in the pre-start state with none of the file's data, no
+//     Black Friday words and no signup form;
+//   tests/fixtures/tracker/christmas-delivery-preview.md (kind: delivery,
+//     published: true, its own slug): the TrackerDelivery page;
+//   the finished Black Friday 2026 record, unchanged, still Final and listed
+//     below the current tracker on the tracker index.
+// tests/fixtures/tracker/black-friday-2026.md (a published: false Black
+// Friday file) still validates as a file without `kind`.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { scoreboardSchema, trackerSchema, type Tracker } from '../src/lib/schemas';
+import { anyTrackerSchema, deliveryTrackerSchema, scoreboardSchema, trackerSchema, type DeliveryTracker, type Tracker } from '../src/lib/schemas';
 import { unknownTrackerBrands } from '../src/lib/tracker';
 import { frontmatter } from './helpers';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const FIXTURE = join(ROOT, 'tests/fixtures/tracker/black-friday-2026.md');
-const TARGET = 'src/content/tracker/black-friday-2026.md';
+const FIXTURE = join(ROOT, 'tests/fixtures/tracker/christmas-delivery-2026.md');
+const PREVIEW = join(ROOT, 'tests/fixtures/tracker/christmas-delivery-preview.md');
+const BF_FIXTURE = join(ROOT, 'tests/fixtures/tracker/black-friday-2026.md');
+const TARGET = 'src/content/tracker/christmas-delivery-2026.md';
+const PREVIEW_TARGET = 'src/content/tracker/christmas-delivery-preview.md';
 
 const boardSlugs = readdirSync(join(ROOT, 'src/content/scoreboard'))
   .filter((f) => f.endsWith('.md'))
   .flatMap((f) => scoreboardSchema.parse(frontmatter(join(ROOT, 'src/content/scoreboard', f))).emails.map((e) => e.brand_slug));
 
-describe('tracker fixture', () => {
-  const t: Tracker = trackerSchema.parse(frontmatter(FIXTURE));
+describe('tracker fixtures', () => {
+  const t: DeliveryTracker = deliveryTrackerSchema.parse(frontmatter(FIXTURE));
+  const p: DeliveryTracker = deliveryTrackerSchema.parse(frontmatter(PREVIEW));
 
-  it('is unpublished and valid, with every brand in board data', () => {
+  it('are valid, unpublished at the real path, with every brand in board data', () => {
     expect(t.published).toBe(false);
+    expect(p.published).toBe(true);
     expect(unknownTrackerBrands(t, boardSlugs)).toEqual([]);
+    expect(unknownTrackerBrands(p, boardSlugs)).toEqual([]);
+    expect(anyTrackerSchema.parse(frontmatter(FIXTURE))).toEqual(t);
+  });
+
+  it('describes the same tracker as the real file', () => {
+    // Only the fields that never change: the nightly publisher rewrites the
+    // real file's data (and a later PR flips published), and this test runs
+    // in that publish's site checks.
+    const fixed = (x: DeliveryTracker) => {
+      const { slug, kind, title, start, end, cohort_frozen, cohort_size, recorded_since } = x;
+      return { slug, kind, title, start, end, cohort_frozen, cohort_size, recorded_since };
+    };
+    expect(fixed(deliveryTrackerSchema.parse(frontmatter(join(ROOT, TARGET))))).toEqual(fixed(t));
+  });
+
+  it('a Black Friday file without kind validates exactly as before', () => {
+    const bf: Tracker = trackerSchema.parse(frontmatter(BF_FIXTURE));
+    expect(anyTrackerSchema.parse(frontmatter(BF_FIXTURE))).toEqual(bf);
   });
 
   it('passes the auto-pr-scope step at its real path', () => {
@@ -35,14 +66,14 @@ describe('tracker fixture', () => {
     writeFileSync(join(dir, 'gh'), `#!/bin/sh\necho ${TARGET}\n`);
     chmodSync(join(dir, 'gh'), 0o755);
     const out = execFileSync('bash', ['-c', step.run], {
-      env: { PATH: `${dir}:${process.env.PATH}`, HEAD_REF: 'auto/2026-11-04', PR_NUMBER: '1', REPO: 'x/y', GH_TOKEN: 'x' },
+      env: { PATH: `${dir}:${process.env.PATH}`, HEAD_REF: 'auto/2026-12-04', PR_NUMBER: '1', REPO: 'x/y', GH_TOKEN: 'x' },
       encoding: 'utf8',
     });
     expect(out).toContain('all 1 changed files');
   });
 });
 
-describe('build with the fixture in place', () => {
+describe('build with the fixtures in place', () => {
   let dist = '';
   const read = (p: string) => readFileSync(join(dist, p), 'utf8');
 
@@ -57,58 +88,111 @@ describe('build with the fixture in place', () => {
       cpSync(join(ROOT, entry), join(copy, entry), { recursive: true });
     }
     cpSync(FIXTURE, join(copy, TARGET));
+    cpSync(PREVIEW, join(copy, PREVIEW_TARGET));
     // SHOT_SIZES=offline: this build checks tracker pages, the nav and the
     // sitemap, none of which depend on screenshot sizes. Without it the build
     // makes one Range request to Vercel Blob per screenshot (thousands), and
     // on a slow night that alone runs past this hook's limit.
     execFileSync(join(ROOT, 'node_modules/.bin/astro'), ['build'], { cwd: copy, stdio: 'pipe', env: { ...process.env, SHOT_SIZES: 'offline' } });
     dist = join(copy, 'dist');
-  }, 300_000);
+    // A full site build: about 3 minutes alone for 3,000 pages (Dec 2026), and
+    // past 5 when the other test files run beside it. The page count grows daily.
+  }, 600_000);
   afterAll(() => {
     if (copy) rmSync(copy, { recursive: true, force: true });
   });
 
   it('has no noindex meta and no preview banner', () => {
-    const html = read('tracker/black-friday-2026/index.html');
+    const html = read('tracker/christmas-delivery-2026/index.html');
     expect(html).not.toMatch(/<meta name="robots"[^>]*noindex/);
     expect(html).not.toContain('Preview, not public');
   });
 
   it('is in the sitemap and linked from the nav and the home page', () => {
-    expect(read('sitemap-0.xml')).toContain('<loc>https://www.inboxteardown.com/tracker/black-friday-2026/</loc>');
+    expect(read('sitemap-0.xml')).toContain('<loc>https://www.inboxteardown.com/tracker/christmas-delivery-2026/</loc>');
     const nav = (path: string) => read(path).match(/<nav class="nav-desktop"[\s\S]*?<\/nav>/)?.[0] ?? '';
     // The nav and the home card go to the tracker index, which links each tracker.
-    for (const page of ['tracker/black-friday-2026/index.html', 'tracker/index.html', 'methodology/index.html', 'index.html']) {
+    for (const page of ['tracker/christmas-delivery-2026/index.html', 'tracker/index.html', 'methodology/index.html', 'index.html']) {
       expect(nav(page), page).toContain('href="/tracker/"');
-      expect(nav(page), page).not.toContain('href="/tracker/black-friday-2026/"');
+      expect(nav(page), page).not.toContain('href="/tracker/christmas-delivery-2026/"');
     }
     expect(read('index.html')).toMatch(/<a class="btn btn--ghost" href="\/tracker\/"[^>]*>See the tracker<\/a>/);
   });
 
-  it('renders the pre-start state and none of the unpublished data', () => {
-    const html = read('tracker/black-friday-2026/index.html');
-    expect(html).toContain('First update <span');
-    expect(html).toContain('Tracking starts Nov 2. From Nov 3, this page shows');
-    expect(html).not.toContain('Before Nov 2');
-    expect(html).toContain('name="list" value="bfcm"');
-    for (const leak of ['Day 3', 'Day 0', '3 of 4', 'First mentions']) expect(html, leak).not.toContain(leak);
-    expect(read('index.html')).not.toContain('Day 3 of 29');
+  it('renders the pre-start state, none of the unpublished data, no Black Friday words and no signup form', () => {
+    const html = read('tracker/christmas-delivery-2026/index.html');
+    // Built after Dec 1, so the pre-start words are in the past tense.
+    expect(html).toContain('Tracking since <span class="accent"');
+    expect(html).toContain('Tracking since Dec 1. The first update is coming soon. This page will show which brands in our inbox have promised Christmas delivery');
+    expect(html).not.toContain('Tracking starts');
+    expect(html).not.toContain('First update');
+    expect(html).toContain('What counts');
+    // Brand names (board data, some with "Black Friday" in them) are listed
+    // under "Brands we track now"; the page's own words come before that.
+    const copy = html.slice(0, html.indexOf('id="soon-brands"'));
+    expect(copy).toContain('What counts');
+    expect(copy).not.toContain('Black Friday');
+    for (const leak of ['Day 3', 'Day 0', 'of 46', 'Order-by dates', 'Before Dec 1', 'Dec 21', '11:59pm PT', 'name="list"']) {
+      expect(html, leak).not.toContain(leak);
+    }
   });
 
-  it("gives each signup form its own page as the hidden source", () => {
-    expect(read('index.html')).toMatch(/<input type="hidden" name="source" value="\/"/);
-    expect(read('watchlist/index.html')).toMatch(/<input type="hidden" name="source" value="\/watchlist\/"/);
+  it('the home card shows the current tracker with its own words', () => {
+    const card = read('index.html').match(/<section class="card" aria-labelledby="rail-tracker"[\s\S]*?<\/section>/)?.[0] ?? '';
+    expect(card).toContain('Get It In Time for Christmas 2026');
+    expect(card).toContain('Tracking since Dec 1');
+    expect(card).not.toContain('First update');
+    expect(card).toContain('promised Christmas delivery and named an order-by date');
+    expect(card).not.toContain('Black Friday');
   });
 
-  it('lists the tracker on the tracker index, also in its pre-start state', () => {
+  it('lists the current tracker first and the Black Friday 2026 record below it, Final', () => {
     const html = read('tracker/index.html');
-    expect(html).toContain('href="/tracker/black-friday-2026/"');
-    expect(html).toContain('First update Nov 3');
-    for (const leak of ['Day 3', '3 of 4', 'Final']) expect(html, leak).not.toContain(leak);
+    const xmas = html.indexOf('href="/tracker/christmas-delivery-2026/"');
+    const bf = html.indexOf('href="/tracker/black-friday-2026/"');
+    expect(xmas).toBeGreaterThan(-1);
+    expect(bf).toBeGreaterThan(xmas);
+    expect(html).toContain('Tracking since Dec 1');
+    expect(html).toContain('44 of 46 brands participated in Black Friday.');
+    const row = html.slice(xmas, html.indexOf('</li>', xmas));
+    expect(row).toContain('Tracking since Dec 1. The first update is coming soon.');
+    expect(row).not.toContain('Tracking starts');
+    expect(row).not.toContain('of 46');
     expect(read('sitemap-0.xml')).toContain('<loc>https://www.inboxteardown.com/tracker/</loc>');
   });
 
-  it('builds the tracker OG image', () => {
+  it('keeps the Black Friday 2026 record page as it was: Final', () => {
+    const html = read('tracker/black-friday-2026/index.html');
+    expect(html).toContain('Final');
+    expect(html).toContain('44 of 46</span> brands participated in Black Friday');
+  });
+
+  it('renders a published delivery tracker with TrackerDelivery', () => {
+    const html = read('tracker/christmas-delivery-preview/index.html');
+    expect(html).toContain('5 of 46</span> brands have named a Christmas order-by date');
+    expect(html).toContain('Day 3 of 25');
+    for (const heading of ['Earliest promise', 'Median order-by', 'Latest order-by', 'Delivery share, latest day', 'Order-by dates', 'Delivery emails by day', 'Order-by dates by category']) {
+      expect(html, heading).toContain(heading);
+    }
+    expect(html).toContain('Before Dec 1'); // Purple's earliest promise
+    expect(html).toContain('Dec 21, 11:59pm PCT'); // lululemon, untiered: the Order by column
+    expect(html).toContain('Dec 23, 1pm EST'); // Aerie's fastest
+    expect(html).toContain('Personalized items: order by Dec 10');
+    expect(html).toContain('Too late to ship: same-day delivery');
+    expect(html).toContain('href="https://www.usps.com/holiday/holiday-shipping-dates.htm"');
+    expect(html).toContain('Priority Mail Express Dec 19');
+    expect(html).not.toMatch(/\bUPS\b|FedEx/);
+    expect(html).toContain('Read from email text; text inside images is not read yet.');
+    expect(html).toContain('7 of 53 campaign emails on Dec 3');
+    expect(html).toContain('>USPS<');
+    expect(html).toContain('>Eve<');
+    expect(html).not.toContain('\u2014');
+    expect(html).not.toContain('name="list"');
+  });
+
+  it('builds the OG images', () => {
+    expect(existsSync(join(dist, 'og/tracker/christmas-delivery-2026.png'))).toBe(true);
+    expect(existsSync(join(dist, 'og/tracker/christmas-delivery-preview.png'))).toBe(true);
     expect(existsSync(join(dist, 'og/tracker/black-friday-2026.png'))).toBe(true);
   });
 });

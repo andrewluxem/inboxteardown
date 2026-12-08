@@ -1,19 +1,20 @@
 ---
 // The current tracker's page, always public (indexable, in the sitemap and
 // nav). With a published content file that has days it is the full tracker
-// (TrackerLive). Otherwise (no file, published: false, or no days yet) it is
+// (TrackerLive for Black Friday, TrackerDelivery for kind: delivery). Otherwise (no file, published: false, or no days yet) it is
 // the pre-start page (TrackerSoon) at the same URL, so a link to the tracker
 // never 404s, never shows "Day 0", and never shows unpublished data.
 import type { GetStaticPaths } from 'astro';
+import TrackerDelivery from '../../components/TrackerDelivery.astro';
 import TrackerLive from '../../components/TrackerLive.astro';
 import TrackerSoon from '../../components/TrackerSoon.astro';
-import { CURRENT_TRACKER, CURRENT_TRACKER_START, getTrackers } from '../../lib/content';
-import { showsData } from '../../lib/tracker';
-import type { Tracker } from '../../lib/schemas';
+import { CURRENT_TRACKER, CURRENT_TRACKER_KIND, CURRENT_TRACKER_START, getTrackers } from '../../lib/content';
+import { isDelivery, showsData } from '../../lib/tracker';
+import type { AnyTracker } from '../../lib/schemas';
 
 export const getStaticPaths = (async () => {
   const trackers = await getTrackers();
-  const paths: { params: { slug: string }; props: { tracker?: Tracker } }[] =
+  const paths: { params: { slug: string }; props: { tracker?: AnyTracker } }[] =
     trackers.map((t) => ({ params: { slug: t.data.slug }, props: { tracker: t.data } }));
   if (!trackers.some((t) => t.data.slug === CURRENT_TRACKER)) {
     paths.push({ params: { slug: CURRENT_TRACKER }, props: {} });
@@ -21,7 +22,9 @@ export const getStaticPaths = (async () => {
   return paths;
 }) satisfies GetStaticPaths;
 
-interface Props { tracker?: Tracker }
+interface Props { tracker?: AnyTracker }
 const { tracker } = Astro.props;
 ---
-{tracker && showsData(tracker) ? <TrackerLive tracker={tracker} /> : <TrackerSoon start={tracker?.start ?? CURRENT_TRACKER_START} tracker={tracker} />}
+{tracker && showsData(tracker)
+  ? isDelivery(tracker) ? <TrackerDelivery tracker={tracker} /> : <TrackerLive tracker={tracker} />
+  : <TrackerSoon start={tracker?.start ?? CURRENT_TRACKER_START} kind={CURRENT_TRACKER_KIND} tracker={tracker} />}
