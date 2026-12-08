@@ -89,7 +89,11 @@ describe('build with the fixtures in place', () => {
     }
     cpSync(FIXTURE, join(copy, TARGET));
     cpSync(PREVIEW, join(copy, PREVIEW_TARGET));
-    execFileSync(join(ROOT, 'node_modules/.bin/astro'), ['build'], { cwd: copy, stdio: 'pipe' });
+    // SHOT_SIZES=offline: this build checks tracker pages, the nav and the
+    // sitemap, none of which depend on screenshot sizes. Without it the build
+    // makes one Range request to Vercel Blob per screenshot (thousands), and
+    // on a slow night that alone runs past this hook's limit.
+    execFileSync(join(ROOT, 'node_modules/.bin/astro'), ['build'], { cwd: copy, stdio: 'pipe', env: { ...process.env, SHOT_SIZES: 'offline' } });
     dist = join(copy, 'dist');
     // A full site build: about 3 minutes alone for 3,000 pages (Dec 2026), and
     // past 5 when the other test files run beside it. The page count grows daily.
