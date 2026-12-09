@@ -195,7 +195,7 @@ function renderScorecard(slide) {
           <tr>
             <th>Sent</th>
             <th>Subject line</th>
-            <th>Cutoff</th>
+            <th>${esc(slide.flagColTitle || 'Cutoff')}</th>
             <th style="text-align:right;">Score</th>
           </tr>
         </thead>
@@ -339,6 +339,29 @@ function renderBaseline(slide) {
 }
 
 function renderClosing(slide) {
+  const tableHtml = (slide.summaryRows || []).length ? `
+    <table class="closing-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Brand</th>
+          <th>Tactic</th>
+          <th style="text-align:right;">Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${slide.summaryRows.map((r) => `
+          <tr>
+            <td class="mono-cell">${esc(r.num)}</td>
+            <td>${esc(r.brand)}</td>
+            <td>${esc(r.tactic)}</td>
+            <td class="mono-cell" style="text-align:right;">${esc(r.score)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  ` : '';
+
   const linksHtml = (slide.links || []).map((lk) => `
     <div class="closing-link-card">
       <div>
@@ -354,9 +377,10 @@ function renderClosing(slide) {
       <div>
         <div class="eyebrow eyebrow--accent">${esc(slide.kicker)}</div>
         <h2 class="display closing-headline">${esc(slide.headline)}</h2>
-        <p class="closing-dek">${esc(slide.dek)}</p>
+        ${slide.dek ? `<p class="closing-dek">${esc(slide.dek)}</p>` : ''}
       </div>
-      <div class="closing-links">${linksHtml}</div>
+      ${tableHtml}
+      ${linksHtml ? `<div class="closing-links">${linksHtml}</div>` : ''}
       ${slide.cta ? `
         <div class="closing-cta-box">
           <div class="closing-cta-kicker">${esc(slide.cta.kicker)}</div>
@@ -547,6 +571,38 @@ async function main() {
     slideFiles.push({ path: outPng, role: slide.role || slide.type });
     console.log(`rendered ${path.relative(process.cwd(), outPng)}`);
   }
+
+  // LinkedIn document carousel PDF (1080x1350px multi-page vector/image PDF)
+  const pdfHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page { size: 1080px 1350px; margin: 0; }
+    html, body { margin: 0; padding: 0; background: #111318; }
+    .pdf-page { width: 1080px; height: 1350px; page-break-after: always; break-after: page; overflow: hidden; }
+    .pdf-page:last-child { page-break-after: auto; break-after: auto; }
+    .pdf-page img { display: block; width: 1080px; height: 1350px; }
+  </style>
+</head>
+<body>
+  ${slideFiles.map((sf, i) => `<div class="pdf-page"><img src="${esc(pathToFileURL(sf.path).href)}" alt="Slide ${i + 1}"></div>`).join('\n')}
+</body>
+</html>`;
+  const pdfPage = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
+  const tmpPdf = path.join(episodeDir, '.carousel.tmp.html');
+  await fs.writeFile(tmpPdf, pdfHtml, 'utf8');
+  await pdfPage.goto(pathToFileURL(tmpPdf).href, { waitUntil: 'networkidle' });
+  const outPdf = path.join(episodeDir, 'carousel.pdf');
+  await pdfPage.pdf({
+    path: outPdf,
+    width: '1080px',
+    height: '1350px',
+    printBackground: true,
+    margin: { top: '0px', right: '0px', bottom: '0px', left: '0px' },
+  });
+  await fs.unlink(tmpPdf);
+  console.log(`rendered ${path.relative(process.cwd(), outPdf)}`);
 
   // Contact sheet
   const sheet = buildContactSheetHtml(ep, slideFiles);

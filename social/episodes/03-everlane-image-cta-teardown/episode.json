@@ -1,0 +1,276 @@
+{
+  "slug": "03-everlane-image-cta-teardown",
+  "series": "scored-brand-file",
+  "series_label": "SCORED BRAND FILE",
+  "episode_number": 2,
+  "title": "Everlane: 24 Sends, Image-Baked Hero CTAs",
+  "brand": "Everlane",
+  "brand_slug": "everlane",
+  "window": "2026-12-01 to 2026-12-08",
+  "footer_left": "@INBOXTEARDOWN",
+  "footer_right": "RUBRIC V1.0 · PRE-CALIBRATION",
+  "slides": [
+    {
+      "role": "COVER / HOOK",
+      "type": "cover",
+      "kicker": "DEC 1 TO DEC 8, 2026 · 24 SENDS",
+      "badge": "28.5/40 AVG · SOLID",
+      "headlineParts": [
+        { "text": "EVERLANE SENT " },
+        { "text": "24 EMAILS IN 8 DAYS.", "accent": true },
+        { "text": " 24 FAILED BUTTON POSITION." }
+      ],
+      "dek": "46 tracked brands averaged 10.7 sends Dec 1 to 8. Everlane sent 24 with 5.0/5 Technical hygiene, yet scored 2.0/5 on Design & hierarchy every time.",
+      "stats": [
+        { "value": "24", "suffix": " SENDS", "label": "DEC 1 TO 8 (3/DAY; AVG 10.7)" },
+        { "value": "24 / 24", "label": "FAILED MAIN BUTTON POSITION" },
+        { "value": "5.0", "suffix": "/5", "label": "TECHNICAL HYGIENE (ALL 24)" }
+      ],
+      "rubricNote": "Rubric v1.0, pre-calibration. Boards Dec 2 to Dec 9.",
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-everlane-3.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 0,
+        "barLeft": "DEC 08 · 375PX",
+        "barRight": "29/40",
+        "alt": "Everlane Dec 8 Outerwear 40% Off email hero"
+      }
+    },
+    {
+      "role": "SCOREBOARD SNAPSHOT",
+      "type": "scorecard",
+      "kicker": "DEC 1 TO 8 · 24 PUBLISHED SENDS",
+      "headline": "8-DAY SCOREBOARD SNAPSHOT",
+      "badge": "28.5/40 (N=24)",
+      "band": "solid",
+      "flagColTitle": "Main btn",
+      "kpis": [
+        { "label": "RANGE ACROSS 24 SENDS", "value": "26 TO 31" },
+        { "label": "DESIGN & HIERARCHY", "value": "2.0 / 5" }
+      ],
+      "sends": [
+        { "date": "DEC 01", "subject": "50% Off Our Favorites", "cutoff": false, "cutoffLabel": "1,909PX", "score": "28/40" },
+        { "date": "DEC 01", "subject": "A Better Future for Cashmere", "cutoff": false, "cutoffLabel": "2,495PX", "score": "26/40" },
+        { "date": "DEC 04", "subject": "40% Off Gifts They'll Keep", "cutoff": false, "cutoffLabel": "1,593PX", "score": "30/40" },
+        { "date": "DEC 08", "subject": "The Coat They Want 40% Off", "cutoff": false, "cutoffLabel": "1,565PX", "score": "29/40" }
+      ],
+      "dimHeading": "HIGHEST & LOWEST (N=24 SENDS)",
+      "dimRange": "SCALE 1 TO 5",
+      "dimensions": [
+        { "name": "Technical hygiene", "score": 5, "display": "5.0", "highlight": true },
+        { "name": "Trust", "score": 5, "display": "4.7" },
+        { "name": "Subject & preheader", "score": 4, "display": "4.1" },
+        { "name": "Design & hierarchy", "score": 2, "display": "2.0" }
+      ],
+      "footnote": "4 sample sends shown; Main btn lists measured start px. All 8 averages in sources.md.",
+      "footerRight": "BOARDS DEC 02 TO DEC 09"
+    },
+    {
+      "role": "CALLOUT 01 · IMAGE-BAKED CTAS",
+      "type": "callout-single",
+      "index": "01",
+      "dimension": "DESIGN 2/5 · 24 OF 24 FAIL",
+      "headline": "HERO BUTTONS ARE IMAGES, NOT LIVE HTML",
+      "paragraphs": [
+        "Everlane's black \"SHOP NOW\" bar sits near 535px, inside the first screen, yet it is part of the hero image rather than an HTML button.",
+        "Single main button counted 0 HTML buttons; the first live link (\"Shop Women\") did not start until 1,565px down."
+      ],
+      "legend": [
+        { "key": "A", "text": "\"SHOP NOW\" bar baked into hero image (0 HTML buttons)." },
+        { "key": "B", "text": "Live body copy sits below the image bar." }
+      ],
+      "evidence": {
+        "label": "2026-12-09-EVERLANE-3",
+        "value": "29/40 (Solid) · Main button position: fail (1,565px)."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-everlane-3.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 0,
+        "barLeft": "DEC 08 · 375PX",
+        "barRight": "Y 0-835PX",
+        "alt": "Everlane Dec 8 hero with image-baked SHOP NOW bar",
+        "annotations": [
+          { "label": "A", "top": 61.6, "left": 2.0, "width": 96, "height": 5.4, "light": true },
+          { "label": "B", "top": 69.2, "left": 8.0, "width": 84, "height": 15.5 }
+        ]
+      },
+      "footerRight": "ID: 2026-12-09-EVERLANE-3"
+    },
+    {
+      "role": "CALLOUT 02 · BUTTON DEPTH",
+      "type": "callout-compare",
+      "index": "02",
+      "dimension": "MAIN BUTTON POSITION · 24/24 FAIL",
+      "headline": "FIRST LIVE LINK STARTS 842PX TO 2,661PX DOWN",
+      "dek": "Because top bars are images, our mobile check found the first real text CTA down in the footer nav.",
+      "columns": [
+        {
+          "metaLeft": "DEC 01 · HERO",
+          "badge": "1,909PX FAIL",
+          "band": "weak",
+          "specimen": {
+            "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-02/2026-12-02-everlane-1.webp",
+            "sourceWidth": 375,
+            "cropTopPx": 220,
+            "viewportHeight": 610,
+            "barLeft": "2026-12-02-EVERLANE-1",
+            "barRight": "28/40",
+            "alt": "Everlane Dec 1 hero with image-baked SHOP WOMEN and SHOP MEN buttons",
+            "annotations": [
+              { "label": "A", "top": 68.0, "left": 2.5, "width": 95, "height": 10.0 }
+            ]
+          },
+          "captionLead": "Image-sliced top buttons.",
+          "captionBody": "\"SHOP WOMEN\" and \"SHOP MEN\" above the fold are images, not live text."
+        },
+        {
+          "metaLeft": "DEC 08 · FOOTER",
+          "badge": "1,565PX FAIL",
+          "band": "weak",
+          "specimen": {
+            "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-everlane-3.webp",
+            "sourceWidth": 375,
+            "cropTopPx": 1350,
+            "viewportHeight": 610,
+            "barLeft": "2026-12-09-EVERLANE-3",
+            "barRight": "29/40",
+            "alt": "Everlane Dec 8 footer showing first live Shop Women text link at 1565px",
+            "annotations": [
+              { "label": "B", "top": 44.0, "left": 18.0, "width": 64, "height": 26.0 }
+            ]
+          },
+          "captionLead": "First live link in footer.",
+          "captionBody": "Live \"Shop Women\" link appears below the product grid, past 667px."
+        }
+      ],
+      "footerRight": "ALL 24 SENDS FAILED (>667PX)"
+    },
+    {
+      "role": "CALLOUT 03 · 12PX BODY TEXT",
+      "type": "callout-single",
+      "index": "03",
+      "dimension": "BODY TEXT SIZE · 22 OF 24 FAIL",
+      "headline": "12PX MEDIAN BODY TYPE ON A PHONE",
+      "paragraphs": [
+        "Body text size failed on 22 of 24 Everlane sends. On Dec 4 (30/40), median body copy measured 12px on a 375px phone with 88% under 14px.",
+        "Combined with Main button position, this held Design & hierarchy at 2/5 across all 24 sends."
+      ],
+      "legend": [
+        { "key": "A", "text": "Live body copy above the grid measured 12px median." },
+        { "key": "B", "text": "Image-sliced 4-button grid sits below the product tiles." }
+      ],
+      "evidence": {
+        "label": "2026-12-05-EVERLANE-3",
+        "value": "30/40 (Solid) · Body text: 12px median (88% <14px)."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-05/2026-12-05-everlane-3.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 460,
+        "barLeft": "DEC 04 · MID",
+        "barRight": "Y 460-1295PX",
+        "alt": "Everlane Dec 4 live 12px body text and image-baked 4-button grid",
+        "annotations": [
+          { "label": "A", "top": 17.5, "left": 5.0, "width": 90, "height": 10.5, "tagSide": "right", "tagVertical": "bottom" },
+          { "label": "B", "top": 86.0, "left": 2.5, "width": 95, "height": 11.5 }
+        ]
+      },
+      "footerRight": "ID: 2026-12-05-EVERLANE-3"
+    },
+    {
+      "role": "CALLOUT 04 · CLEAN HYGIENE",
+      "type": "callout-single",
+      "index": "04",
+      "dimension": "HYGIENE 5.0/5 · TRUST 4.7/5",
+      "headline": "LIGHTWEIGHT HTML, ZERO CUTOFF PROMISES",
+      "paragraphs": [
+        "Every Everlane send passed HTML size (46KB to 66KB, well under 102KB), Plain-text version, Phone width (375px), and One-click unsubscribe.",
+        "Across 24 sends Dec 1 to 8, zero carried a Christmas delivery promise or order-by date in email text."
+      ],
+      "legend": [
+        { "key": "A", "text": "Explicit offer end time and postal address in live text." }
+      ],
+      "evidence": {
+        "label": "HTML SIZE (ALL 24 SENDS)",
+        "value": "46KB to 66KB · Delivery promises in text: 0 of 24."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-02/2026-12-02-everlane-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 1680,
+        "barLeft": "DEC 01 · FOOTER",
+        "barRight": "Y 1680-2515PX",
+        "alt": "Everlane Dec 1 footer with clear offer validity terms and postal address",
+        "annotations": [
+          { "label": "A", "top": 73.5, "left": 2.5, "width": 95, "height": 23.5, "tagSide": "right" }
+        ]
+      },
+      "footerRight": "ID: 2026-12-02-EVERLANE-1"
+    },
+    {
+      "role": "KEEP VS FIX LEDGER",
+      "type": "ledger",
+      "kicker": "PRACTITIONER SUMMARY · 24 SENDS",
+      "headline": "TWO HABITS TO KEEP, TWO FIXES TO MAKE",
+      "dek": "Grounded in automated check rows across all 24 published Everlane sends Dec 1 to 8.",
+      "left": {
+        "title": "KEEP",
+        "items": [
+          {
+            "tag": "01 · HTML SIZE (46KB TO 66KB)",
+            "title": "Keep templates lightweight",
+            "body": "All 24 sends stayed well under Gmail's 102KB clipping limit and included a plain-text version."
+          },
+          {
+            "tag": "02 · TRUST (4.7/5 AVG)",
+            "title": "Print explicit offer end times",
+            "body": "Live-text terms state exact dates and time zones (such as 12/16/2026 at 11:59 PM PT) cleanly."
+          }
+        ]
+      },
+      "right": {
+        "title": "FIX",
+        "items": [
+          {
+            "tag": "01 · MAIN BUTTON (24 OF 24 FAIL)",
+            "title": "Convert hero CTA bars to HTML",
+            "body": "Replace image-sliced \"SHOP NOW\" bars with live HTML buttons so the primary CTA sits inside 667px."
+          },
+          {
+            "tag": "02 · BODY TEXT (22 OF 24 FAIL)",
+            "title": "Raise mobile body copy to 14px+",
+            "body": "Bumping 12px body text to 14px or 16px lifts Design & hierarchy above its flat 2.0/5 ceiling."
+          }
+        ]
+      },
+      "footerNote": "All 24 sends passed Phone width (375px), Plain-text version, and One-click unsubscribe (RFC 8058).",
+      "footerRight": "24 SENDS · RUBRIC V1.0"
+    },
+    {
+      "role": "CLOSING / CTA",
+      "type": "closing",
+      "kicker": "FULL EVIDENCE & LIVE TRACKER",
+      "headline": "INSPECT ALL 24 EVERLANE SCORECARDS",
+      "dek": "We score 46 retail brands nightly on an 8-dimension rubric with redacted mobile screenshots and check logs.",
+      "links": [
+        {
+          "label": "EVERLANE BRAND ARCHIVE",
+          "url": "inboxteardown.com/brand/everlane/",
+          "tag": "24 SENDS"
+        },
+        {
+          "label": "CHRISTMAS DELIVERY TRACKER",
+          "url": "inboxteardown.com/tracker/christmas-delivery-2026/",
+          "tag": "46 BRANDS"
+        }
+      ],
+      "cta": {
+        "kicker": "INSPECT THE LIVE TRACKER",
+        "text": "Open the Christmas tracker via the link in bio to see 17 delivery promises, 10 order-by dates, and every brand scorecard."
+      },
+      "meta": "Dec 1 to Dec 8, 2026 (boards Dec 2 to Dec 9). Rubric v1.0, pre-calibration. Suppressed newsletters excluded.",
+      "footerRight": "INBOXTEARDOWN.COM"
+    }
+  ]
+}

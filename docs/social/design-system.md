@@ -56,20 +56,17 @@ Decisions settled before writing markup (following `vibecode-tells` design mode)
 
 ## 4. Typography Scale (at 1080 x 1350 px)
 
-All sizes are tuned for legibility on a 390 px phone screen inside the Instagram feed (~0.36x display scale, where `28 px` on canvas renders near `10 px` physical and `32 px` renders near `11.5 px`).
+All sizes enforce a phone-first legibility floor on a 390 px mobile viewport (~0.36x feed scale): **body copy at least 30 px** (~11 pt on phone) and **all labels, eyebrows, chrome, table cells, badges, and footnotes at least 22 px** (~8 pt on phone). Cut words to fit; never shrink type below these floors.
 
 | Role | Family | Weight / Stretch | Size / Leading | Notes |
 |---|---|---|---|---|
-| Cover H1 | `Archivo Variable` | 800 / 70% | `92 px` / `0.92` | Uppercase, `-0.01em` tracking |
-| Slide H2 | `Archivo Variable` | 800 / 70% | `56 px` / `0.95` | Uppercase, max 2 to 3 lines |
-| Stat Display | `IBM Plex Mono` | 600 | `52 px` / `1.0` | `tabular-nums` |
-| Callout Index | `IBM Plex Mono` | 600 | `40 px` / `1.0` | Accent `#B93A12`, zero-padded (`01`) |
-| Body Copy | `IBM Plex Sans` | 400 | `28 px` / `1.42` | Max 35 to 45 words per callout slide |
-| Table / Ledger Text | `IBM Plex Sans` | 500 | `24 px` / `1.35` | Clean tabular spacing |
-| Eyebrow / Chrome | `IBM Plex Mono` | 500 | `18 px` / `1.2` | Uppercase, `0.08em` tracking |
-| Specimen Micro-label | `IBM Plex Mono` | 500 | `16 px` / `1.2` | Uppercase, `0.06em` tracking |
-
-Minimum text size anywhere on a slide is `16 px` (metadata only) and `24 px` for readable copy, ensuring comfortable reading on mobile without pinching to zoom.
+| Cover H1 | `Archivo Variable` | 800 / 70% | `86 px` / `0.92` | Uppercase, `-0.01em` tracking |
+| Slide H2 | `Archivo Variable` | 800 / 70% | `52 to 56 px` / `0.94` | Uppercase, max 2 to 3 lines |
+| Stat Display | `IBM Plex Mono` | 600 | `48 to 62 px` / `1.0` | `tabular-nums` |
+| Callout Index | `IBM Plex Mono` | 600 | `46 px` / `1.0` | Accent `#B93A12`, zero-padded (`01`) |
+| Body Copy | `IBM Plex Sans` | 400 | `30 to 31 px` / `1.36` | Hard floor `30 px`; cut words to fit |
+| Table / Ledger Text | `IBM Plex Sans` | 500 | `24 to 26 px` / `1.32` | Slide 2 shows key highlights; full 8-dim table lives in `sources.md` |
+| Eyebrow / Chrome / Labels / Footnotes | `IBM Plex Mono` | 500 to 600 | `22 px` / `1.25` | Hard floor `22 px` everywhere |
 
 ---
 
@@ -134,4 +131,4 @@ Render an episode from its declarative `episode.json`:
 ~/.nvm/versions/node/v22.23.3/bin/node social/templates/render.mjs social/episodes/<slug>/episode.json
 ```
 
-The renderer outputs `slide-01.png` through `slide-0N.png` (`1080 x 1350 px`) plus `contact-sheet.png` (a 4-column overview grid of every slide) inside the episode directory. It waits for `document.fonts.ready` and all image decodes before capturing each slide.
+The renderer outputs `slide-01.png` through `slide-0N.png` (`1080 x 1350 px`), `carousel.pdf` (LinkedIn document carousel target at `1080 x 1350 px` per page), and `contact-sheet.png` (a 4-column overview grid of every slide) inside the episode directory. It waits for `document.fonts.ready` and all image decodes before capturing each slide.

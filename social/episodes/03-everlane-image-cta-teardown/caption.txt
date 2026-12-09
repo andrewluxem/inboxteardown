@@ -1,0 +1,13 @@
+Scored Brand File, No. 02: Everlane (Dec 1 to Dec 8, 2026)
+
+Across Dec 1 to Dec 8, the 46 retail brands on our tracker averaged 10.7 emails. Everlane sent 24 (3 per day), averaging 28.5/40 (Solid; range 26 to 31) with 5.0/5 Technical hygiene on every send. Yet Design & hierarchy scored 2.0/5 across all 24 emails.
+
+Two recurring automated check failures explain the ceiling:
+1. Main button position failed on 24 of 24 sends (842px to 2,661px down, below the 667px first phone screen). Hero "SHOP NOW" and "SHOP WOMEN / SHOP MEN" bars are sliced into images, so Single main button counted 0 HTML buttons above the footer and the first live link ("Shop Women") sat down in the footer navigation.
+2. Body text size failed on 22 of 24 sends. On Dec 4 (2026-12-05-everlane-3, 30/40), median phone body text measured 12px with 88% under 14px; on Dec 8 (2026-12-09-everlane-3, 29/40), 81% measured under 14px.
+
+What held the baseline strong:
+1. Every send passed HTML size (46KB to 66KB, well under Gmail's 102KB clipping limit), Plain-text version, Phone width (375px), and One-click unsubscribe (RFC 8058).
+2. Trust averaged 4.7/5 with live-text offer validity windows printed in the footer. Across all 24 sends Dec 1 to 8, zero carried a Christmas delivery promise or order-by date in email text.
+
+Scores use Rubric v1.0 (pre-calibration). All 24 scorecards, check rows, and redacted screenshots are live at inboxteardown.com/brand/everlane/ and inboxteardown.com/tracker/christmas-delivery-2026/ (link in bio).

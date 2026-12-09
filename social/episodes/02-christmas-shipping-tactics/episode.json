@@ -1,0 +1,248 @@
+{
+  "slug": "02-christmas-shipping-tactics",
+  "series": "panel-patterns",
+  "series_label": "PANEL PATTERNS",
+  "episode_number": 1,
+  "title": "5 Shipping Cutoff Tactics from 46 Retail Brands",
+  "window": "2026-12-01 to 2026-12-08",
+  "footer_left": "@INBOXTEARDOWN",
+  "footer_right": "RUBRIC V1.0 · PRE-CALIBRATION",
+  "slides": [
+    {
+      "role": "COVER / HOOK",
+      "type": "cover",
+      "kicker": "CHRISTMAS TRACKER · DEC 1 TO 8",
+      "badge": "46 BRANDS · 492 SENDS",
+      "headlineParts": [
+        { "text": "5 SHIPPING CUTOFF TACTICS FROM " },
+        { "text": "46 RETAIL BRANDS", "accent": true }
+      ],
+      "dek": "Through Dec 8, 17 tracked brands promised Christmas delivery and 10 named a non-personalized order-by date. Here are 5 patterns from published boards.",
+      "stats": [
+        { "value": "17", "suffix": " / 46", "label": "DELIVERY PROMISES THROUGH DEC 8" },
+        { "value": "10", "suffix": " / 46", "label": "NAMED ORDER-BY DATES" },
+        { "value": "DEC 17", "label": "MEDIAN ORDER-BY (USPS REF DEC 19)" }
+      ],
+      "rubricNote": "Rubric v1.0, pre-calibration. Boards Dec 2 to Dec 9.",
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-zales-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 2220,
+        "barLeft": "ZALES · DEC 08",
+        "barRight": "28/40",
+        "alt": "ZALES four-tier Christmas shipping cutoff schedule"
+      }
+    },
+    {
+      "role": "PANEL BASELINE",
+      "type": "baseline",
+      "kicker": "TRACKER SNAPSHOT · DEC 1 TO 8",
+      "headline": "WHAT 46 RETAILERS ACTUALLY SENT",
+      "dek": "Counts from the published Christmas Delivery Tracker through board 2026-12-09.",
+      "cells": [
+        {
+          "value": "17 / 46",
+          "label": "DELIVERY PROMISES",
+          "note": "Brands stating Christmas delivery in email text through Dec 8."
+        },
+        {
+          "value": "10 / 46",
+          "label": "NAMED ORDER-BY DATES",
+          "note": "Standard or general dates; 2 more named custom-only dates."
+        },
+        {
+          "value": "DEC 17",
+          "label": "LOWER MEDIAN CUTOFF",
+          "note": "Range across the 10 brands: Dec 11 (Lola) to Dec 23 (KAY)."
+        },
+        {
+          "value": "79 / 492",
+          "label": "DELIVERY SHARE (16.1%)",
+          "note": "79 of 492 cohort sends Dec 1 to 8 carried a delivery promise."
+        }
+      ],
+      "footerNote": "Read from email text (delivery-1 rule); image-only dates are excluded from tracker counts.",
+      "footerRight": "UPDATED 2026-12-09"
+    },
+    {
+      "role": "TACTIC 01 · TOP-BAR DEADLINE",
+      "type": "tactic",
+      "index": "01",
+      "dimension": "LOLA BLANKETS · 29/40 SOLID",
+      "headline": "TOP-BAR LIVE DEADLINE ABOVE THE LOGO",
+      "paragraphs": [
+        "Lola Blankets pinned \"Holiday Ground Shipping Deadline: Order by 12/11\" in a dark strip at y=0, before the logo and hero.",
+        "Passed HTML size (68KB), Plain-text version, and Phone width (375px), with zero failed checks."
+      ],
+      "legend": [
+        { "key": "A", "text": "Live-text Dec 11 ground deadline at the very top." },
+        { "key": "B", "text": "Reinforced in body copy above the HOLIDAY35 code." }
+      ],
+      "evidence": {
+        "label": "2026-12-06-LOLA-BLANKETS-1",
+        "value": "29/40 (Solid) · Clarity 5/5 · Hygiene 5/5 (68KB)."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-06/2026-12-06-lola-blankets-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 0,
+        "barLeft": "DEC 05 · 375PX",
+        "barRight": "Y 0-835PX",
+        "alt": "Lola Blankets top-bar Dec 11 ground shipping deadline",
+        "annotations": [
+          { "label": "A", "top": 0.5, "left": 2.0, "width": 96, "height": 9.5, "light": true },
+          { "label": "B", "top": 81.5, "left": 8.0, "width": 84, "height": 11.0 }
+        ]
+      },
+      "footerRight": "ID: 2026-12-06-LOLA-BLANKETS-1"
+    },
+    {
+      "role": "TACTIC 02 · 3-TIER CALENDAR",
+      "type": "tactic",
+      "index": "02",
+      "dimension": "AERIE · 23/40 WEAK",
+      "headline": "THREE SHIPPING TIERS IN ONE HEADER CARD",
+      "paragraphs": [
+        "Aerie stacked all three tiers above the hero: Dec 21 Standard (9am EST), Dec 22 2-Day (1pm EST), and Dec 23 Overnight (1pm EST).",
+        "Execution cost points: HTML size failed at 132KB (Gmail clips >102KB), Phone width failed (600px), and Body text size measured 9px."
+      ],
+      "legend": [
+        { "key": "A", "text": "3-column calendar graphic sits above the main promo." }
+      ],
+      "evidence": {
+        "label": "2026-12-05-AERIE-NEW-ARRIVALS-1",
+        "value": "23/40 (Weak) · Fails: HTML 132KB, 600px width, 9px text."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-05/2026-12-05-aerie-new-arrivals-1.webp",
+        "sourceWidth": 600,
+        "cropTopPx": 0,
+        "barLeft": "DEC 04 · 600PX",
+        "barRight": "Y 0-1335PX",
+        "alt": "Aerie three-tier Christmas shipping cutoff calendar card",
+        "annotations": [
+          { "label": "A", "top": 13.8, "left": 2.5, "width": 95, "height": 16.5, "light": true }
+        ]
+      },
+      "footerRight": "ID: 2026-12-05-AERIE-NEW-ARRIVALS-1"
+    },
+    {
+      "role": "TACTIC 03 · EARLY CUSTOM CUTOFF",
+      "type": "tactic",
+      "index": "03",
+      "dimension": "JARED JEWELERS · 30/40 SOLID",
+      "headline": "EARLY CUSTOM-ITEM DEADLINE IN LIVE TEXT",
+      "paragraphs": [
+        "Before standard cutoffs hit, JARED split out personalized jewelry: \"order before Friday, Dec. 11 at 11:59 PM ET to get it by Dec. 25.\"",
+        "Passed HTML size (85KB) and Body text size (16px median); failed Plain-text version (HTML only)."
+      ],
+      "legend": [
+        { "key": "A", "text": "Live-text Dec 11 custom deadline right above CTA." }
+      ],
+      "evidence": {
+        "label": "2026-12-09-JARED-JEWELERS-1",
+        "value": "30/40 (Solid) · Subject 5/5 · Fail: Plain-text version."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-jared-jewelers-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 1960,
+        "barLeft": "DEC 08 · 375PX",
+        "barRight": "Y 1960-2795PX",
+        "alt": "JARED Jewelers Dec 11 personalized jewelry cutoff module",
+        "annotations": [
+          { "label": "A", "top": 52.5, "left": 2.5, "width": 95, "height": 11.0, "tagSide": "right", "tagVertical": "bottom" }
+        ]
+      },
+      "footerRight": "ID: 2026-12-09-JARED-JEWELERS-1"
+    },
+    {
+      "role": "TACTIC 04 · PICKUP FALLBACK",
+      "type": "tactic",
+      "index": "04",
+      "dimension": "ZALES · 28/40 SOLID",
+      "headline": "SAME-DAY AND STORE PICKUP FALLBACKS",
+      "paragraphs": [
+        "ZALES is the only tracked brand with pickup and same-day fallbacks logged through Dec 8, extending deadlines to Dec 24 (1pm ET / 12pm local).",
+        "Passed HTML size (76KB) and Phone width (375px); failed Plain-text version and Body text size (12px)."
+      ],
+      "legend": [
+        { "key": "A", "text": "4-row cutoff ladder from Dec 17 sizing to Dec 24 pickup." },
+        { "key": "B", "text": "Secondary \"Get it Today!\" pickup/same-day tile." }
+      ],
+      "evidence": {
+        "label": "2026-12-09-ZALES-1",
+        "value": "28/40 (Solid) · Fallbacks: pickup, same_day."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-zales-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 2150,
+        "barLeft": "DEC 08 · 375PX",
+        "barRight": "Y 2150-2985PX",
+        "alt": "ZALES four-tier shipping schedule with same-day and pickup fallbacks",
+        "annotations": [
+          { "label": "A", "top": 22.0, "left": 2.5, "width": 95, "height": 49.0, "light": true },
+          { "label": "B", "top": 76.0, "left": 50.0, "width": 48, "height": 19.0 }
+        ]
+      },
+      "footerRight": "ID: 2026-12-09-ZALES-1"
+    },
+    {
+      "role": "TACTIC 05 · IMAGE-LOCKED BAR",
+      "type": "tactic",
+      "index": "05",
+      "dimension": "OUR PLACE · 24/40 SOLID",
+      "headline": "HERO CUTOFF STRIP LOCKED IN AN IMAGE",
+      "paragraphs": [
+        "Our Place set \"Order by December 16 to get it in time for Christmas.\" in a ribbon directly under the hero image.",
+        "This send is image-heavy: Live text failed at 28 words (under the 50-word minimum), so the cutoff depends on image load or alt text."
+      ],
+      "legend": [
+        { "key": "A", "text": "Dec 16 cutoff ribbon sits inside hero image slice." }
+      ],
+      "evidence": {
+        "label": "2026-12-05-OUR-PLACE-1",
+        "value": "24/40 (Solid) · Fail: Live text (28 words; image-heavy)."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-05/2026-12-05-our-place-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 0,
+        "barLeft": "DEC 04 · 375PX",
+        "barRight": "Y 0-835PX",
+        "alt": "Our Place image-baked Dec 16 Christmas cutoff ribbon",
+        "annotations": [
+          { "label": "A", "top": 60.5, "left": 2.0, "width": 96, "height": 6.8, "light": true }
+        ]
+      },
+      "footerRight": "ID: 2026-12-05-OUR-PLACE-1"
+    },
+    {
+      "role": "REFERENCE LEDGER & CTA",
+      "type": "closing",
+      "kicker": "SAVED REFERENCE · DEC 1 TO 8",
+      "headline": "5 TACTICS, ONE LIVE TRACKER",
+      "summaryRows": [
+        { "num": "01", "brand": "Lola Blankets", "tactic": "Top-bar live Dec 11 cutoff", "score": "29/40" },
+        { "num": "02", "brand": "Aerie", "tactic": "3-tier calendar (Dec 21-23)", "score": "23/40" },
+        { "num": "03", "brand": "JARED Jewelers", "tactic": "Early Dec 11 custom cutoff", "score": "30/40" },
+        { "num": "04", "brand": "ZALES", "tactic": "Dec 24 pickup + same-day", "score": "28/40" },
+        { "num": "05", "brand": "Our Place", "tactic": "Image-baked Dec 16 ribbon", "score": "24/40" }
+      ],
+      "links": [
+        {
+          "label": "LIVE CHRISTMAS DELIVERY TRACKER",
+          "url": "inboxteardown.com/tracker/christmas-delivery-2026/",
+          "tag": "46 BRANDS"
+        }
+      ],
+      "cta": {
+        "kicker": "COMPARE ALL 46 BRANDS",
+        "text": "Open the live tracker via the link in bio to inspect 17 delivery promises, 10 order-by dates, and every scorecard."
+      },
+      "meta": "Dec 1 to Dec 8, 2026 (boards Dec 2 to Dec 9). Rubric v1.0, pre-calibration. Suppressed newsletters excluded.",
+      "footerRight": "INBOXTEARDOWN.COM"
+    }
+  ]
+}

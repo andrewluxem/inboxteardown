@@ -62,9 +62,9 @@ Both series use numbered episodes so saves and team shares compound across posts
 - **Angle**: Lead with a concrete count from the panel (`N` is 5 to 6, matching the number of distinct, well-evidenced tactics observed that week; never padded to 10 with weak examples). Each slide isolates one tactic, names the brand, shows its rubric total and band, and annotates the exact module on the published screenshot.
 - **Cadence**: Weekly on **Thursday** (built from the same Sunday weekly dataset and active seasonal tracker; reviewed Wednesday; posted Thursday morning MT).
 
-### Launch Cadence Note
+### Launch Cadence (Owner Decision)
 
-Sunday's weekly teardown (`scripts/weekly_teardown.sh`, 18:30 MT) produces `out/weekly/<week>.json` covering Sun to Sat. That single weekly dataset feeds both Series A (Tuesday) and Series B (Thursday). If human review capacity is tighter during the 6-episode test, run **1 episode per week** alternating Series A and Series B for 6 weeks (3 episodes each) before moving to 2 per week. See Open Questions.
+Sunday's weekly teardown (`scripts/weekly_teardown.sh`, 18:30 MT) produces `out/weekly/<week>.json` covering Sun to Sat. That single weekly dataset feeds both Series A (Tuesday) and Series B (Thursday) at **2 episodes per week through Dec 20**, then review. Each pilot also exports a LinkedIn document carousel (`carousel.pdf`) to post after Instagram; Threads waits for the 6-episode gate.
 
 ---
 
@@ -116,7 +116,7 @@ Both reference accounts end on a comment-keyword lead magnet. That tactic change
 | Operational overhead | Zero extra tools or social logins. | Needs either manual DM replies (feasible under ~30 comments/post) or a Meta-connected DM tool (ManyChat, paid tier + account auth). | Zero tooling needed for Pilots 1 to 3; manual DM test only if Option C is approved for Episodes 4 to 6. |
 | Traffic quality | High intent (only motivated readers tap profile then bio link). | Higher click volume via DM link, mixed with lower-intent freebie seekers. | Measures both intent and click volume side by side. |
 
-**Reversible call for Pilot 1**: Use **Option A (Direct Site CTA)** pointing to `inboxteardown.com/brand/lululemon/` and `inboxteardown.com/tracker/christmas-delivery-2026/`. The closing slide template keeps the CTA block modular so switching to a restrained comment-keyword line is a one-field JSON change.
+**Owner decision**: Use **Option A (Direct Site CTA)** for Pilots 1 to 3, pointing Instagram bio traffic through December to `inboxteardown.com/tracker/christmas-delivery-2026/?utm_source=instagram&utm_medium=social&utm_campaign=carousel` (no `/social` landing page). Comment-keyword testing (Option C) is decided at Episode 4. The closing slide template keeps the CTA block modular so switching at Episode 4 is a single JSON field edit.
 
 ---
 
@@ -131,7 +131,7 @@ Nothing in this session modifies `weekly_teardown.sh`, `daily_cron.sh`, `auto_pu
 | Strategy, design system, metrics log | `andrewluxem/inboxteardown` | `docs/social/` | Lives next to `docs/CONTENT-CONTRACT.md` and brand documentation. |
 | HTML/CSS slide templates, vendored fonts, Playwright renderer | `andrewluxem/inboxteardown` | `social/templates/` | Shares brand tokens (`src/styles/tokens.css`), font licenses (`@fontsource/*`), Node 22, and Playwright (`devDependencies`) already in this repo. |
 | Candidate selector & editorial linter (future) | `andrewluxem/inboxteardown` | `social/scripts/` | Reads published `src/content/scoreboard/`, `src/content/tracker/`, and `src/content/teardowns/` directly from this repo, with optional read-only `--weekly-json` flag pointing to `~/workspace/email-scoreboard/out/weekly/<week>.json`. |
-| Episode assets and source logs | `andrewluxem/inboxteardown` | `social/episodes/<slug>/` | Keeps slides, contact sheets, captions, and provenance traceable in git PRs without touching the cron checkout. |
+| Episode assets and source logs | `andrewluxem/inboxteardown` | `social/episodes/<slug>/` | Commits rendered PNGs and `carousel.pdf` for the 3 pilots only. In recurring production, git commits only `episode.json`, `slides.md`, `caption.txt`, `sources.md`, `shots.md`, and `images.md`; rendered PNGs and PDFs stay out of git and render on demand. |
 | Nightly records, suppression list, weekly stats JSON | `andrewluxem/email-scoreboard` | `out/records/`, `out/weekly/`, `data/suppress.json` | Remains the single upstream data producer (strictly read-only from the social workflow). |
 
 Keeping the entire social pipeline inside `andrewluxem/inboxteardown` avoids adding Node/Playwright render artifacts or image binaries to `email-scoreboard`, keeps the cron checkout untouched, and ensures every slide uses only already-published, redacted site data and Vercel Blob screenshots.
@@ -153,9 +153,12 @@ Monday morning   1. Candidate pull (automated CLI, manual trigger):
                     - Downloads published redacted WebPs from Vercel Blob URLs only
                       (hard-fails if any URL host != *.public.blob.vercel-storage.com)
                     - Drafts episode.json, slides.md, caption.txt, sources.md, shots.md
-                    - Renders 1080x1350 PNGs + contact-sheet.png via Playwright (Node 22)
-                    - Runs vibecode-tells scan + editorial lint (em/en dashes,
-                      not-X-but-Y, uncited numbers, suppressed-sender strings)
+                    - Renders 1080x1350 PNGs, carousel.pdf (LinkedIn document target),
+                      and contact-sheet.png via Playwright (Node 22)
+                    - Runs vibecode-tells scan, editorial lint (em/en dashes,
+                      not-X-but-Y, suppressed-sender strings), and a number-traceability
+                      lint that fails the render if any numeric claim on a slide
+                      has no matching row in sources.md
                        |
 Monday afternoon 3. Human review gate (mandatory, ~15 to 20 min):
                     - Visual redaction check on every source screenshot (confirm
@@ -173,6 +176,8 @@ Tue / Thu        4. Manual publish to @inboxteardown (Instagram first; export PD
 ### Guardrails Built Into the Pipeline
 
 - **Zero raw mail access**: The social pipeline never reads `out/raw/` or renders `.eml` files. Every screenshot must come from the published `screenshot` URL on `src/content/scoreboard/*.md`.
+- **Number-traceability render gate**: A pre-render / post-draft lint parses every number on every slide (counts, scores, averages, KB sizes, pixel positions, dates, ranks, sample sizes) and fails the render unless a matching row exists in `sources.md` naming the board date, record ID, check name, or tracker field.
+- **No recurring binary bloat in git**: Rendered PNGs and `carousel.pdf` are committed for the 3 pilots only. For Episode 4 onward, `.gitignore` excludes `social/episodes/*/*.png` and `*.pdf` (or outputs render to a local `dist-social/` staging directory), while `episode.json`, `slides.md`, `caption.txt`, `sources.md`, `shots.md`, and `images.md` stay committed for auditability.
 - **Mandatory human redaction sign-off**: `shots.md` records an explicit redaction status (`verified` or `excluded`) for every screenshot before an episode leaves draft status.
 - **Blackout window respect**: Never run heavy rendering or git fetches during `00:20 to 01:45`, `06:35 to 07:15`, `13:35 to 14:15` MT, or Sundays `18:30 to 20:00` MT.
 
@@ -207,10 +212,10 @@ Because `@inboxteardown` starts from a small follower base, rate metrics govern 
 
 ---
 
-## 6. Open Questions (Owner Decisions)
+## 6. Resolved Decisions (Recorded 2026-12-09)
 
-1. **CTA choice (Option A vs. Option B vs. Option C)**: Should Episodes 1 to 3 launch with the direct site CTA (`inboxteardown.com/brand/...`, link in bio) as built in Pilot 1, or should we test a comment-keyword DM lead magnet right away (e.g., commenting `CUTOFF` for the 46-brand Christmas cutoff sheet)?
-2. **Launch cadence**: Start at **2 episodes per week** (Series A Tuesday, Series B Thursday) immediately, or start at **1 episode per week** alternating Series A and Series B for the first 6 weeks?
-3. **Bio link destination**: Should the `@inboxteardown` bio link go straight to `inboxteardown.com` (with a UTM parameter), to `/tracker/christmas-delivery-2026/` during December, or to a lightweight `/social/` link directory on `inboxteardown.com` listing the latest featured brand scorecards and active tracker?
-4. **Episode binaries in git**: Pilot episodes commit rendered slide PNGs and `contact-sheet.png` to `social/episodes/<slug>/` for GitHub review. Once recurring weekly production starts, should rendered PNGs continue to be committed to `andrewluxem/inboxteardown`, or should git store only `episode.json` / copy / `sources.md` / `shots.md` while PNGs render on demand or upload to object storage so repo size stays small?
-5. **Cross-posting timing**: Wait until after the 6-episode Instagram gate to cross-post to LinkedIn (PDF carousel) and Threads, or cross-post Pilots 1 to 3 to LinkedIn immediately since the 1080 x 1350 slides require zero redesign?
+1. **CTA choice**: Option A (direct site CTA) for Pilots 1 to 3. Comment-keyword testing (Option C) is decided at Episode 4.
+2. **Launch cadence**: 2 episodes per week (Series A Tuesday, Series B Thursday) through Dec 20, then review.
+3. **Bio link through December**: `inboxteardown.com/tracker/christmas-delivery-2026/?utm_source=instagram&utm_medium=social&utm_campaign=carousel`. No `/social` page.
+4. **Episode binaries in git**: Commit rendered PNGs and `carousel.pdf` for the 3 pilots only. In recurring production, rendered PNGs stay out of git; commit `episode.json`, copy, `sources.md`, `shots.md`, and `images.md`.
+5. **Cross-posting**: Render a LinkedIn document carousel (`carousel.pdf`) for each pilot to post after Instagram. Threads waits for the 6-episode gate.
