@@ -154,7 +154,7 @@
       "headline": "12PX MEDIAN BODY TYPE ON A PHONE",
       "paragraphs": [
         "Body text size failed on 22 of 24 Everlane sends. On Dec 4 (30/40), median body copy measured 12px on a 375px phone with 88% under 14px.",
-        "Combined with Main button position, this held Design & hierarchy at 2/5 across all 24 sends."
+        "Both checks feed Design & hierarchy (each carries a 3/5 cap in score_inbox.py; all 24 sends scored 2/5)."
       ],
       "legend": [
         { "key": "A", "text": "Live body copy above the grid measured 12px median." },
@@ -240,7 +240,7 @@
           {
             "tag": "02 · BODY TEXT (22 OF 24 FAIL)",
             "title": "Raise mobile body copy to 14px+",
-            "body": "Bumping 12px body text to 14px or 16px lifts Design & hierarchy above its flat 2.0/5 ceiling."
+            "body": "Both checks feed Design & hierarchy; raising 12px body text to 14px+ clears the phone text check."
           }
         ]
       },

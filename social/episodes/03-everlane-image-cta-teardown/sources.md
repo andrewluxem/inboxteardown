@@ -13,6 +13,7 @@ Every claim, number, check count, and score traces to published daily boards (`s
 | `HTML size`: passed `24 / 24` (`46KB` to `66KB`, under `102KB`) | `checks[]` across all 24 `everlane` rows | 24 of 24 `result: pass`; measured size range `46KB` to `66KB` |
 | `Phone width`, `Plain-text version`, `One-click unsubscribe`: passed `24 / 24` | `checks[]` across all 24 `everlane` rows | 24 of 24 `result: pass` (`375px`, plain-text included, RFC 8058) |
 | `0` Christmas delivery promises in text | `src/content/tracker/christmas-delivery-2026.md` & `out/records/delivery.jsonl` | `everlane` absent from `brands[]` in `christmas-delivery-2026.md` (`0` delivery promises Dec 1 to 8) |
+| Both `Main button position` and `Body text size` feed `Design & hierarchy` (`3/5` cap) | `~/workspace/email-scoreboard/score_inbox.py` (read-only) & `src/content/scoreboard/2026-12-09.md` | `DESIGN_CEILINGS` (`score_inbox.py:961-966`) sets `"cta_below_fold": 3` (`primary_cta_above_fold` -> `Main button position`, lines `1779-1784`) and `"small_body_font": 3` (`body_font_readable` -> `Body text size`, lines `1797-1808`) on `design_hierarchy`, and passes `design_facts` + `failed_checks` to the judge (lines `2651-2656`, `3700-3707`). Example note on `2026-12-09-everlane-3`: `score: 2`, `source: both`, `(within the 3/5 cap set by: Body text is smaller than 13px on a phone)`. |
 
 ## Complete 8-Dimension Averages Across All 24 Sends (Slide 2 Shows Top 3 & Bottom 1)
 

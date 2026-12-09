@@ -34,7 +34,7 @@ CTA mode: Option A (Direct site CTA)
 ## Slide 5: Callout 03 (12px Body Text)
 
 - **Headline**: 12PX MEDIAN BODY TYPE ON A PHONE
-- **Body**: Body text size failed on 22 of 24 Everlane sends. On Dec 4 (30/40), median body copy measured 12px on a 375px phone with 88% under 14px. Combined with Main button position, this held Design & hierarchy at 2/5 across all 24 sends.
+- **Body**: Body text size failed on 22 of 24 Everlane sends. On Dec 4 (30/40), median body copy measured 12px on a 375px phone with 88% under 14px. Both checks feed Design & hierarchy (each carries a 3/5 cap in score_inbox.py; all 24 sends scored 2/5).
 
 ## Slide 6: Callout 04 (Lightweight HTML, Zero Cutoff Promises)
 
@@ -44,7 +44,7 @@ CTA mode: Option A (Direct site CTA)
 ## Slide 7: Keep vs. Fix Ledger
 
 - **Keep**: `01 HTML SIZE (46KB TO 66KB)` (lightweight, plain-text included) | `02 TRUST (4.7/5 AVG)` (explicit offer end times in live text).
-- **Fix**: `01 MAIN BUTTON (24 OF 24 FAIL)` (convert hero CTA bars to live HTML inside 667px) | `02 BODY TEXT (22 OF 24 FAIL)` (raise 12px body text to 14px+).
+- **Fix**: `01 MAIN BUTTON (24 OF 24 FAIL)` (convert hero CTA bars to live HTML inside 667px) | `02 BODY TEXT (22 OF 24 FAIL)` (both checks feed Design & hierarchy; raising 12px body text to 14px+ clears the phone text check).
 
 ## Slide 8: Closing / CTA
 

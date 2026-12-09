@@ -531,16 +531,20 @@ function buildContactSheetHtml(ep, slideFiles) {
 async function main() {
   const args = process.argv.slice(2);
   let inputArg = null;
+  let onlySlides = null;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--shot-cache' && args[i + 1]) {
       SHOT_CACHE_DIR = path.resolve(args[i + 1]);
+      i++;
+    } else if (args[i] === '--slides' && args[i + 1]) {
+      onlySlides = new Set(args[i + 1].split(',').map((s) => Number(s.trim())));
       i++;
     } else if (!args[i].startsWith('--')) {
       inputArg = args[i];
     }
   }
   if (!inputArg) {
-    console.error('Usage: node social/templates/render.mjs <path-to-episode.json> [--shot-cache <dir>]');
+    console.error('Usage: node social/templates/render.mjs <path-to-episode.json> [--shot-cache <dir>] [--slides 1,3]');
     process.exit(2);
   }
   const episodePath = path.resolve(inputArg);
@@ -554,22 +558,27 @@ async function main() {
   const slideFiles = [];
   for (let i = 0; i < total; i++) {
     const slide = ep.slides[i];
-    const html = buildSlideHtml(slide, i + 1, total, ep, episodeDir);
-    const tmpHtml = path.join(episodeDir, `.slide-${pad2(i + 1)}.tmp.html`);
-    await fs.writeFile(tmpHtml, html, 'utf8');
-    await page.goto(pathToFileURL(tmpHtml).href, { waitUntil: 'networkidle' });
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      const imgs = Array.from(document.images);
-      await Promise.all(imgs.map((img) => (
-        img.complete ? Promise.resolve() : new Promise((r) => { img.onload = r; img.onerror = r; })
-      )));
-    });
-    const outPng = path.join(episodeDir, `slide-${pad2(i + 1)}.png`);
-    await page.screenshot({ path: outPng });
-    await fs.unlink(tmpHtml);
+    const slideNum = i + 1;
+    const outPng = path.join(episodeDir, `slide-${pad2(slideNum)}.png`);
+    if (!onlySlides || onlySlides.has(slideNum)) {
+      const html = buildSlideHtml(slide, slideNum, total, ep, episodeDir);
+      const tmpHtml = path.join(episodeDir, `.slide-${pad2(slideNum)}.tmp.html`);
+      await fs.writeFile(tmpHtml, html, 'utf8');
+      await page.goto(pathToFileURL(tmpHtml).href, { waitUntil: 'networkidle' });
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        const imgs = Array.from(document.images);
+        await Promise.all(imgs.map((img) => (
+          img.complete ? Promise.resolve() : new Promise((r) => { img.onload = r; img.onerror = r; })
+        )));
+      });
+      await page.screenshot({ path: outPng });
+      await fs.unlink(tmpHtml);
+      console.log(`rendered ${path.relative(process.cwd(), outPng)}`);
+    } else {
+      console.log(`kept     ${path.relative(process.cwd(), outPng)}`);
+    }
     slideFiles.push({ path: outPng, role: slide.role || slide.type });
-    console.log(`rendered ${path.relative(process.cwd(), outPng)}`);
   }
 
   // LinkedIn document carousel PDF (1080x1350px multi-page vector/image PDF)
