@@ -1,0 +1,18 @@
+One Send: Walmart's Dec 8 Flash Deals email (29/40 Solid)
+
+Most weak scores come from bloated HTML or image-only templates. Walmart's Dec 8 Flash Deals send on our Dec 9 board (65 published sends) shows the opposite case: clean technical delivery paired with three mobile layout misses.
+
+What passed (Technical hygiene 5/5):
+- HTML size: 66KB (well under Gmail's 102KB clipping limit)
+- Phone width: fits 375px cleanly
+- Live text: 177 words plus a plain-text version
+- One-click unsubscribe (RFC 8058) and DMARC alignment passed
+
+What failed (Design & hierarchy 2/5, CTA 3/5):
+1. Main button position: the hero "Shop now" sits as an underlined text link, so the first styled HTML button ("Shop all") does not appear until 2,932px down, more than four phone screens past the 667px first screen.
+2. Single main button: all 8 HTML buttons sit in an identical 4x2 pill grid near the footer ("Everyday essentials" through "Shop all"), leaving no single primary action.
+3. Body text size: 12px median on a phone (smallest 10px, 59% under 14px).
+
+Takeaway: keep the lightweight 66KB template, promote the hero "Shop now" link to one distinct filled HTML button inside 667px, and lift body copy to 14px+.
+
+Scores use Rubric v1.0, pre-calibration. Full Walmart scorecard and all 65 Dec 9 sends are live at inboxteardown.com/brand/walmart/ (link in bio).

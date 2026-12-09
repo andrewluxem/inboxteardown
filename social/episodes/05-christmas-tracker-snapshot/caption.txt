@@ -1,0 +1,18 @@
+Tracker Snapshot: Christmas Delivery 2026 (through Dec 8, 46 retail brands)
+
+Eight days into our 46-brand Christmas Delivery Tracker (492 published cohort sends Dec 1 to Dec 8):
+- 17 of 46 brands have promised Christmas delivery in email text (+2 on Dec 8: L.L.Bean and QVC).
+- 10 of 46 brands have named a non-personalized order-by date (+1 on Dec 8: Quince naming Dec 16). Two more (JARED Jewelers and L.L.Bean) named custom-item cutoffs only.
+- Lower median general order-by date sits at Dec 17 (range Dec 11 to Dec 23; USPS reference date Dec 19).
+- Delivery share reached 79 of 492 sends (16.1%) across Dec 1 to Dec 8, peaking on Dec 8 at 16 of 57 sends (28.1%).
+
+Category split on named general order-by dates:
+- Home: 4 of 11 brands (36%)
+- Ecommerce: 3 of 11 brands (27%)
+- Fashion: 3 of 24 brands (13%)
+
+Latest movement: Quince (26/40 Solid on Dec 8, Subject & preheader 5/5) pinned "ORDER BY 12/16 FOR DELIVERY BY 12/24" at y=0 above the logo. That placement protected the cutoff from Gmail clipping after HTML size failed at 136KB (over Gmail's 102KB limit).
+
+29 of 46 tracked brands have yet to make a delivery promise in email text, and the earliest standard cutoff (Lola Blankets, Dec 11) arrives in two days.
+
+Scores use Rubric v1.0, pre-calibration. Full tracker and daily updates live at inboxteardown.com/tracker/christmas-delivery-2026/ (link in bio).

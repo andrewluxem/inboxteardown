@@ -372,13 +372,30 @@ function renderClosing(slide) {
     </div>
   `).join('');
 
+  const takeawaysHtml = (slide.takeaways || []).length ? `
+    <div class="closing-takeaways">
+      ${slide.takeaways.map((tk) => `
+        <div class="closing-takeaway-card">
+          ${tk.tag ? `<div class="closing-takeaway-tag">${esc(tk.tag)}</div>` : ''}
+          <div class="closing-takeaway-title">${esc(tk.title)}</div>
+          ${tk.body ? `<div class="closing-takeaway-body">${esc(tk.body)}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+
+  const headlineCls = (slide.takeaways || []).length
+    ? 'display closing-headline closing-headline--compact'
+    : 'display closing-headline';
+
   return `
     <main class="slide-body closing-body">
       <div>
         <div class="eyebrow eyebrow--accent">${esc(slide.kicker)}</div>
-        <h2 class="display closing-headline">${esc(slide.headline)}</h2>
+        <h2 class="${headlineCls}">${esc(slide.headline)}</h2>
         ${slide.dek ? `<p class="closing-dek">${esc(slide.dek)}</p>` : ''}
       </div>
+      ${takeawaysHtml}
       ${tableHtml}
       ${linksHtml ? `<div class="closing-links">${linksHtml}</div>` : ''}
       ${slide.cta ? `
@@ -388,6 +405,166 @@ function renderClosing(slide) {
         </div>
       ` : ''}
       <div class="closing-meta">${esc(slide.meta)}</div>
+    </main>
+  `;
+}
+
+function renderAnnotatedSend(slide, episodeDir) {
+  const checksHtml = (slide.checks || []).map((c) => {
+    const status = (c.status || 'neutral').toLowerCase();
+    const pillCls = status === 'pass'
+      ? 'check-pill--pass'
+      : (status === 'fail' ? 'check-pill--fail' : 'check-pill--neutral');
+    return `
+      <div class="check-row">
+        <div>
+          <div class="check-name">${esc(c.name)}</div>
+          ${c.detail ? `<div class="check-detail">${esc(c.detail)}</div>` : ''}
+        </div>
+        <span class="check-pill ${pillCls}">${esc(c.badge || status.toUpperCase())}</span>
+      </div>
+    `;
+  }).join('');
+
+  const legendHtml = (slide.legend || []).length ? `
+    <div class="callout-legend" style="margin-top:0;">
+      ${slide.legend.map((item) => `
+        <div class="legend-item">
+          <span class="legend-key">${esc(item.key)}</span>
+          <span class="legend-text">${esc(item.text)}</span>
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+
+  return `
+    <main class="slide-body">
+      <div class="snap-head">
+        <div>
+          <div class="eyebrow eyebrow--accent">${esc(slide.kicker)}</div>
+          <h2 class="display">${esc(slide.headline)}</h2>
+        </div>
+        ${slide.badge ? `<span class="badge badge--${esc(slide.band || 'solid')}">${esc(slide.badge)}</span>` : ''}
+      </div>
+      <div class="send-split">
+        <div class="send-stage">
+          ${renderSpecimen(slide.specimen, episodeDir)}
+        </div>
+        <div class="send-dossier">
+          <div class="dossier-meta-card">
+            <div class="eyebrow">${esc(slide.subjectLabel || 'SUBJECT & PREHEADER')}</div>
+            <div class="dossier-subject">${esc(slide.subject)}</div>
+            ${slide.preheader ? `<div class="dossier-preheader">${esc(slide.preheader)}</div>` : ''}
+          </div>
+          <div class="check-list">
+            <div class="check-list-head">
+              <span class="eyebrow">${esc(slide.checksHeading || 'NAMED CHECKS')}</span>
+              <span class="eyebrow">${esc(slide.checksSub || '')}</span>
+            </div>
+            ${checksHtml}
+          </div>
+          ${legendHtml}
+          <div class="rubric-footnote" style="margin-top:0;">${esc(slide.footnote || 'Rubric v1.0, pre-calibration.')}</div>
+        </div>
+      </div>
+    </main>
+  `;
+}
+
+function renderTrackerPulse(slide) {
+  const kpisHtml = (slide.kpis || []).map((k) => `
+    <div class="pulse-kpi ${k.accent ? 'pulse-kpi--accent' : ''}">
+      <span class="pulse-kpi-label">${esc(k.label)}</span>
+      <span class="pulse-kpi-val">${esc(k.value)}</span>
+      ${k.note ? `<span class="pulse-kpi-note">${esc(k.note)}</span>` : ''}
+    </div>
+  `).join('');
+
+  const bars = slide.bars || [];
+  const maxVal = Math.max(1, Number(slide.barMax) || Math.max(...bars.map((b) => Number(b.value) || 0), 1));
+  const barsHtml = bars.map((b) => {
+    const pct = Math.max(4, Math.min(100, Math.round(((Number(b.value) || 0) / maxVal) * 100)));
+    return `
+      <div class="pulse-bar-col">
+        <div class="pulse-bar-val">${esc(b.display ?? b.value)}</div>
+        <div class="pulse-bar-track">
+          <div class="pulse-bar-fill ${b.accent ? 'pulse-bar-fill--accent' : ''}" style="height:${pct}%;"></div>
+        </div>
+        <div class="pulse-bar-label">${esc(b.label)}</div>
+        ${b.sub !== undefined ? `<div class="pulse-bar-sub">${esc(b.sub)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <main class="slide-body">
+      <div class="ledger-head">
+        <div class="eyebrow eyebrow--accent">${esc(slide.kicker)}</div>
+        <h2 class="display">${esc(slide.headline)}</h2>
+        ${slide.dek ? `<p class="ledger-dek">${esc(slide.dek)}</p>` : ''}
+      </div>
+      <div class="pulse-kpi-grid">${kpisHtml}</div>
+      <div class="pulse-chart-panel">
+        <div class="pulse-chart-head">
+          <span class="eyebrow">${esc(slide.chartTitle || 'DAILY TREND')}</span>
+          <span class="eyebrow">${esc(slide.chartRange || '')}</span>
+        </div>
+        <div class="pulse-bars" style="grid-template-columns:repeat(${Math.max(1, bars.length)}, 1fr);">
+          ${barsHtml}
+        </div>
+        ${slide.footnote ? `<div class="rubric-footnote">${esc(slide.footnote)}</div>` : ''}
+      </div>
+    </main>
+  `;
+}
+
+function renderTrackerTable(slide) {
+  const catsHtml = (slide.categories || []).length ? `
+    <div class="cat-strip">
+      ${slide.categories.map((c) => `
+        <div class="cat-cell ${c.accent ? 'cat-cell--accent' : ''}">
+          <span class="cat-name">${esc(c.label)}</span>
+          <span class="cat-val">${esc(c.value)}</span>
+          ${c.note ? `<span class="cat-note">${esc(c.note)}</span>` : ''}
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+
+  const cols = slide.columns || ['Brand', 'Order-By', 'Sends', 'Avg Score'];
+  const rowsHtml = (slide.rows || []).map((r) => `
+    <tr>
+      <td class="col-brand">${esc(r.col1)}</td>
+      <td class="col-mono ${r.accent ? 'col-accent' : ''}">${esc(r.col2)}</td>
+      <td class="col-mono">${esc(r.col3)}</td>
+      <td class="col-mono col-right">${esc(r.col4)}</td>
+    </tr>
+  `).join('');
+
+  return `
+    <main class="slide-body">
+      <div class="snap-head">
+        <div>
+          <div class="eyebrow eyebrow--accent">${esc(slide.kicker)}</div>
+          <h2 class="display">${esc(slide.headline)}</h2>
+        </div>
+        ${slide.badge ? `<span class="badge badge--${esc(slide.band || 'solid')}">${esc(slide.badge)}</span>` : ''}
+      </div>
+      ${catsHtml}
+      <div class="tracker-table-wrap">
+        <table class="tracker-table">
+          <thead>
+            <tr>
+              <th>${esc(cols[0])}</th>
+              <th>${esc(cols[1])}</th>
+              <th>${esc(cols[2])}</th>
+              <th style="text-align:right;">${esc(cols[3])}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        ${slide.footnote ? `<div class="ledger-footer-note">${esc(slide.footnote)}</div>` : ''}
+      </div>
     </main>
   `;
 }
@@ -415,6 +592,15 @@ function buildSlideHtml(slide, idx, total, ep, episodeDir) {
     case 'baseline':
       inner = renderBaseline(slide);
       break;
+    case 'annotated-send':
+      inner = renderAnnotatedSend(slide, episodeDir);
+      break;
+    case 'tracker-pulse':
+      inner = renderTrackerPulse(slide);
+      break;
+    case 'tracker-table':
+      inner = renderTrackerTable(slide);
+      break;
     case 'closing':
       inner = renderClosing(slide);
       break;
@@ -439,10 +625,10 @@ function buildSlideHtml(slide, idx, total, ep, episodeDir) {
 }
 
 function buildContactSheetHtml(ep, slideFiles) {
-  const cols = 4;
+  const cols = slideFiles.length === 5 ? 5 : 4;
   const rows = Math.ceil(slideFiles.length / cols);
-  const thumbW = 420;
-  const thumbH = 525;
+  const thumbW = cols === 5 ? 360 : 420;
+  const thumbH = cols === 5 ? 450 : 525;
   const gap = 28;
   const padX = 48;
   const padTop = 96;
@@ -507,6 +693,9 @@ function buildContactSheetHtml(ep, slideFiles) {
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: #4B5160;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .sheet-card img {
       display: block;
@@ -532,11 +721,17 @@ function lintPublicCopy(ep, captionText) {
   const rxExt = /\b[\w-]+\.(md|json|jsonl|py|mjs|js|ts|css|html|webp|png|jpg|jpeg|pdf|txt|sh|yaml|yml)\b/gi;
   const rxSnake = /\b[a-z][a-z0-9]*_[a-z0-9_]+\b/g;
   const rxWords = /\b(jsonl|row|rows|judge|cap)\b/gi;
-  const skipKeys = new Set(['src', 'alt', 'role', 'type', 'band', 'tagSide', 'tagVertical']);
+  const rxDashes = /[\u2013\u2014]/g;
+  const skipKeys = new Set(['src', 'alt', 'role', 'type', 'band', 'tagSide', 'tagVertical', 'status']);
   const hits = [];
 
   function checkStr(where, text) {
-    for (const [kind, rx] of [['file extension', rxExt], ['snake_case', rxSnake], ['internal term', rxWords]]) {
+    for (const [kind, rx] of [
+      ['file extension', rxExt],
+      ['snake_case', rxSnake],
+      ['internal term', rxWords],
+      ['em/en dash', rxDashes],
+    ]) {
       rx.lastIndex = 0;
       let m;
       while ((m = rx.exec(text)) !== null) {

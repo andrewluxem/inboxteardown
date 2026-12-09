@@ -1,0 +1,171 @@
+{
+  "slug": "04-walmart-flash-deals-one-send",
+  "series": "one-send",
+  "series_label": "ONE SEND",
+  "episode_number": 1,
+  "title": "Walmart Flash Deals: 5/5 Hygiene, 8 Identical Buttons",
+  "footer_left": "@INBOXTEARDOWN",
+  "footer_right": "RUBRIC V1.0, PRE-CALIBRATION",
+  "slides": [
+    {
+      "type": "cover",
+      "role": "Cover / Hook",
+      "kicker": "ONE SEND · DEC 8 SEND · BOARD 2026-12-09",
+      "badge": "29/40 · SOLID",
+      "headlineParts": [
+        { "text": "WALMART: " },
+        { "text": "5/5 HYGIENE", "accent": true },
+        { "text": ", 8 IDENTICAL BUTTONS." }
+      ],
+      "dek": "One email from the Dec 9 board (65 published sends). Walmart passed every technical check, yet scored 2/5 on Design & hierarchy when its first HTML button landed 2,932px down.",
+      "stats": [
+        { "value": "29", "suffix": "/40", "label": "TOTAL SCORE (SOLID · HYGIENE 5/5)" },
+        { "value": "8 / 8", "label": "IDENTICAL BUTTONS (SINGLE MAIN BUTTON FAIL)" },
+        { "value": "2,932PX", "label": "FIRST BUTTON START (LIMIT 667PX)" }
+      ],
+      "rubricNote": "Rubric v1.0, pre-calibration. Board 2026-12-09 (n=65 published sends).",
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-walmart-1.webp",
+        "barLeft": "DEC 08 · 375PX",
+        "barRight": "29/40",
+        "cropTopPx": 0,
+        "sourceWidth": 375,
+        "alt": "Walmart Dec 8 Flash Deals mobile hero"
+      },
+      "footerRight": "RUBRIC V1.0, PRE-CALIBRATION"
+    },
+    {
+      "type": "annotated-send",
+      "role": "Annotated Screenshot",
+      "kicker": "WALMART · DEC 8 SEND · BOARD 2026-12-09",
+      "headline": "ANATOMY OF THE FIRST SCREEN",
+      "badge": "29/40 · SOLID",
+      "band": "solid",
+      "subjectLabel": "SUBJECT & PREHEADER (5/5)",
+      "subject": "New Flash Deals are live!",
+      "preheader": "Up to 65% off toys, tech, fragrances & more.",
+      "checksHeading": "NAMED CHECKS",
+      "checksSub": "2 PASS · 3 FAIL",
+      "checks": [
+        { "name": "HTML size", "detail": "66KB (<102KB limit)", "status": "pass", "badge": "PASS" },
+        { "name": "Phone width", "detail": "375px + 177 live words", "status": "pass", "badge": "PASS" },
+        { "name": "Single main button", "detail": "8 of 8 buttons identical", "status": "fail", "badge": "FAIL" },
+        { "name": "Main button position", "detail": "Starts 2,932px (>667px)", "status": "fail", "badge": "FAIL" },
+        { "name": "Body text size", "detail": "12px median (59% <14px)", "status": "fail", "badge": "FAIL" }
+      ],
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-walmart-1.webp",
+        "barLeft": "DEC 08 · 375PX",
+        "barRight": "Y 0-685PX",
+        "cropTopPx": 0,
+        "sourceWidth": 375,
+        "alt": "Walmart Flash Deals first mobile screen",
+        "annotations": [
+          { "label": "A", "top": 30.5, "left": 4.5, "width": 32, "height": 5.0, "tagSide": "right" },
+          { "label": "B", "top": 47.0, "left": 2.5, "width": 95, "height": 14.5, "light": true }
+        ]
+      },
+      "legend": [
+        { "key": "A", "text": "Hero \"Shop now\" is an underlined link; first button sits at 2,932px." },
+        { "key": "B", "text": "Countdown and grid fit 375px cleanly inside 66KB HTML." }
+      ],
+      "footnote": "Rubric v1.0, pre-calibration. Design 2/5 · CTA 3/5 · Hygiene 5/5.",
+      "footerRight": "RUBRIC V1.0, PRE-CALIBRATION"
+    },
+    {
+      "type": "callout-single",
+      "role": "Callout 01 · Single Main Button",
+      "index": "01",
+      "dimension": "SINGLE MAIN BUTTON · FAIL",
+      "headline": "EIGHT IDENTICAL PILLS AT THE BOTTOM",
+      "paragraphs": [
+        "Walmart saved its only HTML buttons for an 8-pill category block near the footer under \"Unlock even more savings.\"",
+        "Every pill uses the exact same outline style, so Single main button failed (8 of 8 identical) and Call to action landed at 3/5."
+      ],
+      "legend": [
+        { "key": "A", "text": "8 outlined category pills styled identically: Everyday essentials through Shop all." },
+        { "key": "B", "text": "Bottom-right \"Shop all\" pill starts at 2,932px down, past four phone screens." }
+      ],
+      "evidence": {
+        "label": "CHECK DETAIL · RUBRIC V1.0, PRE-CALIBRATION",
+        "value": "Single main button: fail (8 of 8 buttons identical). Main button position: fail (2,932px vs 667px)."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-walmart-1.webp",
+        "barLeft": "DEC 08 · 375PX",
+        "barRight": "Y 2520-3300PX",
+        "cropTopPx": 2520,
+        "sourceWidth": 375,
+        "alt": "Walmart 8 identical category buttons near bottom of email",
+        "annotations": [
+          { "label": "A", "top": 33.5, "left": 1.5, "width": 97, "height": 22.0 },
+          { "label": "B", "top": 50.0, "left": 50.5, "width": 47.5, "height": 5.4, "tagSide": "right", "tagVertical": "bottom" }
+        ]
+      },
+      "footerRight": "ID: 2026-12-09-WALMART-1"
+    },
+    {
+      "type": "callout-single",
+      "role": "Callout 02 · Hygiene vs Hierarchy",
+      "index": "02",
+      "dimension": "HYGIENE 5/5 · DESIGN 2/5",
+      "headline": "CLEAN DELIVERY, 12PX BODY COPY",
+      "paragraphs": [
+        "Every technical hygiene check passed: 66KB HTML, 375px phone width, Plain-text version, 177 live words, One-click unsubscribe, and DMARC alignment.",
+        "Three layout checks pulled Design & hierarchy to 2/5: no button above 667px, 8 identical pills, and 12px median body text (59% under 14px)."
+      ],
+      "legend": [
+        { "key": "A", "text": "Mid-email \"Shop all\" and category labels stay underlined links, leaving 2,932px before the first button." },
+        { "key": "B", "text": "Body text measured 12px median on a phone (smallest 10px; 59% under 14px)." }
+      ],
+      "evidence": {
+        "label": "SCORE SPLIT · RUBRIC V1.0, PRE-CALIBRATION",
+        "value": "29/40 Solid: Hygiene 5/5, Subject 5/5, Clarity 4/5, Trust 4/5, Design 2/5."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-walmart-1.webp",
+        "barLeft": "DEC 08 · 375PX",
+        "barRight": "Y 1480-2260PX",
+        "cropTopPx": 1480,
+        "sourceWidth": 375,
+        "alt": "Walmart mid-email product grid and underlined category links",
+        "annotations": [
+          { "label": "A", "top": 16.5, "left": 33, "width": 34, "height": 4.8, "tagSide": "right" },
+          { "label": "B", "top": 23.6, "left": 21, "width": 58, "height": 4.6 }
+        ]
+      },
+      "footerRight": "ID: 2026-12-09-WALMART-1"
+    },
+    {
+      "type": "closing",
+      "role": "Takeaway & CTA",
+      "kicker": "PRACTITIONER TAKEAWAY · ONE SEND",
+      "headline": "PUT ONE REAL BUTTON INSIDE THE FIRST 667PX",
+      "takeaways": [
+        {
+          "tag": "01 · PRIMARY ACTION",
+          "title": "Promote the hero link to one filled HTML button",
+          "body": "Turning the top \"Shop now\" link into one high-contrast button fixes Main button position (2,932px to under 667px) and separates it from lower category pills."
+        },
+        {
+          "tag": "02 · MOBILE LEGIBILITY",
+          "title": "Keep 66KB hygiene, raise body copy to 14px+",
+          "body": "The template already clears every technical check (5/5). Lifting 12px body text to 14px+ clears all three mobile layout fails without adding weight."
+        }
+      ],
+      "links": [
+        {
+          "label": "FULL WALMART SCORECARD & BOARD",
+          "url": "inboxteardown.com/brand/walmart/",
+          "tag": "29/40 SOLID"
+        }
+      ],
+      "cta": {
+        "kicker": "INSPECT TODAY'S BOARD",
+        "text": "Read all 65 scorecards from Dec 9 via the link in bio at inboxteardown.com."
+      },
+      "meta": "Send date Dec 8, 2026 (board 2026-12-09, n=65). Rubric v1.0, pre-calibration. Suppressed newsletters excluded.",
+      "footerRight": "INBOXTEARDOWN.COM"
+    }
+  ]
+}

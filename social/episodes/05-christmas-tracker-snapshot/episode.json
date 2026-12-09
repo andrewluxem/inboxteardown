@@ -1,0 +1,154 @@
+{
+  "slug": "05-christmas-tracker-snapshot",
+  "series": "tracker-snapshot",
+  "series_label": "TRACKER SNAPSHOT",
+  "episode_number": 1,
+  "title": "Christmas Delivery Tracker: 17 Promises, 10 Order-By Dates",
+  "footer_left": "@INBOXTEARDOWN",
+  "footer_right": "RUBRIC V1.0, PRE-CALIBRATION",
+  "slides": [
+    {
+      "type": "cover",
+      "role": "Cover / Hook",
+      "kicker": "CHRISTMAS DELIVERY TRACKER · DEC 1 TO 8",
+      "badge": "46 BRANDS · 492 SENDS",
+      "headlineParts": [
+        { "text": "CHRISTMAS CUTOFFS: " },
+        { "text": "17 PROMISES", "accent": true },
+        { "text": ", 10 DATES NAMED." }
+      ],
+      "dek": "Through Dec 8 across our 46-brand cohort, 17 brands promised Christmas delivery in email text and 10 named a general order-by date. Quince became the 10th on Dec 8.",
+      "stats": [
+        { "value": "17", "suffix": " / 46", "label": "DELIVERY PROMISES (+2 ON DEC 8)" },
+        { "value": "10", "suffix": " / 46", "label": "GENERAL ORDER-BY DATES (+1 DEC 8)" },
+        { "value": "DEC 17", "label": "LOWER MEDIAN CUTOFF (USPS REF DEC 19)" }
+      ],
+      "rubricNote": "Rubric v1.0, pre-calibration. Read from email text; boards Dec 2 to Dec 9.",
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-quince-2.webp",
+        "barLeft": "QUINCE · DEC 08",
+        "barRight": "26/40",
+        "cropTopPx": 0,
+        "sourceWidth": 375,
+        "alt": "Quince Dec 8 email pinning Order by 12/16 at top bar"
+      },
+      "footerRight": "RUBRIC V1.0, PRE-CALIBRATION"
+    },
+    {
+      "type": "tracker-pulse",
+      "role": "Tracker Pulse & Trend",
+      "kicker": "WEEKLY PULSE · DEC 1 TO 8, 2026",
+      "headline": "PROMISES CLIMBED FROM 3 TO 17 IN 8 DAYS",
+      "dek": "Delivery volume peaked on Dec 8 at 16 of 57 cohort sends (28.1%), lifting the 8-day share to 16.1%.",
+      "kpis": [
+        { "label": "DELIVERY PROMISES", "value": "17 / 46", "note": "L.L.Bean and QVC joined on Dec 8" },
+        { "label": "NAMED ORDER-BY DATES", "value": "10 / 46", "note": "2 more custom-only (JARED, L.L.Bean)", "accent": true },
+        { "label": "8-DAY DELIVERY SHARE", "value": "79 / 492", "note": "16.1% of cohort sends Dec 1 to 8" },
+        { "label": "STILL SILENT IN TEXT", "value": "29 / 46", "note": "63.0% with no text delivery promise yet" }
+      ],
+      "chartTitle": "CUMULATIVE DELIVERY PROMISES (N=46)",
+      "chartRange": "SUB-LINE: DAILY SENDS",
+      "barMax": 20,
+      "bars": [
+        { "label": "12/1", "value": 3, "sub": "2" },
+        { "label": "12/2", "value": 6, "sub": "5" },
+        { "label": "12/3", "value": 8, "sub": "7" },
+        { "label": "12/4", "value": 13, "sub": "12" },
+        { "label": "12/5", "value": 15, "sub": "15" },
+        { "label": "12/6", "value": 15, "sub": "13" },
+        { "label": "12/7", "value": 15, "sub": "9" },
+        { "label": "12/8", "value": 17, "sub": "16", "accent": true }
+      ],
+      "footnote": "Read from email text (image-only text excluded). Cohort frozen Dec 4 at 46 retail brands.",
+      "footerRight": "UPDATED 2026-12-09"
+    },
+    {
+      "type": "tracker-table",
+      "role": "Category Split & Cutoff Ledger",
+      "kicker": "ORDER-BY SPREAD · DEC 11 TO DEC 23",
+      "headline": "HOME LEADS BY SHARE; CUTOFFS SPAN 13 DAYS",
+      "badge": "10 GENERAL DATES",
+      "band": "solid",
+      "categories": [
+        { "label": "HOME", "value": "4 / 11", "note": "36% named a date", "accent": true },
+        { "label": "ECOMMERCE", "value": "3 / 11", "note": "27% named a date" },
+        { "label": "FASHION", "value": "3 / 24", "note": "13% named a date" }
+      ],
+      "columns": ["Brand (7 of 10 shown)", "Order-By", "Sends", "Avg Score"],
+      "rows": [
+        { "col1": "Lola Blankets", "col2": "DEC 11", "col3": "n=1", "col4": "29.0/40" },
+        { "col1": "Purple", "col2": "DEC 15", "col3": "n=9", "col4": "27.4/40" },
+        { "col1": "Quince (new Dec 8)", "col2": "DEC 16", "col3": "n=10", "col4": "24.0/40", "accent": true },
+        { "col1": "ZALES (median)", "col2": "DEC 17", "col3": "n=5", "col4": "26.6/40" },
+        { "col1": "Williams Sonoma", "col2": "DEC 19", "col3": "n=14", "col4": "25.1/40" },
+        { "col1": "lululemon", "col2": "DEC 21", "col3": "n=3", "col4": "30.3/40" },
+        { "col1": "KAY", "col2": "DEC 23", "col3": "n=3", "col4": "25.3/40" }
+      ],
+      "footnote": "Rubric v1.0, pre-calibration. Also named: Our Place (Dec 16, n=5, 23.4), DICK'S (Dec 18, n=15, 23.9), Aerie (Dec 21, n=4, 22.8).",
+      "footerRight": "RUBRIC V1.0, PRE-CALIBRATION"
+    },
+    {
+      "type": "callout-single",
+      "role": "Latest Movement Proof",
+      "index": "04",
+      "dimension": "QUINCE · 26/40 SOLID",
+      "headline": "NEWEST ORDER-BY DATE PINNED AT Y=0",
+      "paragraphs": [
+        "Quince became the 10th brand with a general cutoff on Dec 8, pinning \"ORDER BY 12/16 FOR DELIVERY BY 12/24\" in a top strip above its logo.",
+        "HTML size failed at 136KB (over Gmail's 102KB clip limit), putting lower blocks at risk of clipping while the y=0 strip stays at the top."
+      ],
+      "legend": [
+        { "key": "A", "text": "Top bar sets Dec 16 order-by date above the logo (first named by Quince on Dec 8)." },
+        { "key": "B", "text": "Subject & preheader scored 5/5; Phone width (375px) and Plain-text passed." }
+      ],
+      "evidence": {
+        "label": "2026-12-09-QUINCE-2 · RUBRIC V1.0, PRE-CALIBRATION",
+        "value": "26/40 Solid · Subject 5/5 · Hygiene 2/5 (HTML size fail: 136KB > 102KB)."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-quince-2.webp",
+        "barLeft": "DEC 08 · 375PX",
+        "barRight": "Y 0-760PX",
+        "cropTopPx": 0,
+        "sourceWidth": 375,
+        "alt": "Quince Dec 8 pear box email showing top-bar Order by 12/16 cutoff",
+        "annotations": [
+          { "label": "A", "top": 0.2, "left": 1, "width": 98, "height": 3.5, "tagVertical": "bottom" },
+          { "label": "B", "top": 20.5, "left": 18, "width": 64, "height": 6.4 }
+        ]
+      },
+      "footerRight": "ID: 2026-12-09-QUINCE-2"
+    },
+    {
+      "type": "closing",
+      "role": "Takeaway & CTA",
+      "kicker": "WHAT TO WATCH · CHRISTMAS TRACKER",
+      "headline": "FIRST DEADLINE HITS IN 2 DAYS; 29 BRANDS STILL SILENT",
+      "takeaways": [
+        {
+          "tag": "01 · UPCOMING CUTOFFS",
+          "title": "Lola Blankets hits Dec 11; 29 of 46 brands still silent",
+          "body": "Fashion trails home (3 of 24 vs 4 of 11 naming a general date). Next week's snapshot tracks how fast that gap narrows."
+        },
+        {
+          "tag": "02 · EXECUTION NOTE",
+          "title": "Put the cutoff near y=0 if your HTML runs over 102KB",
+          "body": "Quince's Dec 8 send failed HTML size at 136KB, yet its top-bar Dec 16 notice stayed above Gmail's clip threshold."
+        }
+      ],
+      "links": [
+        {
+          "label": "LIVE CHRISTMAS DELIVERY TRACKER",
+          "url": "inboxteardown.com/tracker/christmas-delivery-2026/",
+          "tag": "46 BRANDS"
+        }
+      ],
+      "cta": {
+        "kicker": "TRACK EVERY CUTOFF LIVE",
+        "text": "Open the Christmas tracker via the link in bio to inspect all 17 promises, 10 dates, and daily updates."
+      },
+      "meta": "Dec 1 to Dec 8, 2026 (boards Dec 2 to Dec 9; cohort frozen Dec 4 at 46 brands). Rubric v1.0, pre-calibration. Suppressed newsletters excluded.",
+      "footerRight": "INBOXTEARDOWN.COM"
+    }
+  ]
+}

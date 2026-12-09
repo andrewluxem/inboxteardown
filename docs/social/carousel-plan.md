@@ -62,9 +62,34 @@ Both series use numbered episodes so saves and team shares compound across posts
 - **Angle**: Lead with a concrete count from the panel (`N` is 5 to 6, matching the number of distinct, well-evidenced tactics observed that week; never padded to 10 with weak examples). Each slide isolates one tactic, names the brand, shows its rubric total and band, and annotates the exact module on the published screenshot.
 - **Cadence**: Weekly on **Thursday** (built from the same Sunday weekly dataset and active seasonal tracker; reviewed Wednesday; posted Thursday morning MT).
 
+### Series C: One Send (5 Slides)
+
+- **Model**: Single-email teardown from the latest published board, focused on the email with the most to teach (a clear pass or fail on a named check), not the top score by default.
+- **Episode naming**: `One Send / YYYY-MM-DD: <Brand>` (or `One Send / No. NN` for format pilots)
+- **One-line promise**: One email from today's board, dissected through its annotated mobile screenshot, two concrete check-backed callouts, and one practitioner takeaway.
+
+### Series D: Tracker Snapshot (5 Slides)
+
+- **Model**: Weekly 5-slide state-of-the-panel snapshot from the active seasonal tracker (Christmas delivery through Dec 24; after that, the week's board totals until the next tracker starts).
+- **Episode naming**: `Tracker Snapshot / YYYY-MM-DD: <Tracker or Board Week>` (or `Tracker Snapshot / No. NN` for format pilots)
+- **One-line promise**: Where the tracked cohort stands this week, how daily activity moved, how categories and cutoffs split, and one published screenshot from the latest movement.
+
+### Daily Format Rotation (Owner Decision, Changeable)
+
+The automated daily drafting job (`inbox-teardown-social-daily.timer`, 07:30 America/Denver) drafts one carousel per morning for manual review on Signal (nothing posts automatically, and the job never opens a PR, merges, or touches `main`):
+
+| Day | Format | Slide Count | Source & Selection Rule |
+|---|---|---|---|
+| **Mon** | Panel Patterns (Series B) | 8 to 9 | From the weekly teardown published Sunday night. |
+| **Tue, Thu, Sat** | Scored Brand File (Series A) | 8 | A brand with 3+ published sends in the last 7 days, every shot passing the redaction check. |
+| **Wed, Fri** | One Send | 5 | One email from the latest board with the most to teach (clear pass or fail on a named check), not the top score by default. |
+| **Sun** | Tracker Snapshot | 5 | From the current seasonal tracker (Christmas delivery through Dec 24; after that, the week's board totals until the next tracker starts). |
+
+Cross-format cooldown rule: **no brand appears in two posts within 7 days**, across all formats. History is tracked in `social/daily/history.json`. If no candidate qualifies on a given morning, the job stops and reports why instead of padding.
+
 ### Launch Cadence (Owner Decision)
 
-Sunday's weekly teardown (`scripts/weekly_teardown.sh`, 18:30 MT) produces `out/weekly/<week>.json` covering Sun to Sat. That single weekly dataset feeds both Series A (Tuesday) and Series B (Thursday) at **2 episodes per week through Dec 20**, then review. Each pilot also exports a LinkedIn document carousel (`carousel.pdf`) to post after Instagram; Threads waits for the 6-episode gate.
+Sunday's weekly teardown (`scripts/weekly_teardown.sh`, 18:30 MT) produces `out/weekly/<week>.json` covering Sun to Sat. Initial manual pilots launched at 2 episodes per week; the daily drafting rotation above supersedes manual drafting cadence once approved and enabled (owner can adjust day assignments or pause days at any time). Each episode exports slide PNGs plus a LinkedIn document carousel (`carousel.pdf`).
 
 ---
 
@@ -93,6 +118,26 @@ Canvas size for all slides: **1080 x 1350 px** (4:5 Instagram portrait, also nat
 | 2 | Panel Baseline | Light cool-paper ground (`#F4F5F7`). Four flat typographic stat cells from the tracker or weekly JSON (e.g., brands promising delivery, brands naming an order-by date, median cutoff date, delivery share of sends) plus methodology note (`Read from email text; image-only text noted separately`). |
 | 3 to 7 (or 8) | Tactic 01 to 0N | One tactic per slide (5 to 6 slides). Large monospace index (`01`), concise tactic name, brand name, score badge (`26/40 · SOLID`), framed crop of that brand's published screenshot highlighting the exact tactic module, and 2 sentences explaining the execution detail plus any failed automated check. |
 | Final | Reference Ledger & CTA | Dark ink ground (`#111318`). Compact 1-line-per-tactic reference table (tactic, brand, cutoff/detail, score) designed for team saves, followed by the tracker URL (`inboxteardown.com/tracker/...`) and CTA block. |
+
+### One Send (5 Slides)
+
+| Slide | Role | Contents |
+|---|---|---|
+| 1 | Cover / Hook | Dark ink ground (`#111318`). Eyebrow (`ONE SEND / <DATE>`), score badge (`29/40 · SOLID`), uppercase headline naming the specific pass or fail lesson, 3 headline metrics, `Rubric v1.0, pre-calibration` disclosure, and a cropped preview strip from the published screenshot. |
+| 2 | Annotated Screenshot | Light cool-paper ground (`#F4F5F7`, layout `annotated-send`). Full top-half annotated mobile specimen on the left paired with an email dossier on the right: subject and preheader, pass/fail list for the named checks, `A`/`B` annotation legend, and `Rubric v1.0, pre-calibration` disclosure. |
+| 3 | Callout 01 | Light ground (`callout-single`). First focused teaching observation with zoomed annotated crop, legend, check evidence box, and `Rubric v1.0, pre-calibration` footer tag. |
+| 4 | Callout 02 | Light ground (`callout-single`). Second focused teaching observation (or contrast between passed hygiene and failed mobile layout) with zoomed crop, check evidence box, and `Rubric v1.0, pre-calibration` footer tag. |
+| 5 | Takeaway & CTA | Dark ink ground (`#111318`, layout `closing` with `takeaways`). Two concise practitioner takeaway cards grounded in the email's checks, direct URLs to the brand page and board, CTA block, and `Rubric v1.0, pre-calibration` footer note. |
+
+### Tracker Snapshot (5 Slides)
+
+| Slide | Role | Contents |
+|---|---|---|
+| 1 | Cover / Hook | Dark ink ground (`#111318`). Eyebrow (`TRACKER SNAPSHOT / <WINDOW>`), cohort badge (`46 BRANDS · 492 SENDS`), headline with current tracker count, 3 headline stats, `Rubric v1.0, pre-calibration` disclosure, and a cropped screenshot from the latest day's movement. |
+| 2 | Tracker Pulse & Trend | Light cool-paper ground (`#F4F5F7`, layout `tracker-pulse`). 2x2 KPI grid (promises, named order-by dates, median cutoff, delivery share) above a pure HTML/CSS daily progression bar chart (adapts cleanly to weekly board totals after Dec 24). |
+| 3 | Category & Cutoff Ledger | Light cool-paper ground (`#F4F5F7`, layout `tracker-table`). 3-column category split strip above a clean editorial table of cutoff dates, send counts, and average scores (with sample size `n` and `Rubric v1.0, pre-calibration` disclosure). |
+| 4 | Latest Movement Proof | Light ground (`callout-single`). Annotated published screenshot from the latest tracker movement showing how a real cutoff or delivery promise rendered on mobile, paired with its rubric score and check evidence. |
+| 5 | Takeaway & CTA | Dark ink ground (`#111318`, layout `closing` with `takeaways`). Two concrete watchpoints grounded in the tracker totals, direct tracker URL (`inboxteardown.com/tracker/...`), CTA block, and `Rubric v1.0, pre-calibration` disclosure. |
 
 ### Presenting Rubric Scores Honestly While Pre-Calibration
 
@@ -223,3 +268,4 @@ Because `@inboxteardown` starts from a small follower base, rate metrics govern 
 3. **Bio link through December**: `inboxteardown.com/tracker/christmas-delivery-2026/?utm_source=instagram&utm_medium=social&utm_campaign=carousel`. No `/social` page.
 4. **Episode binaries in git**: Commit rendered PNGs and `carousel.pdf` for the 3 pilots only. In recurring production, rendered PNGs stay out of git; commit `episode.json`, copy, `sources.md`, `shots.md`, and `images.md`.
 5. **Cross-posting**: Render a LinkedIn document carousel (`carousel.pdf`) for each pilot to post after Instagram. Threads waits for the 6-episode gate.
+6. **Daily format rotation (changeable)**: Mon = Panel Patterns (from Sunday's weekly teardown); Tue/Thu/Sat = Scored Brand File (brand with 3+ published sends in last 7 days, all shots passing redaction); Wed/Fri = One Send (5 slides, highest-teaching email on latest board); Sun = Tracker Snapshot (5 slides, Christmas delivery tracker through Dec 24, then weekly board totals until the next tracker starts). 7-day cross-format brand cooldown tracked in `social/daily/history.json`. Daily production commits text files only under `social/episodes/daily/YYYY-MM-DD-<slug>/`; PNGs and PDFs stay out of git.

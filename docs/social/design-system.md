@@ -122,9 +122,11 @@ social/templates/
     OFL-ARCHIVO.txt
     OFL-IBM-PLEX-SANS.txt
     OFL-IBM-PLEX-MONO.txt
-  styles.css                              Shared design tokens & all 8 slide layouts
+  styles.css                              Shared design tokens & all 10 slide layouts
   render.mjs                              Node 22 + Playwright renderer + contact sheet builder
 ```
+
+Supported slide types in `render.mjs`: `cover`, `scorecard`, `callout-single` (alias `tactic`), `callout-compare`, `ledger`, `baseline`, `annotated-send` (One Send Slide 2), `tracker-pulse` (Tracker Snapshot Slide 2), `tracker-table` (Tracker Snapshot Slide 3), and `closing` (with optional `takeaways` cards for 5-slide formats). Every layout enforces the 22px mono / 30px body phone-first floor and zero-radius flat hierarchy.
 
 Render an episode from its declarative `episode.json`:
 
