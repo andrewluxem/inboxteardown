@@ -9,10 +9,10 @@ What passed (Technical hygiene 5/5):
 - One-click unsubscribe (RFC 8058) and DMARC alignment passed
 
 What failed (Design & hierarchy 2/5, CTA 3/5):
-1. Main button position: the hero "Shop now" sits as an underlined text link, so the first styled HTML button ("Shop all") does not appear until 2,932px down, more than four phone screens past the 667px first screen.
-2. Single main button: all 8 HTML buttons sit in an identical 4x2 pill grid near the footer ("Everyday essentials" through "Shop all"), leaving no single primary action.
-3. Body text size: 12px median on a phone (smallest 10px, 59% under 14px).
+1. Main button position: the hero "Shop now" sits as an underlined text link. The first styled HTML button ("Shop all") starts at 2,932px down, past the 667px first phone screen.
+2. Single main button: all 8 HTML buttons sit in an identical 4x2 pill grid near the footer ("Everyday essentials" through "Shop all").
+3. Body text size: 12px median on a phone (smallest 10px, 59% under 14px; pass threshold is 13px+ median).
 
-Takeaway: keep the lightweight 66KB template, promote the hero "Shop now" link to one distinct filled HTML button inside 667px, and lift body copy to 14px+.
+Takeaway: keep the 66KB template, style the hero "Shop now" link as one distinct HTML button inside 667px (to meet Main button position and remove the 8-pill tie), and raise median body text to 14px+ (clears Body text size only).
 
 Scores use Rubric v1.0, pre-calibration. Full Walmart scorecard and all 65 Dec 9 sends are live at inboxteardown.com/brand/walmart/ (link in bio).

@@ -25,17 +25,17 @@ CTA mode: Option A (Direct site CTA)
 ## Slide 3: Callout 01 (`Single main button: fail`)
 
 - **Headline**: EIGHT IDENTICAL PILLS AT THE BOTTOM
-- **Body**: Walmart saved its only HTML buttons for an 8-pill category block near the footer under "Unlock even more savings." Every pill uses the exact same outline style, so Single main button failed (8 of 8 identical) and Call to action landed at 3/5.
+- **Body**: Walmart saved its only HTML buttons for an 8-pill category block near the footer under "Unlock even more savings." Every pill uses the same outline style. Single main button failed (8 of 8 identical). Call to action scored 3/5.
 
 ## Slide 4: Callout 02 (`Hygiene 5/5 vs Design 2/5`)
 
 - **Headline**: CLEAN DELIVERY, 12PX BODY COPY
-- **Body**: Every technical hygiene check passed: 66KB HTML, 375px phone width, Plain-text version, 177 live words, One-click unsubscribe, and DMARC alignment. Three layout checks pulled Design & hierarchy to 2/5: no button above 667px, 8 identical pills, and 12px median body text (59% under 14px).
+- **Body**: Every technical hygiene check passed: 66KB HTML, 375px phone width, Plain-text version, 177 live words, One-click unsubscribe, and DMARC alignment. Three layout checks failed: Main button position (2,932px), Single main button (8 of 8 identical), and Body text size (12px median, 59% under 14px). Design & hierarchy scored 2/5.
 
 ## Slide 5: Takeaway & CTA
 
 - **Headline**: PUT ONE REAL BUTTON INSIDE THE FIRST 667PX
 - **Takeaways**:
-  1. Promote the hero link to one filled HTML button inside 667px.
-  2. Keep 66KB hygiene and lift 12px body text to 14px+.
+  1. Style the top "Shop now" link as one distinct HTML button at or above 667px (meets the 667px Main button position threshold and removes the 8-pill tie).
+  2. Keep 66KB hygiene and raise median body text from 12px to 14px+ (clears Body text size only, threshold 13px+ median on a phone).
 - **CTA**: Read all 65 scorecards from Dec 9 via the link in bio at inboxteardown.com.

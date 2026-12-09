@@ -35,7 +35,7 @@ CTA mode: Option A (Direct site CTA)
 
 ## Slide 5: Takeaway & CTA
 
-- **Headline**: FIRST DEADLINE HITS IN 2 DAYS; 29 BRANDS STILL SILENT
+- **Headline**: FIRST DEADLINE HITS DEC 11; 29 BRANDS STILL SILENT
 - **Takeaways**:
   1. Lola Blankets hits Dec 11; 29 of 46 brands have no text promise yet.
   2. Put the cutoff near y=0 if HTML runs over 102KB.

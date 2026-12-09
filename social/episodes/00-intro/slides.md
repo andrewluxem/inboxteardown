@@ -11,7 +11,7 @@ Slides: 6 core slides (`1080 x 1350 px`, `carousel.pdf`) plus 1 optional standal
 - **Eyebrow**: PUBLIC SCOREBOARD · UPDATED DAILY
 - **Badge**: 116 TRACKED BRANDS
 - **Headline**: YESTERDAY'S MARKETING EMAIL, SCORED EVERY MORNING.
-- **Dek**: A dedicated inbox subscribes to public retail email from 116 tracked brands and scores each send on the same 8-dimension rubric at inboxteardown.com.
+- **Dek**: A dedicated inbox subscribes to public marketing email from 116 tracked brands and scores each send on the same 8-dimension rubric at inboxteardown.com.
 - **Stats**: `116` tracked brands (30-day window; 123 all-time) | `3,223` scored emails across 55 daily boards | `3,110` redacted mobile screenshots (96.5%).
 - **Proof**: Published redacted crop of `2026-12-09-lululemon-1` (`29/40`).
 

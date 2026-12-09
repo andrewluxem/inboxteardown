@@ -1,9 +1,9 @@
-I started posting daily email breakdowns on @inboxteardown.
+I started posting daily email breakdowns on Instagram (@inboxteardown).
 
-Since Oct 13, 2026 (58 days), Inbox Teardown has subscribed to public retail marketing email from a dedicated inbox and published a scored board every morning at inboxteardown.com. Through today's board, that is 55 daily boards covering 3,223 scored emails across 116 tracked brands (123 all-time), with 3,110 redacted mobile screenshots.
+Since Oct 13, 2026 (58 days), Inbox Teardown has subscribed to public marketing email from a dedicated inbox and published a scored board every morning at inboxteardown.com. Through today's board, that is 55 daily boards covering 3,223 scored emails across 116 tracked brands (123 all-time), with 3,110 redacted mobile screenshots.
 
 Every email is scored out of 40 on the same 8 dimensions under Rubric v1.0 (pre-calibration). Automated checks handle technical and layout rules like HTML size, phone width, live text, and button hierarchy. Written-level judgment from an AI language model scores the visible text and phone-rendering measurements against five published levels, quoting the supporting line.
 
-One carousel posts each morning on @inboxteardown: single-brand files, weekly pattern lists from Sunday's teardown, single-email breakdowns, and snapshots from our 46-brand Christmas Delivery Tracker (17 promises and 10 order-by dates through Dec 8).
+One carousel posts each morning on Instagram (@inboxteardown): single-brand files, weekly pattern lists from Sunday's teardown, single-email breakdowns, and snapshots from our 46-brand Christmas Delivery Tracker (17 promises and 10 order-by dates through Dec 8).
 
 The attached slides show how the rubric works alongside a real scorecard from today's board. The live boards and tracker are free at inboxteardown.com, and brands can send corrections or rescore requests to support@inboxteardown.com.

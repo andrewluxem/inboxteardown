@@ -25,6 +25,14 @@ Every number, dimension score, and automated check traces directly to the publis
 | `Main button position` | `fail` | `Main button “Shop all” starts 2932px down, below the first phone screen (667px).` |
 | `Body text size` | `fail` | `Body text is 12px on a phone (median; smallest 10px; 59% under 14px; footer not counted).` |
 
+## Check Thresholds Cited (Slide 5)
+
+| Check Name | Threshold / Rule | Source File |
+|---|---|---|
+| `Main button position` | First phone screen ceiling `667px` (`<= 667px` passes; failure sets Design & hierarchy ceiling at `3/5`) | `src/content/pages/methodology.md:127` & `2026-12-09.md` |
+| `Single main button` | No group of identical-looking buttons competing to be the main one (failure sets Design & hierarchy ceiling at `3/5`) | `src/content/pages/methodology.md:128` & `2026-12-09.md` |
+| `Body text size` | `>= 13px` median body text on a phone (`< 13px` fails; failure sets Design & hierarchy ceiling at `3/5`) | `src/content/pages/methodology.md:129` |
+
 ## Suppression Verification
 
 - Cross-checked `walmart` against `~/workspace/email-scoreboard/data/suppress.json`: not listed; not on `substack.com`; retail brand tracked on `inboxteardown.com/brand/walmart/`.

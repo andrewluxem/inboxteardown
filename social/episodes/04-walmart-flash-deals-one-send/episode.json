@@ -80,7 +80,7 @@
       "headline": "EIGHT IDENTICAL PILLS AT THE BOTTOM",
       "paragraphs": [
         "Walmart saved its only HTML buttons for an 8-pill category block near the footer under \"Unlock even more savings.\"",
-        "Every pill uses the exact same outline style, so Single main button failed (8 of 8 identical) and Call to action landed at 3/5."
+        "Every pill uses the same outline style. Single main button failed (8 of 8 identical). Call to action scored 3/5."
       ],
       "legend": [
         { "key": "A", "text": "8 outlined category pills styled identically: Everyday essentials through Shop all." },
@@ -112,7 +112,7 @@
       "headline": "CLEAN DELIVERY, 12PX BODY COPY",
       "paragraphs": [
         "Every technical hygiene check passed: 66KB HTML, 375px phone width, Plain-text version, 177 live words, One-click unsubscribe, and DMARC alignment.",
-        "Three layout checks pulled Design & hierarchy to 2/5: no button above 667px, 8 identical pills, and 12px median body text (59% under 14px)."
+        "Three layout checks failed: Main button position (2,932px), Single main button (8 of 8 identical), and Body text size (12px median, 59% under 14px). Design & hierarchy scored 2/5."
       ],
       "legend": [
         { "key": "A", "text": "Mid-email \"Shop all\" and category labels stay underlined links, leaving 2,932px before the first button." },
@@ -145,12 +145,12 @@
         {
           "tag": "01 · PRIMARY ACTION",
           "title": "Promote the hero link to one filled HTML button",
-          "body": "Turning the top \"Shop now\" link into one high-contrast button fixes Main button position (2,932px to under 667px) and separates it from lower category pills."
+          "body": "Main button position requires a button at or above 667px. Styling the top \"Shop now\" link as one distinct HTML button meets that threshold and removes the 8-pill tie."
         },
         {
           "tag": "02 · MOBILE LEGIBILITY",
           "title": "Keep 66KB hygiene, raise body copy to 14px+",
-          "body": "The template already clears every technical check (5/5). Lifting 12px body text to 14px+ clears all three mobile layout fails without adding weight."
+          "body": "The template passed every technical check (5/5). Raising median body text from 12px to 14px+ clears Body text size only (threshold: 13px+ median on a phone)."
         }
       ],
       "links": [

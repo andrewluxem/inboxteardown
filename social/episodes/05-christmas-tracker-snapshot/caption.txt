@@ -13,6 +13,6 @@ Category split on named general order-by dates:
 
 Latest movement: Quince (26/40 Solid on Dec 8, Subject & preheader 5/5) pinned "ORDER BY 12/16 FOR DELIVERY BY 12/24" at y=0 above the logo. That placement protected the cutoff from Gmail clipping after HTML size failed at 136KB (over Gmail's 102KB limit).
 
-29 of 46 tracked brands have yet to make a delivery promise in email text, and the earliest standard cutoff (Lola Blankets, Dec 11) arrives in two days.
+29 of 46 tracked brands have yet to make a delivery promise in email text, and the earliest standard cutoff (Lola Blankets) arrives Dec 11.
 
 Scores use Rubric v1.0, pre-calibration. Full tracker and daily updates live at inboxteardown.com/tracker/christmas-delivery-2026/ (link in bio).
