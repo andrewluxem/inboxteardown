@@ -1,0 +1,281 @@
+{
+  "slug": "01-lululemon-christmas-cutoff",
+  "series": "scored-brand-file",
+  "series_label": "SCORED BRAND FILE",
+  "episode_number": 1,
+  "title": "lululemon Christmas Cutoff Teardown",
+  "brand": "lululemon",
+  "brand_slug": "lululemon",
+  "window": "2026-12-01 to 2026-12-08",
+  "footer_left": "@INBOXTEARDOWN · INBOXTEARDOWN.COM",
+  "footer_right": "RUBRIC V1.0 · PRE-CALIBRATION",
+  "slides": [
+    {
+      "role": "COVER / HOOK",
+      "type": "cover",
+      "kicker": "CHRISTMAS DELIVERY TRACKER · DEC 1 TO DEC 8, 2026",
+      "badge": "30.3 / 40 AVG · SOLID",
+      "headlineParts": [
+        { "text": "LULULEMON SENT " },
+        { "text": "4 EMAILS IN 8 DAYS.", "accent": true },
+        { "text": " 3 LED OUR HOLIDAY BOARD." }
+      ],
+      "dek": "Our 46-brand retail cohort averaged 10.7 emails in early December. lululemon sent 4 full-price emails and posted the highest delivery-email average on the tracker.",
+      "stats": [
+        { "value": "4", "suffix": " SENDS", "label": "DEC 1 TO DEC 8 (COHORT AVG: 10.7)" },
+        { "value": "30.3", "suffix": " / 40", "label": "DELIVERY AVG ACROSS 3 CUTOFF SENDS (#1 OF 17)" },
+        { "value": "DEC 21", "label": "ORDER-BY DATE IN 3 OF 4 DECEMBER SENDS" }
+      ],
+      "rubricNote": "Rubric v1.0 (pre-calibration). Every number and screenshot traces to published nightly scoreboards.",
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-02/2026-12-02-lululemon-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 230,
+        "barLeft": "DEC 01 · 375PX MOBILE",
+        "barRight": "31 / 40",
+        "alt": "lululemon Dec 1 Tumbled Fleece email hero"
+      }
+    },
+    {
+      "role": "SCOREBOARD SNAPSHOT",
+      "type": "scorecard",
+      "kicker": "DEC 1 TO DEC 8, 2026 · 4 PUBLISHED SENDS",
+      "headline": "THE 8-DAY SCOREBOARD SNAPSHOT",
+      "badge": "30.3/40 · SOLID",
+      "band": "solid",
+      "kpis": [
+        { "label": "PUBLISHED SENDS · COHORT AVG 10.7", "value": "4 SENDS" },
+        { "label": "TECHNICAL HYGIENE · ALL 4 SENDS", "value": "5.0 / 5" }
+      ],
+      "sends": [
+        { "date": "DEC 01", "subject": "New and gift worthy: Tumbled Fleece", "cutoff": true, "cutoffLabel": "DEC 21", "score": "31/40" },
+        { "date": "DEC 02", "subject": "Thoughtful gifts for lasting feelings", "cutoff": false, "cutoffLabel": "NONE", "score": "27/40" },
+        { "date": "DEC 03", "subject": "What's new: fleece to get wrapped up in", "cutoff": true, "cutoffLabel": "DEC 21", "score": "31/40" },
+        { "date": "DEC 08", "subject": "What's new: luxe Softy Suedey sets", "cutoff": true, "cutoffLabel": "DEC 21", "score": "29/40" }
+      ],
+      "dimHeading": "8-DIMENSION AVERAGE (3 CUTOFF SENDS)",
+      "dimRange": "RUBRIC V1.0 · SCALE 1 TO 5",
+      "dimensions": [
+        { "name": "Technical hygiene", "score": 5, "display": "5.0", "highlight": true },
+        { "name": "Trust", "score": 4, "display": "4.3" },
+        { "name": "Subject & preheader", "score": 4, "display": "4.0" },
+        { "name": "Copy & voice", "score": 4, "display": "4.0" },
+        { "name": "Call to action", "score": 4, "display": "3.7" },
+        { "name": "Clarity", "score": 3, "display": "3.3" },
+        { "name": "Design & hierarchy", "score": 3, "display": "3.0" },
+        { "name": "Relevance", "score": 3, "display": "3.0" }
+      ],
+      "footnote": "Rubric v1.0, pre-calibration. Bands: Strong 33-40, Solid 24-32, Weak under 24. Boards Dec 2 to Dec 9.",
+      "footerRight": "BOARDS 2026-12-02 TO 2026-12-09"
+    },
+    {
+      "role": "CALLOUT 01 · FULL-PRICE HERO",
+      "type": "callout-single",
+      "index": "01",
+      "dimension": "CLARITY 4/5 · COPY 4/5",
+      "headline": "FULL-PRICE PRODUCT LEAD, ZERO DISCOUNT NOISE",
+      "paragraphs": [
+        "Right after Cyber Monday, most tracked retailers ran daily percent-off headers. lululemon opened all three cutoff sends with full-price product stories and short live-text headlines.",
+        "On Dec 1 and Dec 3, the primary action sits inside the first 667px phone screen with readable HTML text and a clean plain-text fallback."
+      ],
+      "legend": [
+        { "key": "A", "text": "Live-text headline and 1-line subhead stay legible if images are blocked." },
+        { "key": "B", "text": "Single red primary button above the first mobile fold." }
+      ],
+      "evidence": {
+        "label": "BOARD RECORD · 2026-12-02-LULULEMON-1",
+        "value": "31/40 (Solid) · Technical hygiene 5/5 (8 checks passed, 1 unverified)."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-02/2026-12-02-lululemon-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 0,
+        "barLeft": "DEC 01 · 375PX MOBILE",
+        "barRight": "Y 0-795PX",
+        "alt": "lululemon Dec 1 email hero with single red button",
+        "annotations": [
+          { "label": "A", "top": 58.5, "left": 2.5, "width": 84, "height": 21.5 },
+          { "label": "B", "top": 81.8, "left": 2.5, "width": 54, "height": 9.8 }
+        ]
+      },
+      "footerRight": "ID: 2026-12-02-LULULEMON-1"
+    },
+    {
+      "role": "CALLOUT 02 · CTA COMPARISON",
+      "type": "callout-compare",
+      "index": "02",
+      "dimension": "CALL TO ACTION · 4/5 TO 3/5",
+      "headline": "ONE HERO BUTTON SCORED 31. STACKING TWO DROPPED IT TO 29.",
+      "dek": "Comparing Dec 3 against Dec 8 isolates the layout change that tripped our automated Single main button check.",
+      "columns": [
+        {
+          "metaLeft": "DEC 03 · BOARD 12-04",
+          "badge": "31/40 · SOLID",
+          "band": "solid",
+          "specimen": {
+            "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-04/2026-12-04-lululemon-1.webp",
+            "sourceWidth": 375,
+            "cropTopPx": 265,
+            "viewportHeight": 660,
+            "barLeft": "DEC 03 HERO",
+            "barRight": "CTA: 4/5",
+            "alt": "lululemon Dec 3 hero with single primary button",
+            "annotations": [
+              { "label": "A", "top": 64.0, "left": 2.5, "width": 54, "height": 14.5 }
+            ]
+          },
+          "captionLead": "Single primary pill.",
+          "captionBody": "Secondary categories further down use plain text links, leaving one clear first-screen action."
+        },
+        {
+          "metaLeft": "DEC 08 · BOARD 12-09",
+          "badge": "29/40 · SOLID",
+          "band": "weak",
+          "specimen": {
+            "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-lululemon-1.webp",
+            "sourceWidth": 375,
+            "cropTopPx": 345,
+            "viewportHeight": 660,
+            "barLeft": "DEC 08 HERO",
+            "barRight": "CTA: 3/5",
+            "alt": "lululemon Dec 8 hero with two stacked identical red buttons",
+            "annotations": [
+              { "label": "B", "top": 55.8, "left": 2.5, "width": 54, "height": 28.5, "light": true }
+            ]
+          },
+          "captionLead": "Competing red buttons.",
+          "captionBody": "Two identical hero pills plus a third mid-email failed Single main button (3 of 4 identical)."
+        }
+      ],
+      "footerRight": "BOARDS 2026-12-04 & 2026-12-09"
+    },
+    {
+      "role": "CALLOUT 03 · BURIED CUTOFF",
+      "type": "callout-single",
+      "index": "03",
+      "dimension": "CUTOFF DEPTH · ~79% DOWN",
+      "headline": "LIVE-TEXT CUTOFF MODULE, BURIED RIGHT ABOVE THE FOOTER",
+      "paragraphs": [
+        "All three cutoff emails set the Dec 21 deadline in live HTML text instead of locking it inside an image banner. Mobile readers and screen readers can parse it cleanly.",
+        "The tradeoff is scroll depth. On Dec 1, readers pass 2,900px of product imagery before reaching the cutoff. On Dec 8, it sits past 3,800px."
+      ],
+      "legend": [
+        { "key": "A", "text": "Secondary catalog button ends the 6-item product grid near 2,800px." },
+        { "key": "B", "text": "Christmas cutoff block sits ~79% down a 3,984px email." }
+      ],
+      "evidence": {
+        "label": "TRACKER RECORD · DELIVERY-1",
+        "value": "Order-by: Dec 21 (11:59pm PCT) for Dec 24 delivery. Placed above footer in all 3 sends."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-02/2026-12-02-lululemon-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 2660,
+        "barLeft": "DEC 01 · LOWER SECTION",
+        "barRight": "Y 2660-3455PX",
+        "alt": "lululemon Dec 1 buried Christmas shipping cutoff module",
+        "annotations": [
+          { "label": "A", "top": 16.5, "left": 3.0, "width": 94, "height": 10.2 },
+          { "label": "B", "top": 62.0, "left": 2.5, "width": 95, "height": 22.8 }
+        ]
+      },
+      "footerRight": "ID: 2026-12-02-LULULEMON-1 (TOTAL HEIGHT 3984PX)"
+    },
+    {
+      "role": "CALLOUT 04 · SNIPPET QA",
+      "type": "callout-single",
+      "index": "04",
+      "dimension": "TRUST 4-5/5 · HYGIENE 5/5",
+      "headline": "ONE SHARED MODULE ALSO REPEATED A TIMEZONE TYPO",
+      "paragraphs": [
+        "Reusing the exact same HTML snippet across Dec 1, Dec 3, and Dec 8 carried one small error into every send: \"11:59pm PCT\" instead of PST or PT.",
+        "Below it, the template still earned 5/5 on Technical hygiene across all four sends with clean 375px width and HTML kept under Gmail's 102KB clip limit."
+      ],
+      "legend": [
+        { "key": "A", "text": "\"Dec. 21 at 11:59pm PCT\" repeated unchanged on Dec 1, Dec 3, and Dec 8." },
+        { "key": "B", "text": "Clean live-text footer links with full-width tap targets and masked address." }
+      ],
+      "evidence": {
+        "label": "VERIFIED ACROSS 3 CUTOFF SENDS",
+        "value": "Same \"11:59pm PCT\" string confirmed in Dec 1, Dec 3, and Dec 8 screenshots."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-lululemon-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 4090,
+        "barLeft": "DEC 08 · CUTOFF + FOOTER",
+        "barRight": "Y 4090-4885PX",
+        "alt": "lululemon Dec 8 shipping cutoff timezone typo and clean footer",
+        "annotations": [
+          { "label": "A", "top": 11.4, "left": 2.5, "width": 95, "height": 11.6, "tagSide": "right", "tagVertical": "bottom" },
+          { "label": "B", "top": 32.0, "left": 2.5, "width": 95, "height": 30.0 }
+        ]
+      },
+      "footerRight": "ID: 2026-12-09-LULULEMON-1 (REDACTED SHOT)"
+    },
+    {
+      "role": "KEEP VS FIX LEDGER",
+      "type": "ledger",
+      "kicker": "PRACTITIONER SUMMARY · LULULEMON DEC 1 TO 8",
+      "headline": "TWO HABITS TO KEEP, TWO FIXES TO MAKE",
+      "dek": "What kept lululemon at 30.3/40 on our Christmas delivery tracker, and two quick fixes for mid-December sends.",
+      "left": {
+        "title": "KEEP",
+        "items": [
+          {
+            "tag": "01 · TECHNICAL HYGIENE (5/5)",
+            "title": "Ship native 375px live-text modules",
+            "body": "All 4 sends rendered cleanly at phone width with live HTML copy and HTML size kept under Gmail's 102KB clipping limit."
+          },
+          {
+            "tag": "02 · BUTTON HIERARCHY (31/40 SENDS)",
+            "title": "Reserve filled pills for one hero CTA",
+            "body": "Using plain text links for secondary sections on Dec 1 and Dec 3 kept the primary hero action unmistakable on the first screen."
+          }
+        ]
+      },
+      "right": {
+        "title": "FIX",
+        "items": [
+          {
+            "tag": "01 · CUTOFF PLACEMENT (3 OF 3 SENDS)",
+            "title": "Move the Dec 21 cutoff into the top third",
+            "body": "Shoppers scanning only the first two phone screens will miss a shipping deadline sitting 3,000px to 3,800px down above the footer."
+          },
+          {
+            "tag": "02 · SHARED TEMPLATE QA",
+            "title": "Audit reused blocks before peak week",
+            "body": "Correct \"11:59pm PCT\" to \"11:59pm PT\" in the shared shipping snippet, and keep hero blocks to one filled primary button."
+          }
+        ]
+      },
+      "footerNote": "Additional context: Dec 2's gift-guide send (27/40, no cutoff) failed Main button position (1,198px down) and Single main button (3 identical buttons).",
+      "footerRight": "4 PUBLISHED SENDS · RUBRIC V1.0"
+    },
+    {
+      "role": "CLOSING / CTA",
+      "type": "closing",
+      "kicker": "FULL EVIDENCE & LIVE TRACKER",
+      "headline": "READ EVERY SCORECARD ON THE LIVE BOARD",
+      "dek": "Inbox Teardown scores 46 retail brands nightly on an 8-dimension rubric and publishes redacted mobile screenshots alongside every automated check.",
+      "links": [
+        {
+          "label": "LULULEMON BRAND ARCHIVE",
+          "url": "inboxteardown.com/brand/lululemon/",
+          "tag": "SCORECARDS"
+        },
+        {
+          "label": "GET IT IN TIME FOR CHRISTMAS 2026",
+          "url": "inboxteardown.com/tracker/christmas-delivery-2026/",
+          "tag": "46 BRANDS"
+        }
+      ],
+      "cta": {
+        "kicker": "INSPECT THE FULL TRACKER",
+        "text": "Save this teardown for your next holiday QA review, and open inboxteardown.com from the link in bio to compare all 17 brands' shipping cutoffs."
+      },
+      "meta": "Coverage: Dec 1 to Dec 8, 2026 (boards Dec 2 to Dec 9). Scores use Rubric v1.0, pre-calibration. All screenshots verified redacted; suppressed personal newsletters excluded.",
+      "footerRight": "INBOXTEARDOWN.COM"
+    }
+  ]
+}

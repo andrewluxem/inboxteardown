@@ -1,0 +1,13 @@
+Scored Brand File, No. 01: lululemon (Dec 1 to Dec 8, 2026)
+
+Across the first eight days of December, the 46 retail brands on our Christmas Delivery Tracker sent 492 emails (an average of 10.7 per brand). lululemon sent 4. Three of those carried a Christmas order-by date (Dec 21 for Dec 24 delivery), and those three sends average 30.3/40 on our nightly scoreboard, the highest delivery-email average among all 17 brands that have promised holiday shipping so far.
+
+What held the scores up:
+1. Full-price restraint and clean mobile builds. Every captured send earned 5/5 on Technical hygiene with native 375px width, live HTML headlines, and file size under Gmail's 102KB clipping limit.
+2. Clear primary button discipline on Dec 1 and Dec 3 (both 31/40). Secondary category links stayed as plain text links so the single red hero button carried the first screen.
+
+What cost points or needs a pre-cutoff QA pass:
+1. Stacking identical buttons on Dec 8 dropped the score to 29/40. Two identical red pills in the hero plus a third mid-email failed our Single main button check (3 of 4 identical) and lowered Call to action from 4 to 3.
+2. Every cutoff module sits in the bottom quarter of the email right above the footer (past 2,900px on Dec 1 and past 3,800px on Dec 8). Reusing the exact same snippet also repeated a timezone typo ("11:59pm PCT" instead of PST or PT) across all three sends.
+
+Scores use Rubric v1.0 (pre-calibration). Every scorecard, check result, and redacted mobile screenshot is live at inboxteardown.com/brand/lululemon/ and inboxteardown.com/tracker/christmas-delivery-2026/ (link in bio).
