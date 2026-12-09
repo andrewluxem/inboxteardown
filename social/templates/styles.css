@@ -133,11 +133,29 @@ h1, h2, h3, p, ul, ol, figure {
   background: var(--ground);
   color: var(--ink);
   position: relative;
+  isolation: isolate;
+}
+
+.slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('./assets/ground-light-paper.webp');
+  background-size: 1080px 1350px;
+  background-repeat: no-repeat;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: -1;
 }
 
 .slide--dark {
   background: var(--ink);
   color: var(--on-dark);
+}
+
+.slide--dark::before {
+  background-image: url('./assets/ground-dark-charcoal.webp');
+  opacity: 0.50;
 }
 
 .chrome-top {

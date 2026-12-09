@@ -96,12 +96,27 @@ Annotations live in an absolute coordinate overlay bound to the specimen viewpor
 
 ---
 
-## 6. Templates and Rendering Workflow
+## 6. Generated Imagery Policy (Nano Banana)
+
+Generated imagery is strictly limited to subtle archival print grounds, non-brand textures, series cover art, and design-direction explorations reviewed before adoption.
+
+- **Provider and model**: Use Nano Banana only (the newest model available in this Antigravity build: Nano Banana 3 if listed, otherwise Nano Banana Pro / `gemini-3-pro-image` for final art and Nano Banana 2.1 / `gemini-nano-banana-2.1` for drafts). When the local `generate_image` tool does not expose or report a model identifier, record that explicitly in the image log.
+- **Hard boundaries**: Never generate or edit email screenshots, brand names, logos, products, scores, numbers, or slide copy. Never pass a published screenshot as an input to the image model. Published redacted screenshots are placed unaltered except for deterministic crop and proportional scale; all text and numbers are rendered in HTML/CSS.
+- **Format and text rule**: Target 4:5 portrait (or center-crop the closest supported portrait ratio to 4:5) and size to `1080 x 1350 px`. No text inside generated images unless explicitly approved by the owner.
+- **Vibecode review**: Inspect every generated image visually against `vibecode-tells`. Drop any asset that reads as generic AI art, decorative wallpaper, or misaligned raster grid lines, and fall back to flat color or crisp HTML/CSS rules.
+- **Provenance logs**: Log every generated system asset (kept or dropped) in `docs/social/images.md`, and log every episode's generated assets in `social/episodes/<slug>/images.md` with file path, reported model name, exact prompt, and date.
+
+---
+
+## 7. Templates and Rendering Workflow
 
 All template files live under `social/templates/`:
 
 ```
 social/templates/
+  assets/
+    ground-light-paper.webp               (1080x1350 archival cool-paper ground)
+    ground-dark-charcoal.webp             (1080x1350 archival charcoal ground)
   fonts/
     archivo-latin-wdth-normal.woff2       (SIL OFL 1.1)
     ibm-plex-sans-latin-{400,500,600,700}-normal.woff2  (SIL OFL 1.1)
