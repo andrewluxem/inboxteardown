@@ -10,4 +10,4 @@ What dropped points or needs a pre-cutoff QA pass:
 1. On Dec 8 (29/40), Call to action dropped from 4 to 3 when the Single main button check failed (3 of 4 buttons looked identical across two stacked hero pills and a mid-email button; Trust also moved from 5 to 4 on that send).
 2. All three cutoff modules sit in the bottom quarter of the email right above the footer (past 2,900px on Dec 1 and past 3,800px on Dec 8), and all three repeat the nonstandard time zone line "Dec. 21 at 11:59pm PCT".
 
-Scores use Rubric v1.0 (pre-calibration). Every scorecard, check row, and redacted mobile screenshot is live at inboxteardown.com/brand/lululemon/ and inboxteardown.com/tracker/christmas-delivery-2026/ (link in bio to compare 17 delivery promises and 10 named order-by dates).
+Scores use Rubric v1.0 (pre-calibration). Every scorecard, check result, and redacted mobile screenshot is live at inboxteardown.com/brand/lululemon/ and inboxteardown.com/tracker/christmas-delivery-2026/ (link in bio to compare 17 delivery promises and 10 named order-by dates).

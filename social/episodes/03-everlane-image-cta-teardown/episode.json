@@ -62,7 +62,7 @@
         { "name": "Subject & preheader", "score": 4, "display": "4.1" },
         { "name": "Design & hierarchy", "score": 2, "display": "2.0" }
       ],
-      "footnote": "4 sample sends shown; Main btn lists measured start px. All 8 averages in sources.md.",
+      "footnote": "4 sample sends shown; Main btn lists measured start px. Full 8-dimension scorecards live on inboxteardown.com.",
       "footerRight": "BOARDS DEC 02 TO DEC 09"
     },
     {
@@ -154,7 +154,7 @@
       "headline": "12PX MEDIAN BODY TYPE ON A PHONE",
       "paragraphs": [
         "Body text size failed on 22 of 24 Everlane sends. On Dec 4 (30/40), median body copy measured 12px on a 375px phone with 88% under 14px.",
-        "Both checks feed Design & hierarchy (each carries a 3/5 cap in score_inbox.py; all 24 sends scored 2/5)."
+        "Both checks feed our Design & hierarchy score."
       ],
       "legend": [
         { "key": "A", "text": "Live body copy above the grid measured 12px median." },
@@ -213,7 +213,7 @@
       "type": "ledger",
       "kicker": "PRACTITIONER SUMMARY · 24 SENDS",
       "headline": "TWO HABITS TO KEEP, TWO FIXES TO MAKE",
-      "dek": "Grounded in automated check rows across all 24 published Everlane sends Dec 1 to 8.",
+      "dek": "Grounded in automated checks across all 24 published Everlane sends Dec 1 to 8.",
       "left": {
         "title": "KEEP",
         "items": [

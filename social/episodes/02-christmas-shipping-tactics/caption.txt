@@ -6,7 +6,7 @@ Five concrete execution patterns from published boards:
 1. Top-bar live deadline (Lola Blankets, 29/40 Solid): "Holiday Ground Shipping Deadline: Order by 12/11" pinned above the logo at y=0, with zero failed checks (HTML size 68KB, Phone width 375px, Plain-text version pass).
 2. Three-tier header calendar (Aerie, 23/40 Weak): Dec 21 Standard, Dec 22 2-Day, and Dec 23 Overnight shown above the hero, weighed down by HTML size (132KB, over Gmail's 102KB limit), Phone width (600px), and Body text size (9px median).
 3. Early custom-item cutoff (JARED Jewelers, 30/40 Solid): Live-text Dec 11 deadline for personalized jewelry before standard cutoffs begin (HTML size 85KB, Body text 16px; failed Plain-text version).
-4. Pickup and same-day fallbacks (ZALES, 28/40 Solid): The only brand in the 46-brand cohort (1 of 487 Dec 1 to 8 cohort rows in delivery.jsonl; 0 egift, 0 OCR hits) with late-shipping pickup/BOPIS and same-day fallbacks logged through Dec 8, extending through Dec 24 (HTML size 76KB; failed Plain-text version and 12px Body text).
+4. Pickup and same-day fallbacks (ZALES, 28/40 Solid): ZALES was the only one of our 46 tracked brands where we logged store pickup and same-day delivery as late-shipping fallbacks (Dec 1 to 8). Both run to Dec 24 (HTML size 76KB; failed Plain-text version and 12px Body text).
 5. Image-locked cutoff ribbon (Our Place, 24/40 Solid): Dec 16 deadline baked into the hero strip; image-heavy send failed Live text at 28 words (under the 50-word minimum).
 
-Scores use Rubric v1.0 (pre-calibration). Every brand's shipping dates, check rows, and redacted screenshots are live at inboxteardown.com/tracker/christmas-delivery-2026/ (link in bio).
+Scores use Rubric v1.0 (pre-calibration). Every brand's shipping dates, check results, and redacted screenshots are live at inboxteardown.com/tracker/christmas-delivery-2026/ (link in bio).

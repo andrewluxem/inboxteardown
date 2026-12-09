@@ -163,16 +163,16 @@
       "dimension": "ZALES · 28/40 SOLID",
       "headline": "SAME-DAY AND STORE PICKUP FALLBACKS",
       "paragraphs": [
-        "ZALES is the only tracked brand (1 of 46; 1 of 487 rows in delivery.jsonl) with late-shipping pickup/BOPIS and same-day fallbacks through Dec 8, extending to Dec 24.",
+        "ZALES was the only one of our 46 tracked brands where we logged store pickup and same-day delivery as late-shipping fallbacks (Dec 1 to 8). Both run to Dec 24.",
         "Passed HTML size (76KB) and Phone width (375px); failed Plain-text version and Body text size (12px)."
       ],
       "legend": [
-        { "key": "A", "text": "4-row cutoff ladder from Dec 17 sizing to Dec 24 pickup." },
+        { "key": "A", "text": "4-tier cutoff ladder from Dec 17 sizing to Dec 24 pickup." },
         { "key": "B", "text": "Secondary \"Get it Today!\" pickup/same-day tile." }
       ],
       "evidence": {
         "label": "2026-12-09-ZALES-1",
-        "value": "28/40 (Solid) · Fallbacks: pickup, same_day."
+        "value": "28/40 (Solid) · Fallbacks: store pickup, same-day."
       },
       "specimen": {
         "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-zales-1.webp",

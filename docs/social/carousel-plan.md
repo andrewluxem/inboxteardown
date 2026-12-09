@@ -156,9 +156,12 @@ Monday morning   1. Candidate pull (automated CLI, manual trigger):
                     - Renders 1080x1350 PNGs, carousel.pdf (LinkedIn document target),
                       and contact-sheet.png via Playwright (Node 22)
                     - Runs vibecode-tells scan, editorial lint (em/en dashes,
-                      not-X-but-Y, suppressed-sender strings), and a number-traceability
-                      lint that fails the render if any numeric claim on a slide
-                      has no matching row in sources.md
+                      not-X-but-Y, suppressed-sender strings), a public-copy
+                      internals lint (fails on file extensions, snake_case tokens,
+                      or whole words jsonl, row, rows, judge, cap in slides or
+                      captions), and a number-traceability lint that fails the
+                      render if any numeric claim on a slide has no matching row
+                      in sources.md
                        |
 Monday afternoon 3. Human review gate (mandatory, ~15 to 20 min):
                     - Visual redaction check on every source screenshot (confirm
@@ -176,6 +179,7 @@ Tue / Thu        4. Manual publish to @inboxteardown (Instagram first; export PD
 ### Guardrails Built Into the Pipeline
 
 - **Zero raw mail access**: The social pipeline never reads `out/raw/` or renders `.eml` files. Every screenshot must come from the published `screenshot` URL on `src/content/scoreboard/*.md`.
+- **Public-copy internals render gate**: Fails the render whenever slide or caption text contains a file extension, a `snake_case` token, or any of the whole words `jsonl`, `row`, `rows`, `judge`, or `cap`. Files, scripts, fields, row counts, and scorer internals belong exclusively in `sources.md`.
 - **Number-traceability render gate**: A pre-render / post-draft lint parses every number on every slide (counts, scores, averages, KB sizes, pixel positions, dates, ranks, sample sizes) and fails the render unless a matching row exists in `sources.md` naming the board date, record ID, check name, or tracker field.
 - **No recurring binary bloat in git**: Rendered PNGs and `carousel.pdf` are committed for the 3 pilots only. For Episode 4 onward, `.gitignore` excludes `social/episodes/*/*.png` and `*.pdf` (or outputs render to a local `dist-social/` staging directory), while `episode.json`, `slides.md`, `caption.txt`, `sources.md`, `shots.md`, and `images.md` stay committed for auditability.
 - **Mandatory human redaction sign-off**: `shots.md` records an explicit redaction status (`verified` or `excluded`) for every screenshot before an episode leaves draft status.

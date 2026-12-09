@@ -528,6 +528,45 @@ function buildContactSheetHtml(ep, slideFiles) {
   return { html, width, height };
 }
 
+function lintPublicCopy(ep, captionText) {
+  const rxExt = /\b[\w-]+\.(md|json|jsonl|py|mjs|js|ts|css|html|webp|png|jpg|jpeg|pdf|txt|sh|yaml|yml)\b/gi;
+  const rxSnake = /\b[a-z][a-z0-9]*_[a-z0-9_]+\b/g;
+  const rxWords = /\b(jsonl|row|rows|judge|cap)\b/gi;
+  const skipKeys = new Set(['src', 'alt', 'role', 'type', 'band', 'tagSide', 'tagVertical']);
+  const hits = [];
+
+  function checkStr(where, text) {
+    for (const [kind, rx] of [['file extension', rxExt], ['snake_case', rxSnake], ['internal term', rxWords]]) {
+      rx.lastIndex = 0;
+      let m;
+      while ((m = rx.exec(text)) !== null) {
+        hits.push(`${where} [${kind}]: "${m[0]}" in "${text.slice(0, 100)}"`);
+      }
+    }
+  }
+
+  function walk(obj, where) {
+    if (typeof obj === 'string') {
+      checkStr(where, obj);
+    } else if (Array.isArray(obj)) {
+      obj.forEach((v, idx) => walk(v, `${where}[${idx}]`));
+    } else if (obj && typeof obj === 'object') {
+      for (const [k, v] of Object.entries(obj)) {
+        if (skipKeys.has(k)) continue;
+        walk(v, `${where}.${k}`);
+      }
+    }
+  }
+
+  (ep.slides || []).forEach((sl, idx) => walk(sl, `slide-${pad2(idx + 1)}`));
+  if (captionText) {
+    captionText.split(/\r?\n/).forEach((line, idx) => checkStr(`caption.txt:${idx + 1}`, line));
+  }
+  if (hits.length) {
+    throw new Error(`Public copy lint failed (${hits.length} violation(s)):\n  - ${hits.join('\n  - ')}`);
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2);
   let inputArg = null;
@@ -550,6 +589,11 @@ async function main() {
   const episodePath = path.resolve(inputArg);
   const episodeDir = path.dirname(episodePath);
   const ep = JSON.parse(await fs.readFile(episodePath, 'utf8'));
+  let captionText = '';
+  try {
+    captionText = await fs.readFile(path.join(episodeDir, 'caption.txt'), 'utf8');
+  } catch {}
+  lintPublicCopy(ep, captionText);
   const total = ep.slides.length;
 
   const browser = await chromium.launch();

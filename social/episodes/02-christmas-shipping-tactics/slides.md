@@ -42,7 +42,7 @@ CTA mode: Option A (Direct site CTA)
 
 - **Brand / Score**: ZALES (`28/40 · SOLID`)
 - **Headline**: SAME-DAY AND STORE PICKUP FALLBACKS
-- **Body**: ZALES is the only tracked brand (1 of 46; 1 of 487 rows in delivery.jsonl) with late-shipping pickup/BOPIS and same-day fallbacks through Dec 8, extending to Dec 24. Passed HTML size (76KB) and Phone width (375px); failed Plain-text version and Body text size (12px).
+- **Body**: ZALES was the only one of our 46 tracked brands where we logged store pickup and same-day delivery as late-shipping fallbacks (Dec 1 to 8). Both run to Dec 24. Passed HTML size (76KB) and Phone width (375px); failed Plain-text version and Body text size (12px).
 
 ## Slide 7: Tactic 05 (Image-Locked Cutoff Strip)
 

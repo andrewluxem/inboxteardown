@@ -17,7 +17,7 @@ CTA mode: Option A (Direct site CTA)
 
 - **Headline**: 8-DAY SCOREBOARD SNAPSHOT (`28.5/40 (N=24)`)
 - **KPIs**: Range `26 TO 31` | Design & hierarchy `2.0 / 5`
-- **Sample sends (4 of 24; full 24-send stats in `sources.md`)**: Dec 1 (`28/40`, `1,909px`), Dec 1 (`26/40`, `2,495px`), Dec 4 (`30/40`, `1,593px`), Dec 8 (`29/40`, `1,565px`).
+- **Sample sends (4 of 24; full scorecards live on inboxteardown.com)**: Dec 1 (`28/40`, `1,909px`), Dec 1 (`26/40`, `2,495px`), Dec 4 (`30/40`, `1,593px`), Dec 8 (`29/40`, `1,565px`).
 - **Highest & Lowest (`n=24`)**: Technical hygiene `5.0`, Trust `4.7`, Subject & preheader `4.1`, Design & hierarchy `2.0`.
 
 ## Slide 3: Callout 01 (Image-Baked Hero CTAs)
@@ -34,7 +34,7 @@ CTA mode: Option A (Direct site CTA)
 ## Slide 5: Callout 03 (12px Body Text)
 
 - **Headline**: 12PX MEDIAN BODY TYPE ON A PHONE
-- **Body**: Body text size failed on 22 of 24 Everlane sends. On Dec 4 (30/40), median body copy measured 12px on a 375px phone with 88% under 14px. Both checks feed Design & hierarchy (each carries a 3/5 cap in score_inbox.py; all 24 sends scored 2/5).
+- **Body**: Body text size failed on 22 of 24 Everlane sends. On Dec 4 (30/40), median body copy measured 12px on a 375px phone with 88% under 14px. Both checks feed our Design & hierarchy score.
 
 ## Slide 6: Callout 04 (Lightweight HTML, Zero Cutoff Promises)
 

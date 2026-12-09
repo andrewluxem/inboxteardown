@@ -61,7 +61,7 @@
         { "name": "Design & hierarchy", "score": 3, "display": "3.0" },
         { "name": "Relevance", "score": 3, "display": "3.0" }
       ],
-      "footnote": "Rubric v1.0, pre-calibration. All 8 averages logged in sources.md.",
+      "footnote": "Rubric v1.0, pre-calibration. Full 8-dimension scorecards live on inboxteardown.com.",
       "footerRight": "BOARDS DEC 02 TO DEC 09"
     },
     {
@@ -214,7 +214,7 @@
       "type": "ledger",
       "kicker": "PRACTITIONER SUMMARY · DEC 1 TO 8",
       "headline": "TWO HABITS TO KEEP, TWO FIXES TO MAKE",
-      "dek": "Grounded in automated check rows across all 4 published lululemon sends.",
+      "dek": "Grounded in automated checks across all 4 published lululemon sends.",
       "left": {
         "title": "KEEP",
         "items": [

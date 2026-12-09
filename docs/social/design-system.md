@@ -16,6 +16,7 @@ Decisions settled before writing markup (following `vibecode-tells` design mode)
 3. **Surface language**: Zero border radius (`border-radius: 0`) everywhere. Hierarchy comes from 1px and 2px solid hairline rules, flat tonal shifts (`#F4F5F7` vs. `#F9FAFB` vs. `#ECEEF2`), and disciplined negative space. Zero drop shadows, zero gradients, zero blur, zero frosted panels, zero dot grids, zero colored thick left stripes, and zero decorative icons or emojis.
 4. **Proof**: Every slide is built around real published, redacted email screenshots from `src/content/scoreboard/*.md` and verifiable numbers from the nightly boards and seasonal trackers.
 5. **Copy voice**: Quiet Professional. Direct, specific, practitioner-grade. Zero em dashes, zero en dashes, zero "not X, but Y" phrasing, zero exclamation marks, zero hype.
+6. **Public copy boundary**: Slides and captions never name internal files, scripts, schema fields, row counts, or scorer internals. All file paths, field names, script references, and raw counts stay in `sources.md`. The renderer enforces a lint that fails any render when slide or caption text contains a file extension (e.g., `.md`, `.jsonl`, `.py`), a `snake_case` token, or any of the whole words `jsonl`, `row`, `rows`, `judge`, or `cap`.
 
 ---
 

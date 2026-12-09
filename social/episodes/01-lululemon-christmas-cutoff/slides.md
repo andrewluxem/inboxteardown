@@ -25,7 +25,7 @@ CTA mode: Option A (Direct site CTA)
   - `DEC 02`: Thoughtful gifts for lasting feelings | `NONE` | `27/40`
   - `DEC 03`: What's new: fleece to get wrapped up in | `DEC 21` | `31/40`
   - `DEC 08`: What's new: luxe Softy Suedey sets | `DEC 21` | `29/40`
-- **Highest & Lowest (3 cutoffs, scale 1 to 5)**: Technical hygiene `5.0`, Trust `4.3`, Design & hierarchy `3.0`, Relevance `3.0` (all 8 averages logged in `sources.md`).
+- **Highest & Lowest (3 cutoffs, scale 1 to 5)**: Technical hygiene `5.0`, Trust `4.3`, Design & hierarchy `3.0`, Relevance `3.0` (full 8-dimension scorecards live on inboxteardown.com).
 
 ## Slide 3: Callout 01 (Above the Fold)
 
