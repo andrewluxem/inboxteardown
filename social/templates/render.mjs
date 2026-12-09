@@ -97,12 +97,18 @@ function renderSpecimen(spec, episodeDir) {
   `;
 }
 
-function renderChromeTop(ep, idx, total) {
+function renderChromeTop(ep, idx, total, slide) {
+  const center = ep.series_sublabel
+    ? `${ep.series_label} / ${ep.series_sublabel}`
+    : (ep.episode_number != null
+      ? `${ep.series_label} / NO. ${pad2(ep.episode_number)}`
+      : ep.series_label);
+  const right = slide?.counterText || `${pad2(idx)} / ${pad2(total)}`;
   return `
     <header class="chrome-top">
       <span class="brand-mark">INBOX<span class="slash">/</span>TEARDOWN</span>
-      <span>${esc(ep.series_label)} / NO. ${pad2(ep.episode_number)}</span>
-      <span>${pad2(idx)} / ${pad2(total)}</span>
+      <span>${esc(center)}</span>
+      <span>${esc(right)}</span>
     </header>
   `;
 }
@@ -569,6 +575,114 @@ function renderTrackerTable(slide) {
   `;
 }
 
+function renderMethodSplit(slide, episodeDir) {
+  const stepsHtml = (slide.steps || []).map((st) => `
+    <div class="method-step ${st.accent ? 'method-step--accent' : ''}">
+      <div class="method-step-head">
+        <span class="method-step-num">${esc(st.num)}</span>
+        ${st.tag ? `<span class="method-step-tag">${esc(st.tag)}</span>` : ''}
+      </div>
+      <div class="method-step-title">${esc(st.title)}</div>
+      <div class="method-step-body">${esc(st.body)}</div>
+    </div>
+  `).join('');
+
+  return `
+    <main class="slide-body">
+      <div class="snap-head">
+        <div>
+          <div class="eyebrow eyebrow--accent">${esc(slide.kicker)}</div>
+          <h2 class="display">${esc(slide.headline)}</h2>
+        </div>
+        ${slide.badge ? `<span class="badge badge--${esc(slide.band || 'solid')}">${esc(slide.badge)}</span>` : ''}
+      </div>
+      <div class="method-split">
+        <div class="method-steps">${stepsHtml}</div>
+        <div class="method-proof">
+          ${renderSpecimen(slide.specimen, episodeDir)}
+          ${slide.proofCaption ? `
+            <div class="method-proof-caption">
+              <strong>${esc(slide.proofCaption.lead)}</strong> ${esc(slide.proofCaption.body)}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </main>
+  `;
+}
+
+function renderRubricGrid(slide) {
+  const dimsHtml = (slide.dimensions || []).map((d) => `
+    <div class="rubric-dim-card ${d.capped ? 'rubric-dim-card--cap' : ''}">
+      <div class="rubric-dim-top">
+        <span class="rubric-dim-num">${esc(d.num)}</span>
+        <span class="rubric-dim-flag">${esc(d.flag)}</span>
+      </div>
+      <div class="rubric-dim-name">${esc(d.name)}</div>
+      <div class="rubric-dim-desc">${esc(d.desc)}</div>
+    </div>
+  `).join('');
+
+  return `
+    <main class="slide-body">
+      <div class="snap-head">
+        <div>
+          <div class="eyebrow eyebrow--accent">${esc(slide.kicker)}</div>
+          <h2 class="display">${esc(slide.headline)}</h2>
+        </div>
+        ${slide.badge ? `<span class="badge badge--${esc(slide.band || 'solid')}">${esc(slide.badge)}</span>` : ''}
+      </div>
+      <div class="rubric-dims">${dimsHtml}</div>
+      <div class="precal-box">
+        <div>
+          <div class="eyebrow eyebrow--accent">${esc(slide.precalTitle)}</div>
+          <div class="precal-body" style="margin-top:8px;">${esc(slide.precalBody)}</div>
+        </div>
+        <div class="precal-bands">${esc(slide.bandsLine)}</div>
+      </div>
+    </main>
+  `;
+}
+
+function renderScheduleShowcase(slide, episodeDir) {
+  const itemsHtml = (slide.formats || []).map((f) => `
+    <div class="schedule-card ${f.accent ? 'schedule-card--accent' : ''}">
+      <div class="schedule-days">${esc(f.days)}</div>
+      <div class="schedule-title">${esc(f.title)}</div>
+      <div class="schedule-body">${esc(f.body)}</div>
+    </div>
+  `).join('');
+
+  const tr = slide.tracker;
+  const statsHtml = (tr?.stats || []).map((st) => `
+    <div>
+      <div class="tracker-mini-val">${esc(st.value)}</div>
+      <div class="tracker-mini-label">${esc(st.label)}</div>
+    </div>
+  `).join('');
+
+  return `
+    <main class="slide-body">
+      <div class="ledger-head">
+        <div class="eyebrow eyebrow--accent">${esc(slide.kicker)}</div>
+        <h2 class="display">${esc(slide.headline)}</h2>
+        ${slide.dek ? `<p class="ledger-dek">${esc(slide.dek)}</p>` : ''}
+      </div>
+      <div class="schedule-split">
+        <div class="schedule-list">${itemsHtml}</div>
+        <div class="schedule-tracker">
+          <div class="tracker-mini-card">
+            <div class="eyebrow eyebrow--accent">${esc(tr.kicker)}</div>
+            <div class="tracker-mini-title">${esc(tr.title)}</div>
+            <div class="tracker-mini-stats">${statsHtml}</div>
+          </div>
+          ${renderSpecimen(slide.specimen, episodeDir)}
+        </div>
+      </div>
+    </main>
+  `;
+}
+
 function buildSlideHtml(slide, idx, total, ep, episodeDir) {
   const dark = slide.type === 'cover' || slide.type === 'closing';
   let inner = '';
@@ -601,6 +715,15 @@ function buildSlideHtml(slide, idx, total, ep, episodeDir) {
     case 'tracker-table':
       inner = renderTrackerTable(slide);
       break;
+    case 'method-split':
+      inner = renderMethodSplit(slide, episodeDir);
+      break;
+    case 'rubric-grid':
+      inner = renderRubricGrid(slide);
+      break;
+    case 'schedule-showcase':
+      inner = renderScheduleShowcase(slide, episodeDir);
+      break;
     case 'closing':
       inner = renderClosing(slide);
       break;
@@ -616,7 +739,7 @@ function buildSlideHtml(slide, idx, total, ep, episodeDir) {
 </head>
 <body>
   <div class="slide ${dark ? 'slide--dark' : ''}">
-    ${renderChromeTop(ep, idx, total)}
+    ${renderChromeTop(ep, idx, total, slide)}
     ${inner}
     ${renderChromeBottom(ep, slide)}
   </div>
@@ -625,10 +748,10 @@ function buildSlideHtml(slide, idx, total, ep, episodeDir) {
 }
 
 function buildContactSheetHtml(ep, slideFiles) {
-  const cols = slideFiles.length === 5 ? 5 : 4;
+  const cols = slideFiles.length === 5 ? 5 : (slideFiles.length === 6 ? 3 : 4);
   const rows = Math.ceil(slideFiles.length / cols);
-  const thumbW = cols === 5 ? 360 : 420;
-  const thumbH = cols === 5 ? 450 : 525;
+  const thumbW = cols === 5 ? 360 : (cols === 3 ? 460 : 420);
+  const thumbH = cols === 5 ? 450 : (cols === 3 ? 575 : 525);
   const gap = 28;
   const padX = 48;
   const padTop = 96;
@@ -706,7 +829,7 @@ function buildContactSheetHtml(ep, slideFiles) {
 <body>
   <div class="sheet">
     <div class="sheet-head">
-      <span class="sheet-title">${esc(ep.series_label)} / NO. ${pad2(ep.episode_number)}: ${esc(ep.title)}</span>
+      <span class="sheet-title">${esc(ep.series_label)}${ep.episode_number != null ? ` / NO. ${pad2(ep.episode_number)}` : ''}: ${esc(ep.title)}</span>
       <span>${slideFiles.length} SLIDES · 1080X1350 · CONTACT SHEET</span>
     </div>
     <div class="sheet-grid">${cards}</div>
@@ -722,7 +845,7 @@ function lintPublicCopy(ep, captionText) {
   const rxSnake = /\b[a-z][a-z0-9]*_[a-z0-9_]+\b/g;
   const rxWords = /\b(jsonl|row|rows|judge|cap)\b/gi;
   const rxDashes = /[\u2013\u2014]/g;
-  const skipKeys = new Set(['src', 'alt', 'role', 'type', 'band', 'tagSide', 'tagVertical', 'status']);
+  const skipKeys = new Set(['src', 'alt', 'role', 'type', 'band', 'tagSide', 'tagVertical', 'status', 'counterText']);
   const hits = [];
 
   function checkStr(where, text) {

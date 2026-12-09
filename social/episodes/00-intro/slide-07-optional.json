@@ -1,0 +1,41 @@
+{
+  "slug": "00-intro-slide-07-optional",
+  "series": "intro",
+  "series_label": "INBOX TEARDOWN",
+  "series_sublabel": "START HERE",
+  "episode_number": null,
+  "title": "Optional Slide 7: Built by Andrew Luxem",
+  "footer_left": "@INBOXTEARDOWN",
+  "footer_right": "INBOXTEARDOWN.COM",
+  "slides": [
+    {
+      "type": "closing",
+      "role": "Optional Maker Card",
+      "counterText": "OPTIONAL",
+      "kicker": "INDEPENDENT SCOREBOARD",
+      "headline": "BUILT BY ANDREW LUXEM.",
+      "dek": "Scores are commentary on publicly received marketing email. Not affiliated with any brand scored.",
+      "takeaways": [
+        {
+          "tag": "HOW IT RUNS",
+          "title": "Public rubric, published check evidence",
+          "body": "Every morning's board scores yesterday's sends from a dedicated inbox and keeps the rubric version attached to every published score."
+        },
+        {
+          "tag": "CORRECTIONS & RESCORES",
+          "title": "Direct email for brands and readers",
+          "body": "Send privacy, accuracy, removal, or rescore requests to support@inboxteardown.com. Rescore requests receive a reply within 3 business days."
+        }
+      ],
+      "links": [
+        {
+          "label": "FULL METHODOLOGY & RUBRIC V1.0",
+          "url": "inboxteardown.com/methodology/",
+          "tag": "PUBLIC"
+        }
+      ],
+      "meta": "Built by Andrew Luxem. Inbox Teardown · inboxteardown.com · support@inboxteardown.com · Rubric v1.0, pre-calibration.",
+      "footerRight": "INBOXTEARDOWN.COM"
+    }
+  ]
+}

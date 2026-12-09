@@ -1585,3 +1585,295 @@ h1, h2, h3, p, ul, ol, figure {
 .tracker-table .col-right {
   text-align: right;
 }
+
+/* ---------- Layout 11: Method Split (Intro Slide 2) ---------- */
+
+.method-split {
+  display: flex;
+  gap: 26px;
+  flex: 1;
+  min-height: 0;
+  margin-top: 18px;
+  align-items: stretch;
+}
+
+.method-steps {
+  width: 534px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.method-step {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--ink);
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.method-step--accent {
+  border-top-color: var(--accent);
+}
+
+.method-step-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.method-step-num {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.method-step-tag {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.method-step-title {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--ink);
+}
+
+.method-step-body {
+  font-size: 24px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.method-proof {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.method-proof-caption {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: 12px 14px;
+  font-size: 23px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.method-proof-caption strong {
+  color: var(--ink);
+}
+
+/* ---------- Layout 12: Rubric 8-Dimension Grid (Intro Slide 4) ---------- */
+
+.rubric-dims {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.rubric-dim-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--ink);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rubric-dim-card--cap {
+  border-top-color: var(--accent);
+}
+
+.rubric-dim-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.rubric-dim-num {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rubric-dim-flag {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rubric-dim-card--cap .rubric-dim-flag {
+  color: var(--accent);
+}
+
+.rubric-dim-name {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.rubric-dim-desc {
+  font-size: 23px;
+  line-height: 1.26;
+  color: var(--ink-2);
+}
+
+.precal-box {
+  margin-top: 16px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+  padding: 16px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.precal-body {
+  font-size: 25px;
+  line-height: 1.32;
+  color: var(--ink);
+}
+
+.precal-bands {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--muted);
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- Layout 13: Daily Schedule Showcase (Intro Slide 5) ---------- */
+
+.schedule-split {
+  display: flex;
+  gap: 24px;
+  flex: 1;
+  min-height: 0;
+  margin-top: 18px;
+  align-items: stretch;
+}
+
+.schedule-list {
+  width: 526px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.schedule-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--ink);
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.schedule-card--accent {
+  border-top-color: var(--accent);
+}
+
+.schedule-days {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.schedule-title {
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.16;
+  color: var(--ink);
+}
+
+.schedule-body {
+  font-size: 24px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.schedule-tracker {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tracker-mini-card {
+  background: var(--ink);
+  color: var(--on-dark);
+  padding: 18px 20px;
+  border-top: 3px solid var(--accent-on-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tracker-mini-title {
+  font-family: var(--font-display);
+  font-stretch: 70%;
+  font-weight: 800;
+  font-size: 36px;
+  line-height: 0.96;
+  text-transform: uppercase;
+  color: var(--on-dark);
+}
+
+.tracker-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule-dark);
+}
+
+.tracker-mini-val {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--on-dark);
+  line-height: 1.05;
+}
+
+.tracker-mini-label {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--on-dark-muted);
+  text-transform: uppercase;
+  margin-top: 2px;
+}

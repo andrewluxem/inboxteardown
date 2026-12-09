@@ -1,0 +1,222 @@
+{
+  "slug": "00-intro",
+  "series": "intro",
+  "series_label": "INBOX TEARDOWN",
+  "series_sublabel": "START HERE",
+  "episode_number": null,
+  "title": "Public Email Scoreboard Intro",
+  "footer_left": "@INBOXTEARDOWN",
+  "footer_right": "INBOXTEARDOWN.COM",
+  "slides": [
+    {
+      "type": "cover",
+      "role": "Cover",
+      "kicker": "PUBLIC SCOREBOARD · UPDATED DAILY",
+      "badge": "116 TRACKED BRANDS",
+      "headlineParts": [
+        { "text": "YESTERDAY'S MARKETING EMAIL, " },
+        { "text": "SCORED EVERY MORNING.", "accent": true }
+      ],
+      "dek": "A dedicated inbox subscribes to public retail email from 116 tracked brands and scores each send on the same 8-dimension rubric at inboxteardown.com.",
+      "stats": [
+        { "value": "116", "label": "TRACKED BRANDS (30-DAY WINDOW; 123 ALL-TIME)" },
+        { "value": "3,223", "label": "SCORED EMAILS ACROSS 55 DAILY BOARDS" },
+        { "value": "3,110", "label": "REDACTED MOBILE SCREENSHOTS (96.5%)" }
+      ],
+      "rubricNote": "Rubric v1.0, pre-calibration. Publishing since Oct 13, 2026 (58 calendar days).",
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-lululemon-1.webp",
+        "barLeft": "LULULEMON · DEC 08",
+        "barRight": "29/40",
+        "cropTopPx": 220,
+        "sourceWidth": 375,
+        "alt": "Published redacted mobile screenshot of lululemon Dec 8 email"
+      },
+      "footerRight": "RUBRIC V1.0, PRE-CALIBRATION"
+    },
+    {
+      "type": "method-split",
+      "role": "How It Works",
+      "kicker": "METHODOLOGY · INBOXTEARDOWN.COM/METHODOLOGY",
+      "headline": "HOW EVERY SCORE IS BUILT",
+      "badge": "8 TO 40 SCALE",
+      "band": "solid",
+      "steps": [
+        {
+          "num": "01 · CAPTURE",
+          "tag": "DAILY MT",
+          "title": "Public marketing email from a dedicated inbox",
+          "body": "Each morning's scoreboard covers the prior calendar day, midnight to midnight Mountain Time."
+        },
+        {
+          "num": "02 · CHECKS",
+          "tag": "DETERMINISTIC",
+          "title": "Automated checks give the same answer every time",
+          "body": "Each check logs pass, fail, or not verified. A failed check sets the highest score a dimension can get.",
+          "accent": true
+        },
+        {
+          "num": "03 · JUDGMENT",
+          "tag": "TEXT + LAYOUT",
+          "title": "An AI language model picks one of five written levels",
+          "body": "It reads visible text line by line plus phone-rendering measurements and quotes the supporting line. It does not look at images."
+        },
+        {
+          "num": "04 · SCREENSHOTS",
+          "tag": "375PX MOBILE",
+          "title": "Personal details are covered, never blurred",
+          "body": "Subscriber details and personal codes are masked with solid boxes before publishing beside each scorecard."
+        }
+      ],
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-lululemon-1.webp",
+        "barLeft": "DEC 08",
+        "barRight": "REDACTED",
+        "cropTopPx": 4340,
+        "sourceWidth": 375,
+        "alt": "Redacted lululemon footer showing masked recipient address",
+        "annotations": [
+          { "label": "A", "top": 52.0, "left": 2, "width": 94, "height": 10.0, "tagSide": "right" }
+        ]
+      },
+      "proofCaption": {
+        "lead": "A: Live redaction proof.",
+        "body": "Recipient email masked as you@example.com on a published 375px capture."
+      },
+      "footerRight": "RUBRIC V1.0, PRE-CALIBRATION"
+    },
+    {
+      "type": "annotated-send",
+      "role": "Real Scorecard",
+      "kicker": "PUBLISHED SCORECARD · BOARD 2026-12-09",
+      "headline": "WHAT ONE SCORECARD SHOWS",
+      "badge": "29/40 · SOLID",
+      "band": "solid",
+      "subjectLabel": "LULULEMON · DEC 8 SEND",
+      "subject": "What's new: luxe Softy Suedey sets",
+      "preheader": "Bring a little warmth to their practice.",
+      "checksHeading": "SAMPLE CHECKS",
+      "checksSub": "3 PASS · 1 FAIL",
+      "checks": [
+        { "name": "HTML size", "detail": "92KB (under 102KB limit)", "status": "pass", "badge": "PASS" },
+        { "name": "Phone width", "detail": "375px · 16px body text", "status": "pass", "badge": "PASS" },
+        { "name": "Main button position", "detail": "Starts 662px (inside 667px)", "status": "pass", "badge": "PASS" },
+        { "name": "Single main button", "detail": "3 of 4 buttons look identical", "status": "fail", "badge": "FAIL" }
+      ],
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-lululemon-1.webp",
+        "barLeft": "DEC 08 · 375PX",
+        "barRight": "Y 300-985PX",
+        "cropTopPx": 300,
+        "sourceWidth": 375,
+        "alt": "lululemon Dec 8 hero and stacked red CTA buttons",
+        "annotations": [
+          { "label": "A", "top": 24.5, "left": 3, "width": 94, "height": 23.0, "light": true, "tagSide": "right" },
+          { "label": "B", "top": 49.5, "left": 2.5, "width": 56, "height": 20.5, "light": true, "tagSide": "right", "tagVertical": "bottom" }
+        ]
+      },
+      "legend": [
+        { "key": "A", "text": "Live-text hero fits 375px with 16px body copy and 92KB HTML." },
+        { "key": "B", "text": "Stacked red pills tripped Single main button (3 of 4 identical)." }
+      ],
+      "footnote": "Rubric v1.0, pre-calibration. Hygiene 5/5 · Design 3/5 · CTA 3/5.",
+      "footerRight": "ID: 2026-12-09-LULULEMON-1"
+    },
+    {
+      "type": "rubric-grid",
+      "role": "8 Dimensions",
+      "kicker": "PUBLIC RUBRIC · 8 DIMENSIONS",
+      "headline": "EIGHT DIMENSIONS, 1 TO 5",
+      "badge": "PRE-CALIBRATION",
+      "band": "solid",
+      "dimensions": [
+        { "num": "01", "flag": "1 TO 5", "name": "Subject & preheader", "desc": "How well the inbox view earns the open and matches inside." },
+        { "num": "02", "flag": "1 TO 5", "name": "Clarity", "desc": "How quickly a reader can say why the email exists." },
+        { "num": "03", "flag": "BOTH", "name": "Design & hierarchy", "desc": "How well layout leads the eye on a phone screen." },
+        { "num": "04", "flag": "1 TO 5", "name": "Copy & voice", "desc": "How specific and recognizably on-brand the writing is." },
+        { "num": "05", "flag": "1 TO 5", "name": "Call to action", "desc": "How obvious and specific the next step is." },
+        { "num": "06", "flag": "1 TO 5", "name": "Relevance", "desc": "How well the send fits the subscriber's stage." },
+        { "num": "07", "flag": "1 CAPS EMAIL", "name": "Trust", "desc": "Whether the send reads as honest and trustworthy.", "capped": true },
+        { "num": "08", "flag": "CHECK ONLY", "name": "Technical hygiene", "desc": "Built and sent correctly. Automated checks only; 1 caps email.", "capped": true }
+      ],
+      "precalTitle": "WHAT \"RUBRIC V1.0, PRE-CALIBRATION\" MEANS",
+      "precalBody": "Rubric 1.0 is a first version: the level descriptions have not yet been checked against a panel of human ratings, and they may be reworded once they are. Every published score keeps its rubric version and is never changed silently.",
+      "bandsLine": "Bands: Strong 33 to 40 · Solid 24 to 32 · Weak under 24 · Capped: a 1 on Trust or Technical hygiene.",
+      "footerRight": "RUBRIC V1.0, PRE-CALIBRATION"
+    },
+    {
+      "type": "schedule-showcase",
+      "role": "What Posts Here",
+      "kicker": "@INBOXTEARDOWN · DAILY CADENCE",
+      "headline": "ONE CAROUSEL EVERY DAY",
+      "dek": "Four recurring formats drawn directly from published scoreboards and the active seasonal tracker.",
+      "formats": [
+        {
+          "days": "TUE · THU · SAT",
+          "title": "Scored Brand File",
+          "body": "One brand's recent sends across 7 days, scored with annotated screenshots and a Keep vs. Fix summary."
+        },
+        {
+          "days": "MON",
+          "title": "Panel Patterns",
+          "body": "Weekly tactic roundup built from Sunday night's teardown (6 published so far)."
+        },
+        {
+          "days": "WED · FRI",
+          "title": "One Send",
+          "body": "One email from today's board showing a clear pass or fail on a named check."
+        },
+        {
+          "days": "SUN",
+          "title": "Tracker Snapshot",
+          "body": "Weekly pulse from our active seasonal tracker, starting with Christmas delivery.",
+          "accent": true
+        }
+      ],
+      "tracker": {
+        "kicker": "LIVE THROUGH DEC 24",
+        "title": "CHRISTMAS DELIVERY TRACKER",
+        "stats": [
+          { "value": "46", "label": "BRANDS" },
+          { "value": "17", "label": "PROMISES" },
+          { "value": "10", "label": "ORDER-BY" },
+          { "value": "DEC 17", "label": "MEDIAN" }
+        ]
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-09/2026-12-09-quince-2.webp",
+        "barLeft": "QUINCE",
+        "barRight": "ORDER BY 12/16",
+        "cropTopPx": 0,
+        "sourceWidth": 375,
+        "alt": "Quince Dec 8 email showing Order by 12/16 top bar"
+      },
+      "footerRight": "UPDATED 2026-12-09"
+    },
+    {
+      "type": "closing",
+      "role": "Close & Links",
+      "kicker": "FREE PUBLIC ACCESS",
+      "headline": "READ THE LIVE BOARD AT INBOXTEARDOWN.COM",
+      "dek": "All 55 daily boards (3,223 scored sends) and the live Christmas Delivery Tracker are free to browse with redacted mobile screenshots and check logs.",
+      "links": [
+        {
+          "label": "DAILY SCOREBOARD & 116 BRAND ARCHIVES",
+          "url": "inboxteardown.com",
+          "tag": "FREE · LIVE"
+        },
+        {
+          "label": "CHRISTMAS DELIVERY TRACKER (46 BRANDS)",
+          "url": "inboxteardown.com/tracker/christmas-delivery-2026/",
+          "tag": "UPDATED DAILY"
+        }
+      ],
+      "cta": {
+        "kicker": "LINK IN BIO · BRAND CORRECTIONS",
+        "text": "Open the live board and tracker via the link in bio. Brands can send corrections or rescore requests to support@inboxteardown.com."
+      },
+      "meta": "Scores are commentary on publicly received marketing email. Not affiliated with any brand scored. Rubric v1.0, pre-calibration.",
+      "footerRight": "INBOXTEARDOWN.COM"
+    }
+  ]
+}
