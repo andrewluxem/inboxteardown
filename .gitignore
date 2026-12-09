@@ -8,3 +8,10 @@ dist/
 test-results/
 .tmp/
 .vercel/
+
+# Daily social automation artifacts (never commit binaries, staging, state, or logs)
+social/episodes/daily/*/*.png
+social/episodes/daily/*/*.pdf
+.staging/
+state/
+out/
