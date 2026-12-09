@@ -8,7 +8,7 @@ cohort_frozen: 2026-12-04
 published: true
 cohort_size: 46
 recorded_since: 2026-11-01
-updated_at: 2026-12-08T08:17:59Z
+updated_at: 2026-12-09T08:14:06Z
 days:
   - { date: 2026-12-01, promised_cumulative: 3, order_by_cumulative: 2, sends: 78, delivery_sends: 2, sends_vs_baseline: 117 }
   - { date: 2026-12-02, promised_cumulative: 6, order_by_cumulative: 4, sends: 60, delivery_sends: 5, sends_vs_baseline: 67 }
@@ -17,24 +17,27 @@ days:
   - { date: 2026-12-05, promised_cumulative: 15, order_by_cumulative: 9, sends: 62, delivery_sends: 15, sends_vs_baseline: 73 }
   - { date: 2026-12-06, promised_cumulative: 15, order_by_cumulative: 9, sends: 63, delivery_sends: 13, sends_vs_baseline: 75 }
   - { date: 2026-12-07, promised_cumulative: 15, order_by_cumulative: 9, sends: 55, delivery_sends: 9, sends_vs_baseline: 53 }
+  - { date: 2026-12-08, promised_cumulative: 17, order_by_cumulative: 10, sends: 57, delivery_sends: 16, sends_vs_baseline: 59 }
 brands:
   - { brand: "Purple", brand_slug: "purple", industry: "home", first_promise: 2026-11-21, pre_start: true, first_order_by: 2026-12-03, order_by: [{ date: 2026-12-15, tier: "unknown", first_seen: 2026-12-03, time: null }], countdown_sends: 0, fallbacks: [], delivery_sends: 9, avg_score: 27.4 }
-  - { brand: "lululemon", brand_slug: "lululemon", industry: "fashion", first_promise: 2026-12-01, first_order_by: 2026-12-01, order_by: [{ date: 2026-12-21, tier: "unknown", first_seen: 2026-12-01, time: "11:59pm PCT" }], countdown_sends: 0, fallbacks: [], delivery_sends: 2, avg_score: 31.0 }
-  - { brand: "ZALES", brand_slug: "zales", industry: "ecommerce", first_promise: 2026-12-01, first_order_by: 2026-12-01, order_by: [{ date: 2026-12-17, tier: "unknown", first_seen: 2026-12-01, time: null }], countdown_sends: 0, fallbacks: [], delivery_sends: 4, avg_score: 26.2 }
+  - { brand: "lululemon", brand_slug: "lululemon", industry: "fashion", first_promise: 2026-12-01, first_order_by: 2026-12-01, order_by: [{ date: 2026-12-21, tier: "unknown", first_seen: 2026-12-01, time: "11:59pm PCT" }], countdown_sends: 0, fallbacks: [], delivery_sends: 3, avg_score: 30.3 }
+  - { brand: "ZALES", brand_slug: "zales", industry: "ecommerce", first_promise: 2026-12-01, first_order_by: 2026-12-01, order_by: [{ date: 2026-12-17, tier: "unknown", first_seen: 2026-12-01, time: null }], countdown_sends: 0, fallbacks: ["pickup", "same_day"], delivery_sends: 5, avg_score: 26.6 }
   - { brand: "Aerie", brand_slug: "aerie", industry: "fashion", first_promise: 2026-12-02, first_order_by: 2026-12-02, order_by: [{ date: 2026-12-21, tier: "standard", first_seen: 2026-12-02, time: "9am EST" }, { date: 2026-12-22, tier: "fast", first_seen: 2026-12-02, time: "1pm EST" }, { date: 2026-12-23, tier: "fast", first_seen: 2026-12-02, time: "1pm EST" }], countdown_sends: 0, fallbacks: [], delivery_sends: 4, avg_score: 22.8 }
   - { brand: "Sephora", brand_slug: "sephora-savings-event", industry: "fashion", first_promise: 2026-12-02, first_order_by: null, order_by: [], countdown_sends: 0, fallbacks: [], delivery_sends: 1, avg_score: 27.0 }
-  - { brand: "Williams Sonoma", brand_slug: "williams-sonoma", industry: "home", first_promise: 2026-12-02, first_order_by: 2026-12-02, order_by: [{ date: 2026-12-19, tier: "unknown", first_seen: 2026-12-02, time: "6AM (PT)" }], countdown_sends: 0, fallbacks: [], delivery_sends: 12, avg_score: 25.2 }
-  - { brand: "JARED Jewelers", brand_slug: "jared-jewelers", industry: "ecommerce", first_promise: 2026-12-03, first_order_by: null, order_by: [{ date: 2026-12-10, tier: "unknown", first_seen: 2026-12-03, time: "11:59 PM ET", personalized: true }], countdown_sends: 0, fallbacks: [], delivery_sends: 2, avg_score: 28.5 }
-  - { brand: "Quince", brand_slug: "quince", industry: "fashion", first_promise: 2026-12-03, first_order_by: null, order_by: [], countdown_sends: 0, fallbacks: [], delivery_sends: 8, avg_score: 24.0 }
+  - { brand: "Williams Sonoma", brand_slug: "williams-sonoma", industry: "home", first_promise: 2026-12-02, first_order_by: 2026-12-02, order_by: [{ date: 2026-12-19, tier: "unknown", first_seen: 2026-12-02, time: "6AM (PT)" }], countdown_sends: 0, fallbacks: [], delivery_sends: 14, avg_score: 25.1 }
+  - { brand: "JARED Jewelers", brand_slug: "jared-jewelers", industry: "ecommerce", first_promise: 2026-12-03, first_order_by: null, order_by: [{ date: 2026-12-10, tier: "unknown", first_seen: 2026-12-03, time: "11:59 PM ET", personalized: true }, { date: 2026-12-11, tier: "unknown", first_seen: 2026-12-08, time: "11:59 PM ET", personalized: true }], countdown_sends: 0, fallbacks: [], delivery_sends: 3, avg_score: 29.0 }
+  - { brand: "Quince", brand_slug: "quince", industry: "fashion", first_promise: 2026-12-03, first_order_by: 2026-12-08, order_by: [{ date: 2026-12-16, tier: "unknown", first_seen: 2026-12-08, time: null }], countdown_sends: 0, fallbacks: [], delivery_sends: 10, avg_score: 24.0 }
   - { brand: "Crate & Barrel", brand_slug: "crate-barrel", industry: "home", first_promise: 2026-12-04, first_order_by: null, order_by: [], countdown_sends: 0, fallbacks: [], delivery_sends: 1, avg_score: 25.0 }
-  - { brand: "DICK'S Sporting Goods", brand_slug: "dicks-sporting-goods", industry: "ecommerce", first_promise: 2026-12-04, first_order_by: 2026-12-04, order_by: [{ date: 2026-12-18, tier: "unknown", first_seen: 2026-12-04, time: null }], countdown_sends: 0, fallbacks: [], delivery_sends: 12, avg_score: 24.0 }
+  - { brand: "DICK'S Sporting Goods", brand_slug: "dicks-sporting-goods", industry: "ecommerce", first_promise: 2026-12-04, first_order_by: 2026-12-04, order_by: [{ date: 2026-12-18, tier: "unknown", first_seen: 2026-12-04, time: null }], countdown_sends: 0, fallbacks: [], delivery_sends: 15, avg_score: 23.9 }
   - { brand: "Lands' End", brand_slug: "lands-end", industry: "fashion", first_promise: 2026-12-04, first_order_by: null, order_by: [], countdown_sends: 0, fallbacks: [], delivery_sends: 1, avg_score: 27.0 }
-  - { brand: "Levi's", brand_slug: "levis", industry: "fashion", first_promise: 2026-12-04, first_order_by: null, order_by: [], countdown_sends: 0, fallbacks: [], delivery_sends: 8, avg_score: 23.8 }
-  - { brand: "Our Place", brand_slug: "our-place", industry: "home", first_promise: 2026-12-04, first_order_by: 2026-12-04, order_by: [{ date: 2026-12-16, tier: "unknown", first_seen: 2026-12-04, time: null }], countdown_sends: 0, fallbacks: [], delivery_sends: 4, avg_score: 23.5 }
-  - { brand: "KAY", brand_slug: "kay", industry: "ecommerce", first_promise: 2026-12-05, first_order_by: 2026-12-05, order_by: [{ date: 2026-12-23, tier: "unknown", first_seen: 2026-12-05, time: "2pm" }], countdown_sends: 0, fallbacks: [], delivery_sends: 2, avg_score: 25.0 }
+  - { brand: "Levi's", brand_slug: "levis", industry: "fashion", first_promise: 2026-12-04, first_order_by: null, order_by: [], countdown_sends: 0, fallbacks: [], delivery_sends: 10, avg_score: 23.9 }
+  - { brand: "Our Place", brand_slug: "our-place", industry: "home", first_promise: 2026-12-04, first_order_by: 2026-12-04, order_by: [{ date: 2026-12-16, tier: "unknown", first_seen: 2026-12-04, time: null }], countdown_sends: 0, fallbacks: [], delivery_sends: 5, avg_score: 23.4 }
+  - { brand: "KAY", brand_slug: "kay", industry: "ecommerce", first_promise: 2026-12-05, first_order_by: 2026-12-05, order_by: [{ date: 2026-12-11, tier: "unknown", first_seen: 2026-12-08, time: "11:59PM ET", personalized: true }, { date: 2026-12-23, tier: "unknown", first_seen: 2026-12-05, time: "2pm" }], countdown_sends: 0, fallbacks: [], delivery_sends: 3, avg_score: 25.3 }
   - { brand: "Lola Blankets", brand_slug: "lola-blankets", industry: "home", first_promise: 2026-12-05, first_order_by: 2026-12-05, order_by: [{ date: 2026-12-11, tier: "standard", first_seen: 2026-12-05, time: null }, { date: 2026-12-11, tier: "unknown", first_seen: 2026-12-05, time: null }], countdown_sends: 0, fallbacks: [], delivery_sends: 1, avg_score: 29.0 }
+  - { brand: "L.L.Bean", brand_slug: "l-l-bean", industry: "ecommerce", first_promise: 2026-12-08, first_order_by: null, order_by: [{ date: 2026-12-09, tier: "unknown", first_seen: 2026-12-08, time: "midnight", personalized: true }], countdown_sends: 0, fallbacks: [], delivery_sends: 1, avg_score: 24.0 }
+  - { brand: "QVC", brand_slug: "qvc", industry: "ecommerce", first_promise: 2026-12-08, first_order_by: null, order_by: [], countdown_sends: 0, fallbacks: [], delivery_sends: 1, avg_score: 24.0 }
 categories:
   - { industry: "ecommerce", brands: 11, order_by: 3 }
-  - { industry: "fashion", brands: 24, order_by: 2 }
+  - { industry: "fashion", brands: 24, order_by: 3 }
   - { industry: "home", brands: 11, order_by: 4 }
 ---
