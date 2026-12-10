@@ -9,7 +9,7 @@ import TrackerDelivery from '../../components/TrackerDelivery.astro';
 import TrackerLive from '../../components/TrackerLive.astro';
 import TrackerSoon from '../../components/TrackerSoon.astro';
 import { CURRENT_TRACKER, CURRENT_TRACKER_KIND, CURRENT_TRACKER_START, getTrackers } from '../../lib/content';
-import { isDelivery, showsData } from '../../lib/tracker';
+import { isDelivery, isSeason, showsData } from '../../lib/tracker';
 import type { AnyTracker } from '../../lib/schemas';
 
 export const getStaticPaths = (async () => {
@@ -25,6 +25,7 @@ export const getStaticPaths = (async () => {
 interface Props { tracker?: AnyTracker }
 const { tracker } = Astro.props;
 ---
-{tracker && showsData(tracker)
+{/* TrackerSeason mounts here on the first publish PR (Phase 2 ships components in shadow with zero live-route CSS/HTML change). */}
+{tracker && showsData(tracker) && !isSeason(tracker)
   ? isDelivery(tracker) ? <TrackerDelivery tracker={tracker} /> : <TrackerLive tracker={tracker} />
   : <TrackerSoon start={tracker?.start ?? CURRENT_TRACKER_START} kind={CURRENT_TRACKER_KIND} tracker={tracker} />}
