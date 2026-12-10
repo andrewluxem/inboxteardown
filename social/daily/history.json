@@ -1,4 +1,51 @@
 {
   "schema_version": 1,
-  "posts": []
+  "posts": [
+    {
+      "date": "2026-12-09",
+      "format": "Intro",
+      "slug": "00-intro",
+      "brands": [
+        "lululemon",
+        "quince"
+      ],
+      "manual": true,
+      "episode_dir": "social/episodes/00-intro"
+    },
+    {
+      "date": "2026-12-10",
+      "format": "Panel Patterns",
+      "slug": "02-christmas-shipping-tactics",
+      "brands": [
+        "lola-blankets",
+        "aerie",
+        "aerie-new-arrivals",
+        "jared-jewelers",
+        "zales",
+        "our-place"
+      ],
+      "manual": true,
+      "episode_dir": "social/episodes/02-christmas-shipping-tactics"
+    },
+    {
+      "date": "2026-12-11",
+      "format": "Scored Brand File",
+      "slug": "01-lululemon-christmas-cutoff",
+      "brands": [
+        "lululemon"
+      ],
+      "manual": true,
+      "episode_dir": "social/episodes/01-lululemon-christmas-cutoff"
+    },
+    {
+      "date": "2026-12-12",
+      "format": "Scored Brand File",
+      "slug": "03-everlane-image-cta-teardown",
+      "brands": [
+        "everlane"
+      ],
+      "manual": true,
+      "episode_dir": "social/episodes/03-everlane-image-cta-teardown"
+    }
+  ]
 }

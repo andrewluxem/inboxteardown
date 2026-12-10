@@ -38,7 +38,14 @@ log() {
 }
 
 TODAY=${DAILY_DATE:-$(TZ=America/Denver date +%F)}
+START_DATE=${START_DATE:-2026-12-13}
 STATUS_FILE="$DAILY_DIR/state/status-$TODAY"
+
+# Start-date guard: no-op before START_DATE (pilots cover Dec 10 to Dec 12).
+if [[ "$TODAY" < "$START_DATE" ]]; then
+  log "before start date ($TODAY < $START_DATE); exiting 0 with no Signal"
+  exit 0
+fi
 
 # Second-chance retry timer: only run if today's earlier run held due to missing board.
 if [ "$retry_only" = 1 ]; then
