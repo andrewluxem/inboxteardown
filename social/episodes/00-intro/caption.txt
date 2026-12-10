@@ -1,13 +1,13 @@
-Inbox Teardown scores yesterday's marketing email every morning on a public 8-dimension rubric (Rubric v1.0, pre-calibration).
+Every morning, Inbox Teardown scores yesterday's marketing email from 116 brands on the same 8 dimensions and publishes each scorecard beside a redacted phone screenshot.
 
-Since Oct 13, 2026 (58 calendar days), we have published 55 daily boards and 3,223 scored emails across 116 currently tracked brands (123 all-time), with 3,110 redacted mobile screenshots (96.5%).
+Since Oct 13, that's 55 daily boards and 3,223 scored emails. Automated checks give the same answer every time, and a failed check caps the score a dimension can get. An AI language model picks one of five written levels for each dimension, working from the visible text and measurements of how the email renders on a phone, without looking at images.
 
-Each scorecard combines automated checks that give the same answer every time with written-level judgment from an AI language model reading visible text and phone-rendering measurements.
+The rubric is v1.0 and pre-calibration. We haven't checked its levels against human ratings, and every published score keeps its rubric version.
 
-Here on @inboxteardown, we post one carousel a day: brand files, weekly tactic roundups, single-email breakdowns, and snapshots from our 46-brand Christmas Delivery Tracker (17 delivery promises and 10 order-by dates through Dec 8).
+This account posts one carousel a day for people who run lifecycle and CRM email: single-brand teardowns, weekly tactic lists, one-email breakdowns and snapshots from our 46-brand Christmas delivery tracker.
 
-Brands can send corrections or rescore requests to support@inboxteardown.com.
+Brands can send corrections to support@inboxteardown.com.
+
+The live board and tracker are free at inboxteardown.com (link in bio).
 
 #EmailMarketing #LifecycleMarketing #CRM
-
-Live board and Christmas tracker at inboxteardown.com (link in bio).
