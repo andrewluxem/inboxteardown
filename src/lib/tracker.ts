@@ -1,26 +1,36 @@
 import { addDays, dateRange, daysBetween, formatShort, mtDate } from './dates';
-import { MENTIONS_RECORDED_SINCE, type AnyTracker, type DeliveryTracker, type Tracker } from './schemas';
+import { MENTIONS_RECORDED_SINCE, type AnyTracker, type DeliveryTracker, type SeasonTracker, type Tracker } from './schemas';
 
 /** The kinds of tracker: a file without `kind` is a Black Friday tracker. */
-export type TrackerKind = 'black-friday' | 'delivery';
+export type TrackerKind = 'black-friday' | 'delivery' | 'season';
 
 export function trackerKind(t: AnyTracker): TrackerKind {
-  return 'kind' in t && t.kind === 'delivery' ? 'delivery' : 'black-friday';
+  if ('kind' in t && t.kind === 'delivery') return 'delivery';
+  if ('kind' in t && t.kind === 'season') return 'season';
+  return 'black-friday';
 }
 
 export function isDelivery(t: AnyTracker | undefined): t is DeliveryTracker {
   return !!t && trackerKind(t) === 'delivery';
 }
 
+export function isSeason(t: AnyTracker | undefined): t is SeasonTracker {
+  return !!t && trackerKind(t) === 'season';
+}
+
 /**
  * Headline numbers shared by the tracker page and its OG image. `launched`
- * is the headline count: brands started (Black Friday) or brands that have
- * named an order-by date (delivery).
+ * is the headline count: brands started (Black Friday / season) or brands
+ * that have named an order-by date (delivery).
  */
 export function trackerProgress(t: AnyTracker) {
-  const days: (Tracker['days'][number] | DeliveryTracker['days'][number])[] = [...t.days];
+  const days: (Tracker['days'][number] | DeliveryTracker['days'][number] | SeasonTracker['days'][number])[] = [...t.days];
   const latest = days.sort((a, b) => a.date.localeCompare(b.date)).at(-1);
-  const launched = !latest ? 0 : 'order_by_cumulative' in latest ? latest.order_by_cumulative : latest.launched_cumulative;
+  const launched = !latest
+    ? 0
+    : 'launched_cumulative' in latest
+      ? latest.launched_cumulative
+      : latest.order_by_cumulative;
   return {
     latest,
     dayN: latest ? daysBetween(t.start, latest.date) + 1 : 0,
@@ -146,7 +156,9 @@ export function trackerHeadline(t: AnyTracker): { count: string; rest: string } 
   const final = isFinal(t);
   const rest = isDelivery(t)
     ? final ? 'brands named a Christmas order-by date' : 'brands have named a Christmas order-by date'
-    : final ? 'brands participated in Black Friday' : 'brands have started Black Friday';
+    : isSeason(t)
+      ? final ? 'brands participated in this season' : 'brands have started this season'
+      : final ? 'brands participated in Black Friday' : 'brands have started Black Friday';
   return { count: `${launched} of ${t.cohort_size}`, rest };
 }
 
@@ -177,6 +189,21 @@ export function trackerCopy(kind: TrackerKind, start: string, today: string = bu
       h1,
       definitionHeading: 'What counts',
       definition: deliveryDefinition(),
+      signupList: undefined,
+    };
+  }
+  if (kind === 'season') {
+    return {
+      title: `Seasonal tracker ${year}`,
+      card: 'Which brands in our inbox have started this seasonal campaign, updated daily.',
+      cardFinal: 'This seasonal tracker has wrapped up. See which brands participated, when, and the final numbers.',
+      description: `Which brands in our inbox have started this seasonal campaign. ${when}`,
+      lede: started
+        ? `${when} This page will show which brands in our inbox have started this season, updated daily.`
+        : `${when} From ${first}, this page shows which brands in our inbox have started this season, updated daily.`,
+      h1,
+      definitionHeading: 'What counts',
+      definition: 'A brand counts from its first email in our inbox matching the season signals in the subject, preheader, body (excluding the footer) or image alt text.',
       signupList: undefined,
     };
   }

@@ -419,14 +419,155 @@ export const deliveryTrackerSchema = z
     }
   });
 
+export const seasonMetricSchema = z.enum([
+  'first_mention',
+  'discount_depth',
+  'order_by_dates',
+  'sale_start_end_extension',
+  'opt_out_emails',
+  'send_volume',
+]);
+
+export const seasonThemeSchema = z.strictObject({
+  slug: z.string().regex(SLUG),
+  name: z.string().min(1),
+  start: isoDate,
+  end: isoDate,
+  dates_provisional: z.boolean().default(false),
+  first_mention: isoDate.nullable(),
+  brand_count: z.number().int().min(0),
+  send_count: z.number().int().min(0),
+  median_discount: z.number().min(0).max(100).nullable(),
+  top_brands: z.array(z.string().min(1)).default([]),
+});
+
+export const seasonTrackerSchema = z
+  .strictObject({
+    slug: z.string().regex(SLUG),
+    kind: z.literal('season'),
+    season: z.string().regex(SLUG),
+    year: z.string().regex(/^\d{4}(?:-\d{2})?$/),
+    title: z.string().min(1),
+    start: isoDate,
+    end: isoDate,
+    deadline: isoDate,
+    cohort_frozen: isoDate,
+    published: z.boolean().default(false),
+    dates_provisional: z.boolean().default(false),
+    cohort_size: z.number().int().positive(),
+    recorded_since: isoDate,
+    previous_slug: z.string().regex(SLUG).optional(),
+    metrics: z.array(seasonMetricSchema).min(1),
+    updated_at: isoDateTime.optional(),
+    days: z.array(
+      z.strictObject({
+        date: isoDate,
+        launched_cumulative: z.number().int().min(0),
+        sends: z.number().int().min(0),
+        season_sends: z.number().int().min(0),
+        sends_vs_baseline: pct,
+        order_by_cumulative: z.number().int().min(0).optional(),
+        extension_sends: z.number().int().min(0).optional(),
+        opt_out_sends: z.number().int().min(0).optional(),
+      }),
+    ),
+    brands: z.array(
+      z.strictObject({
+        brand: z.string().min(1),
+        brand_slug: z.string().regex(SLUG),
+        industry: industrySchema,
+        first_mention: isoDate,
+        pre_start: z.literal(true).optional(),
+        discount: z.number().min(0).max(100).nullable(),
+        extra_discount: z.number().min(0).max(100).optional(),
+        up_to: z.literal(true).optional(),
+        sends_since: z.number().int().min(0),
+        season_sends: z.number().int().min(0),
+        avg_score: z.number().min(8).max(40),
+        first_order_by: isoDate.nullable().optional(),
+        order_by: z
+          .array(
+            z.strictObject({
+              date: isoDate,
+              tier: deliveryTierSchema,
+              first_seen: isoDate,
+              time: z.string().min(1).nullable(),
+              personalized: z.literal(true).optional(),
+            }),
+          )
+          .optional(),
+        countdown_sends: z.number().int().min(0).optional(),
+        fallbacks: z.array(fallbackSchema).optional(),
+        sale_start: isoDate.optional(),
+        sale_end: isoDate.optional(),
+        extended_at: isoDate.optional(),
+        opt_out_date: isoDate.optional(),
+      }),
+    ),
+    categories: z.array(
+      z.strictObject({
+        industry: industrySchema,
+        brands: z.number().int().min(0),
+        launched: z.number().int().min(0),
+        sends_vs_baseline: pct,
+        order_by: z.number().int().min(0).optional(),
+      }),
+    ),
+    themes: z.array(seasonThemeSchema).default([]),
+  })
+  .superRefine((t, ctx) => {
+    const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
+    t.days.forEach((d, i) => {
+      if (d.date < t.start || d.date > t.end) issue(['days', i, 'date'], `${d.date} is outside ${t.start}..${t.end}`);
+      if (d.launched_cumulative > t.cohort_size) issue(['days', i, 'launched_cumulative'], 'exceeds cohort_size');
+      if (d.season_sends > d.sends) issue(['days', i, 'season_sends'], 'exceeds sends');
+    });
+    const byDate = t.days.map((d, i) => ({ d, i })).sort((a, b) => a.d.date.localeCompare(b.d.date));
+    byDate.forEach(({ d, i }, k) => {
+      const prev = byDate[k - 1]?.d;
+      if (!prev) return;
+      if (prev.date === d.date) {
+        issue(['days', i, 'date'], `${d.date} appears more than once`);
+      } else if (d.launched_cumulative < prev.launched_cumulative) {
+        issue(['days', i, 'launched_cumulative'], `${d.launched_cumulative} on ${d.date} is less than ${prev.launched_cumulative} on ${prev.date}; it never decreases`);
+      }
+    });
+    const latest = byDate.at(-1)?.d;
+    if ((latest?.launched_cumulative ?? 0) !== t.brands.length) {
+      issue(['brands'], `${t.brands.length} brands listed but the latest launched_cumulative is ${latest?.launched_cumulative ?? 0}; they must match`);
+    }
+    t.brands.forEach((b, i) => {
+      if (b.first_mention < t.recorded_since) {
+        issue(['brands', i, 'first_mention'], `${b.first_mention} is before recorded_since ${t.recorded_since}`);
+      }
+      if (b.first_mention < t.start && !b.pre_start) {
+        issue(['brands', i, 'pre_start'], `${b.first_mention} is before start ${t.start} but pre_start is not true`);
+      }
+      if (b.pre_start && b.first_mention >= t.start) {
+        issue(['brands', i, 'pre_start'], `pre_start is true but ${b.first_mention} is on or after start ${t.start}`);
+      }
+    });
+    t.categories.forEach((c, i) => {
+      if (c.launched > c.brands) issue(['categories', i, 'launched'], 'exceeds brands');
+    });
+    if (t.categories.length && t.categories.reduce((n, c) => n + c.brands, 0) !== t.cohort_size) {
+      issue(['categories'], 'category brands do not add up to cohort_size');
+    }
+  });
+
 /**
  * Every tracker file: a file without `kind` is a Black Friday tracker and
  * validates exactly as `trackerSchema`; `kind: delivery` validates as
- * `deliveryTrackerSchema`. Issues are those of the one schema it is read as.
+ * `deliveryTrackerSchema`; `kind: season` validates as `seasonTrackerSchema`.
  */
 export const anyTrackerSchema = z.unknown().transform((v, ctx): AnyTracker => {
   const kind = v && typeof v === 'object' ? (v as { kind?: unknown }).kind : undefined;
-  const r = kind === undefined ? trackerSchema.safeParse(v) : deliveryTrackerSchema.safeParse(v);
+  const r =
+    kind === undefined
+      ? trackerSchema.safeParse(v)
+      : kind === 'season'
+        ? seasonTrackerSchema.safeParse(v)
+        : deliveryTrackerSchema.safeParse(v);
   if (r.success) return r.data;
   for (const i of r.error.issues) ctx.addIssue({ code: 'custom', path: i.path, message: i.message });
   return z.NEVER;
@@ -491,7 +632,9 @@ export type ScoreboardDay = z.infer<typeof scoreboardSchema>;
 export type Teardown = z.infer<typeof teardownSchema>;
 export type Tracker = z.infer<typeof trackerSchema>;
 export type DeliveryTracker = z.infer<typeof deliveryTrackerSchema>;
-export type AnyTracker = Tracker | DeliveryTracker;
+export type SeasonTracker = z.infer<typeof seasonTrackerSchema>;
+export type SeasonTheme = z.infer<typeof seasonThemeSchema>;
+export type AnyTracker = Tracker | DeliveryTracker | SeasonTracker;
 export type Dimensions = z.infer<typeof dimensionsSchema>;
 export type BrandRedirects = z.infer<typeof brandRedirectsSchema>;
 export type CheckResult = z.infer<typeof checkSchema>['result'];
