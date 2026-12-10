@@ -47,7 +47,7 @@ const sendsDay = addDays(day.date, -1);
       </p>
 
       <div class="pair">
-        {best && <EmailMiniCard email={best.email} label="Best send yesterday" lateLabel="Best send" tone="best" />}
+        {best && <EmailMiniCard email={best.email} label="Highest score yesterday" lateLabel="Highest score" tone="best" />}
         {worst && <EmailMiniCard email={worst.email} label={worstIsCap ? 'Hard fail yesterday' : 'Lowest score yesterday'} lateLabel={worstIsCap ? 'Hard fail' : 'Lowest score'} tone="fail" />}
       </div>
 
