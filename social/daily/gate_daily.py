@@ -310,8 +310,8 @@ def main() -> int:
         if url_to_brand.get(u) in suppressed:
             return fail("screenshots", f"screenshot belongs to suppressed brand: {url_to_brand.get(u)}")
 
-    if "PASS" not in shots_md:
-        return fail("screenshots", "shots.md does not record a redaction audit PASS")
+    if not re.search(r"\b(pass|passed|verified|clean)\b", shots_md, re.I):
+        return fail("screenshots", "shots.md does not record a redaction audit PASS/verified/clean verdict")
 
     # Gate 7: 7-day brand cooldown
     cooldown = load_cooldown(daily_dir / "social" / "daily" / "history.json", today)

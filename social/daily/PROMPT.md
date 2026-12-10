@@ -44,7 +44,7 @@ Read `run_meta.json` for today's exact `format` and `expected_slides`:
    - Use ONLY `screenshot` URLs that appear verbatim in `boards/*.md` (`https://*.public.blob.vercel-storage.com/...`).
    - Download each candidate WebP into `./shots_tmp/` using `curl -fsSL`.
    - Slice every candidate screenshot top-to-bottom into vertical PNG strips (using `node` + Playwright with `NODE_PATH=./node_modules`) and **inspect every strip visually with `read_file`** before using it.
-   - Reject any screenshot with an unmasked personal email address, personal name, order/member code, broken images, or unreadable capture. Record every inspected shot (used or excluded) in `shots.md`.
+   - Reject any screenshot with an unmasked personal email address, personal name, order/member code, broken images, or unreadable capture. Record every inspected shot (used or excluded) in `shots.md`, marking every approved shot explicitly as `Redaction: PASS` (and rejected shots as `EXCLUDED`).
    - Never use suppressed senders, Substack senders, or personal newsletters.
 
 ## 4. Honesty, Rubric, Causal, and Date Rules
@@ -68,7 +68,7 @@ Read `run_meta.json` for today's exact `format` and `expected_slides`:
 - **No banned phrasing**: Zero em dashes (`—`), zero en dashes (`–`), zero `not X, but Y` constructions, zero triads, zero one-line closers, zero exclamation marks in our own prose, zero hashtag walls (at most 3 hashtags in `caption.txt`).
 - **No unlaunched or tool terms**: Never mention pricing, paid tiers, Watchlist, `"AI-powered"`, or tool names (`Claude`, `Playwright`, `Astro`, `Vercel`, `Supabase`).
 - **Caption length**: `caption.txt` must be at most 2,200 characters (target 900 to 1,600 characters).
-- **CTA**: Option A direct site CTA pointing to the brand page, board, or active tracker via the link in bio (`inboxteardown.com`).
+- **CTA & exact site URLs**: Option A direct site CTA pointing to the live site via the link in bio. Use exact site URL paths only: `inboxteardown.com`, `inboxteardown.com/brand/<brand_slug>/` (singular `brand`, never `brands`), `inboxteardown.com/email/<id>/`, `inboxteardown.com/tracker/christmas-delivery-2026/`, `inboxteardown.com/teardown/`.
 
 ## 6. Outputs & Visual Verification
 
