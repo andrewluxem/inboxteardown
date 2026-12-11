@@ -6,18 +6,18 @@ import { SITE } from '../config/site';
 const f = SITE.founding;
 const selling = Boolean(f.monthlyLink || f.annualLink);
 const included = [
-  'A private watchlist of up to 5 competitor brands',
+  'A private watchlist of up to 5 brands, picked from the brands on the scoreboard',
   'Full score history for every brand on the scoreboard, not just the last ' + SITE.freeHistoryDays + ' days',
   'A Monday digest of every email your watched brands sent, with scores',
   'A next-morning alert when a watched brand sends',
 ];
 ---
-<Base title="Watchlist" description="Watch the brands you compete with. Founding members lock in a lower rate.">
+<Base title="Watchlist" description="Pick up to 5 brands Inbox Teardown scores and follow every email they send. Founding members lock in a lower rate.">
   <div class="with-rail">
     <div class="main">
       <p class="eyebrow">Watchlist · {selling ? 'Founding seats open' : 'Waitlist open'}</p>
-      <h1 class="display wl-h1">Watch the brands you compete with</h1>
-      <p class="lede wl-lede">Every marketing email your competitors send, scored on the public rubric the morning after, with a digest of all of it in your inbox every Monday.</p>
+      <h1 class="display wl-h1">Watch the brands that matter to you</h1>
+      <p class="lede wl-lede">Pick up to 5 of the brands Inbox Teardown scores. Every marketing email they send is scored on the public rubric the morning after, with a digest of all of it in your inbox every Monday.</p>
       <section class="section wl-included" aria-labelledby="included-heading">
         <h2 id="included-heading" class="eyebrow">What's included</h2>
         <ul class="wl-list">
