@@ -40,8 +40,8 @@ export const SITE = {
     annualPrice: '$290/yr',
     seats: 25,
     refundBy: 'April 1, 2027',
-    monthlyLink: null as string | null,
-    annualLink: null as string | null,
+    monthlyLink: 'https://buy.stripe.com/9B6aEZc9Aa0Jc8p3XN93y00' as string | null,
+    annualLink: 'https://buy.stripe.com/8x2aEZ8Xo3ClgoF0LB93y01' as string | null,
   },
   // Free pages show this many days of brand history.
   freeHistoryDays: 30,
