@@ -9,7 +9,7 @@ Inbox Teardown is operated by {operator}. The Watchlist is a digital subscriptio
 
 ## Founding members
 
-If the Watchlist is not live by April 1, 2027, every founding member is refunded in full for everything they paid, without having to ask.
+If the Watchlist is not live by March 31, 2027, every founding member is refunded in full for everything they paid, without having to ask.
 
 ## Within 14 days of a charge
 

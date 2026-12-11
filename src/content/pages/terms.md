@@ -18,7 +18,7 @@ The Watchlist is a business subscription for competitor email monitoring. It inc
 - **Billing.** It is sold monthly or annually. Payments are processed by Stripe; we never see or store your full card number. Prices are shown before you pay and do not include any sales tax that applies.
 - **Renewal.** Subscriptions renew automatically at the end of each monthly or annual term until you cancel.
 - **Cancel anytime.** Email {contactEmail} or use the link in your Stripe receipt. Cancellation stops the next renewal; you keep access until the end of the term you paid for.
-- **Founding members.** Founding members keep their founding rate for as long as the subscription stays active. If the Watchlist is not live by April 1, 2027, every founding member gets a full refund of everything they paid.
+- **Founding members.** Founding members keep their founding rate for as long as the subscription stays active. If the Watchlist is not live by March 31, 2027, every founding member gets a full refund of everything they paid.
 - **Price changes.** We will email you at least 30 days before any price change takes effect on your subscription. Founding rates do not change.
 - **Refunds.** See the [refund policy](/refunds/).
 
