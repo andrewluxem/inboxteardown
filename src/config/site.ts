@@ -28,6 +28,18 @@ export const SITE = {
   // (src/pages/watchlist.astro) with "Planned launch price..." under it;
   // nothing else reads it.
   watchlistPrice: '$39/mo',
+  // Founding-member pre-sale on /watchlist/. The prices and refund date are
+  // display text. The Stripe Payment Link URLs stay null until the links
+  // exist; while both are null the page shows the offer with only the
+  // waitlist form, so nothing points at a payment page that isn't there.
+  founding: {
+    monthlyPrice: '$29/mo',
+    annualPrice: '$290/yr',
+    seats: 25,
+    refundBy: 'April 1, 2027',
+    monthlyLink: null as string | null,
+    annualLink: null as string | null,
+  },
   // Free pages show this many days of brand history.
   freeHistoryDays: 30,
 };
