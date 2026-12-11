@@ -1,17 +1,25 @@
 ---
 title: "Privacy"
-description: "What Inbox Teardown collects when you sign up, who stores it, and how to unsubscribe or ask for deletion."
+description: "What Inbox Teardown collects when you sign up or buy a founding membership, who stores it, and how to unsubscribe or ask for deletion."
 ---
 
 ## What we collect
 
-When you sign up, the form sends two things: the email address you type in, and which list you joined (the newsletter, the Watchlist waitlist, or the Black Friday tracker alert). There are no other fields to fill in. The form also has a hidden field that only spam bots fill in; it is empty when you submit.
+When you sign up, the form sends two things: the email address you type in, and which list you joined (the newsletter, the Watchlist waitlist, or the Black Friday tracker alert). The signup form has no other fields to fill in. The form also has a hidden field that only spam bots fill in; it is empty when you submit.
 
 With your signup we also record the time you signed up and the page you signed up from (its path, without any query string). We do not store your IP address with your signup, and there is no confirmation email to click.
 
 ## Who stores it
 
 Signups are stored by {emailProvider}, in a database table that only this site's signup service can read or write. See [Supabase's privacy policy](https://supabase.com/privacy).
+
+Payments are processed and stored by Stripe, as described under Payments below.
+
+## Payments
+
+Founding memberships are sold through Stripe. When you buy, Stripe's checkout page collects your name, email address, company name if you give one, billing details and card information. We never see or store your full card number. Stripe shares with us your name, email, company, the plan you bought, your payment status, and the brand and last four digits of your card. We use these to provide the Watchlist, send receipts and service notices, handle refunds, and keep the tax and accounting records we are required to keep. Stripe handles this data under its own privacy policy: https://stripe.com/privacy
+
+To cancel or ask a billing question, email support@inboxteardown.com. If you ask us to delete your data, we delete what we hold except payment records we are required to keep.
 
 ## Cookies
 
@@ -43,4 +51,4 @@ Questions about this page: {contactEmail}.
 
 ## Effective date
 
-This policy takes effect on October 15, 2026.
+This policy takes effect on December 11, 2026.
