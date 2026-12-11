@@ -9,5 +9,6 @@ export const EMAIL_PROVIDER_PLACEHOLDER = '[EMAIL PROVIDER]';
 export function fillSiteTokens(html: string): string {
   return html
     .replaceAll('{contactEmail}', `<a href="${escape(mailto())}">${escape(SITE.contactEmail)}</a>`)
+    .replaceAll('{operator}', escape(SITE.operator))
     .replaceAll('{emailProvider}', escape(SITE.emailProvider ?? EMAIL_PROVIDER_PLACEHOLDER));
 }

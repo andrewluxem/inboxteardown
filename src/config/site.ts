@@ -3,6 +3,9 @@
 // from here. Keep it free of import.meta.env so plain Node can import it.
 export const SITE = {
   name: 'Inbox Teardown',
+  // The legal entity that runs the site and takes Watchlist payments. Shown in
+  // the footer and filled into the terms and refund pages as {operator}.
+  operator: 'Some Luck Productions LLC',
   siteUrl: 'https://www.inboxteardown.com',
   contactEmail: 'support@inboxteardown.com',
   // Where signups are stored: the provider's display name as a plain string
