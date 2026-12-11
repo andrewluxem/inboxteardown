@@ -7,7 +7,7 @@ import { brandRedirects } from './src/integrations/brand-redirects.ts';
 
 // Tracker pages are always in the sitemap: published: false only keeps their
 // data off the page (it renders the pre-start state), never the page itself.
-const hidden = ['/signups-soon/', '/signed-up/'];
+const hidden = ['/signups-soon/', '/signed-up/', '/founding-welcome/'];
 const isHidden = (/** @type {string} */ path) => hidden.includes(path);
 
 export default defineConfig({

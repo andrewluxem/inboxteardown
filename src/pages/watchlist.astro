@@ -2,21 +2,47 @@
 import Base from '../layouts/Base.astro';
 import SignupForm from '../components/SignupForm.astro';
 import { SITE } from '../config/site';
+
+const f = SITE.founding;
+const selling = Boolean(f.monthlyLink || f.annualLink);
+const included = [
+  'A private watchlist of up to 5 competitor brands',
+  'Full score history for every brand on the scoreboard, not just the last ' + SITE.freeHistoryDays + ' days',
+  'A Monday digest of every email your watched brands sent, with scores',
+  'A next-morning alert when a watched brand sends',
+];
 ---
-<Base title="Watchlist" description="Join the waitlist for the Inbox Teardown Watchlist.">
+<Base title="Watchlist" description="Watch the brands you compete with. Founding members lock in a lower rate.">
   <div class="with-rail">
     <div class="main">
-      <p class="eyebrow">Watchlist · Waitlist open</p>
+      <p class="eyebrow">Watchlist · {selling ? 'Founding seats open' : 'Waitlist open'}</p>
       <h1 class="display wl-h1">Watch the brands you compete with</h1>
-      <p class="lede wl-lede">The Watchlist is a paid plan that is not open yet. Join the waitlist to hear when it opens.</p>
+      <p class="lede wl-lede">Every marketing email your competitors send, scored on the public rubric the morning after, with a digest of all of it in your inbox every Monday.</p>
+      <section class="section wl-included" aria-labelledby="included-heading">
+        <h2 id="included-heading" class="eyebrow">What's included</h2>
+        <ul class="wl-list">
+          {included.map((item) => <li>{item}</li>)}
+        </ul>
+        <p class="muted wl-terms">The Watchlist opens by {f.refundBy}. Founding members are refunded in full if it doesn't.</p>
+      </section>
     </div>
-    <aside class="rail" aria-label="Join the waitlist">
+    <aside class="rail" aria-label={selling ? 'Become a founding member' : 'Join the waitlist'}>
       <section class="card dark" aria-labelledby="price-heading">
-        <p class="eyebrow">Price</p>
-        <p id="price-heading" class="price num">{SITE.watchlistPrice}</p>
-        <p class="price-note">Planned launch price. Waitlist members get a founding rate.</p>
-        <p class="muted">Join the waitlist and we will email you when the Watchlist opens.</p>
-        <SignupForm list="watchlist" button="Join the waitlist" />
+        <p class="eyebrow">Founding rate</p>
+        <p id="price-heading" class="price num">{f.monthlyPrice}</p>
+        <p class="price-note">or {f.annualPrice}, locked while you stay subscribed. Planned public price {SITE.watchlistPrice}. {f.seats} founding seats.</p>
+        {selling ? (
+          <div class="wl-buy">
+            {f.monthlyLink && <a class="btn btn--accent" href={f.monthlyLink}>Founding monthly, {f.monthlyPrice}</a>}
+            {f.annualLink && <a class="btn btn--ghost wl-ghost" href={f.annualLink}>Founding annual, {f.annualPrice}</a>}
+            <p class="muted">Cancel anytime. Refunded in full if we miss {f.refundBy}.</p>
+          </div>
+        ) : (
+          <>
+            <p class="muted">Join the waitlist and we will email you when founding seats open.</p>
+            <SignupForm list="watchlist" button="Join the waitlist" />
+          </>
+        )}
       </section>
     </aside>
   </div>
@@ -24,6 +50,12 @@ import { SITE } from '../config/site';
 <style>
   .wl-h1 { margin-top: 12px; max-width: 14ch; }
   .wl-lede { margin-top: 18px; }
+  .wl-included { margin-top: 32px; max-width: var(--measure); }
+  .wl-list { margin-top: 10px; padding-left: 1.2em; }
+  .wl-list li { margin-top: 6px; }
+  .wl-terms { margin-top: 14px; font-size: var(--text-sm); }
   .price { font-family: var(--font-mono); font-weight: 600; font-size: 2.5rem; line-height: 1.1; margin-top: 6px; }
   .price-note { margin-top: 6px; font-size: var(--text-sm); color: var(--on-dark-muted); }
+  .wl-buy { display: grid; gap: 10px; margin-top: 16px; }
+  .wl-ghost { color: inherit; border-color: currentColor; }
 </style>
