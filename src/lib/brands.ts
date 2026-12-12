@@ -7,6 +7,7 @@ import type { Email, ScoreboardDay } from './schemas';
 import { average, score, type Scored } from './scoring';
 
 export const FREE_WINDOW_DAYS = 30;
+const MIN_PEER_BRANDS = 3;
 
 export interface FlatEmail extends Email {
   /** Date of the scoreboard file the email appeared on. */
@@ -84,7 +85,8 @@ export interface BrandSummary {
   hardFails: number;
   strip: StripDay[];
   dimAvgs: DimAverages;
-  industryDimAvgs: DimAverages;
+  peerCount: number;
+  industryDimAvgs?: DimAverages;
   rank: number;
   rankOf: number;
   themes: [string, number][];
@@ -142,7 +144,11 @@ export function summarizeBrand(
   }));
 
   const ranking = industryRanking(windowed, industry);
-  const industryEmails = windowed.filter((e) => ranking.some((r) => r.slug === e.brand_slug));
+  const peers = new Set(ranking.map((r) => r.slug));
+  peers.delete(slug);
+  const industryDimAvgs = peers.size >= MIN_PEER_BRANDS
+    ? dimAverages(windowed.filter((e) => peers.has(e.brand_slug)))
+    : undefined;
 
   const themeCounts = new Map<string, number>();
   for (const e of mine) for (const t of e.themes) themeCounts.set(t, (themeCounts.get(t) ?? 0) + 1);
@@ -161,7 +167,8 @@ export function summarizeBrand(
     hardFails: sends.filter((s) => s.capped).length,
     strip,
     dimAvgs: dimAverages(mine),
-    industryDimAvgs: dimAverages(industryEmails),
+    peerCount: peers.size,
+    industryDimAvgs,
     rank: ranking.findIndex((r) => r.slug === slug) + 1,
     rankOf: ranking.length,
     themes: [...themeCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),

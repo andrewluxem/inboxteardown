@@ -52,6 +52,32 @@ describe('brand aggregation', () => {
     expect(s.rankOf).toBe(2);
   });
 
+  it('keeps the brand averages but has no comparison in a one-brand category', () => {
+    const s = summarizeBrand(all, 'alpha', end)!;
+    expect(s.dimAvgs.cta).toBe(4.5);
+    expect(s.peerCount).toBe(0);
+    expect(s.industryDimAvgs).toBeUndefined();
+  });
+
+  it('needs three distinct peers in the window and averages only their sends', () => {
+    const twoPeers = [
+      ...days,
+      day('2026-10-15', '2026-10-14T18:00:00Z', 'beta', 2),
+      day('2026-10-16', '2026-10-15T18:00:00Z', 'beta', 2),
+      day('2026-10-17', '2026-10-16T18:00:00Z', 'gamma', 4),
+      day('2026-10-18', '2026-10-17T18:00:00Z', 'other-category', 5, 'home'),
+      day('2026-10-01', '2026-09-30T18:00:00Z', 'outside', 5),
+    ];
+    const small = summarizeBrand(flatten(twoPeers), 'alpha', end)!;
+    expect(small.peerCount).toBe(2);
+    expect(small.industryDimAvgs).toBeUndefined();
+
+    const threePeers = [...twoPeers, day('2026-10-19', '2026-10-18T18:00:00Z', 'delta', 3)];
+    const s = summarizeBrand(flatten(threePeers), 'alpha', end)!;
+    expect(s.peerCount).toBe(3);
+    expect(s.industryDimAvgs?.cta).toBe((2 + 2 + 4 + 3) / 4);
+  });
+
   it('returns undefined for a brand with no sends in the window', () => {
     expect(summarizeBrand(all, 'nobody', end)).toBeUndefined();
   });
