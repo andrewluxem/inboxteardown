@@ -49,6 +49,14 @@ describe('band thresholds', () => {
 });
 
 describe('rank', () => {
+  it('keeps a capped 36 behind an uncapped 36 and 16', () => {
+    const high = makeEmail({ dimensions: dims(5, { cta: 1 }) });
+    const low = makeEmail({ dimensions: dims(2) });
+    const capped = makeEmail({ dimensions: dims(5, { trust: 1 }) });
+    expect(rank([capped, high, low]).map((s) => [s.total, s.capped, s.rank])).toEqual([
+      [36, false, 1], [16, false, 2], [36, true, 3],
+    ]);
+  });
   it('shares first place and skips the occupied positions, even when row order changes', () => {
     const fail = { name: 'HTML size', result: 'fail' } as const;
     const report = { name: 'Icon link labels', result: 'fail' } as const;
@@ -88,6 +96,15 @@ describe('rank', () => {
 });
 
 describe('bestAndWorst', () => {
+  it('counts ties separately for the best campaign and featured hard fail', () => {
+    const result = bestAndWorst([
+      makeEmail({ dimensions: dims(5, { cta: 1 }) }),
+      makeEmail({ dimensions: dims(5, { trust: 1 }) }),
+      makeEmail({ dimensions: dims(5, { technical_hygiene: 1 }) }),
+    ]);
+    expect(result.best?.tiedWith).toBe(0);
+    expect(result.worst?.tiedWith).toBe(1);
+  });
   it('counts the other sends tied at either end of the board', () => {
     const high = makeEmail({ dimensions: dims(4) });
     const low = makeEmail({ dimensions: dims(2) });

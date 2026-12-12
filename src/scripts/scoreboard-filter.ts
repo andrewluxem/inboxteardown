@@ -29,9 +29,10 @@ export function initScoreboardFilters(root: ParentNode = document): void {
       shown++;
       const total = Number(row.dataset.total);
       sum += total;
-      if (row.dataset.capped === 'true') fails++;
+      const capped = row.dataset.capped === 'true';
+      if (capped) fails++;
       const rank = row.querySelector('[data-rank]');
-      if (rank) rank.textContent = String(rankFor(total, shown));
+      if (rank) rank.textContent = String(rankFor(total, capped, shown));
     }
     if (empty) empty.hidden = shown > 0;
     const count = stat('count');

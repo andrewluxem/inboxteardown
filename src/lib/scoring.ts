@@ -57,12 +57,13 @@ export type Ranked<T> = Scored<T> & { rank: number };
 // These public checks only report findings and never set a ceiling.
 const REPORT_ONLY = new Set(['Icon link labels', 'Link domains', 'Tracking parameters']);
 
-/** Start a fresh count for each view. Equal totals share the first visible position. */
+/** Equal totals share the first visible position within the same cap group. */
 export function competitionRanks() {
-  const first = new Map<number, number>();
-  return (total: number, position: number): number => {
-    if (!first.has(total)) first.set(total, position);
-    return first.get(total)!;
+  const first = new Map<string, number>();
+  return (total: number, capped: boolean, position: number): number => {
+    const key = `${capped}:${total}`;
+    if (!first.has(key)) first.set(key, position);
+    return first.get(key)!;
   };
 }
 
@@ -83,7 +84,7 @@ export function rank<T extends Rankable>(emails: T[]): Ranked<T>[] {
     return a.email.brand.localeCompare(b.email.brand) || a.email.id.localeCompare(b.email.id);
   });
   const rankFor = competitionRanks();
-  return rows.map((row, i) => ({ ...row, rank: rankFor(row.total, i + 1) }));
+  return rows.map((row, i) => ({ ...row, rank: rankFor(row.total, row.capped, i + 1) }));
 }
 
 export interface BestWorst<T> {
@@ -102,8 +103,8 @@ export function bestAndWorst<T extends Rankable & { kind: string }>(
   const ranked = rank(emails);
   const campaigns = ranked.filter((s) => s.email.kind === 'campaign' && !s.capped);
   const cap = ranked.find((s) => s.capped);
-  const withTies = (row: Scored<T> | undefined) => row && ({
-    ...row, tiedWith: ranked.filter((s) => s.total === row.total).length - 1,
+  const withTies = (row: Ranked<T> | undefined) => row && ({
+    ...row, tiedWith: ranked.filter((s) => s.rank === row.rank).length - 1,
   });
   return {
     best: withTies(campaigns[0]),
