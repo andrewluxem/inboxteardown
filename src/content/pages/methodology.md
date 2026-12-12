@@ -114,26 +114,38 @@ A failed check does not subtract points. It sets the highest score a dimension c
 |---|---|---|
 | The main button's link is broken | Technical hygiene | 1 |
 | The sender fails DMARC alignment | Technical hygiene | 1 |
-| The HTML exceeds 104,448 characters. The check uses this to flag a risk of clipping in Gmail above 102KB | Technical hygiene | 2 |
-| The Authentication-Results header has no DMARC result | Technical hygiene | 3 |
-| Another link among the first 25 distinct links found is broken | Technical hygiene | 3 |
-| More than half the content images lack alt text with at least one letter (A to Z or a to z) | Technical hygiene | 3 |
-| Fewer than 50 words of live text in the full email, including text hidden on a phone | Technical hygiene | 3 |
+| The HTML is over 102KB, which risks clipping in Gmail | Technical hygiene | 2 |
+| The sending domain shows no DMARC result | Technical hygiene | 3 |
+| Another link in the email is broken | Technical hygiene | 3 |
+| More than half the content images lack alt text | Technical hygiene | 3 |
+| Fewer than 50 words of live text | Technical hygiene | 3 |
 | There is no plain-text version | Technical hygiene | 4 |
 | The subject starts with "RE:", "FW:" or "FWD:" | Trust | 1 |
-| No link in the body is recognized by unsubscribe or preference wording or by a token from the unsubscribe header | Trust | 1 |
+| No unsubscribe or preferences link in the body | Trust | 1 |
 | No postal address | Trust | 2 |
-| The List-Unsubscribe header is present without a List-Unsubscribe-Post header | Trust | 3 |
-| Fewer than 50 words of live text in the full email, including text hidden on a phone | Design & hierarchy | 2 |
+| An unsubscribe header without one-click unsubscribe | Trust | 3 |
+| Fewer than 50 words of live text | Design & hierarchy | 2 |
 | The email is wider than a phone screen | Design & hierarchy | 2 |
 | The main button is below the first phone screen | Design & hierarchy | 3 |
-| Three or more buttons have the same visual weight, even if they repeat the same action | Design & hierarchy | 3 |
-| The median font size across at least 200 characters of body text above the footer is under 13px on a phone | Design & hierarchy | 3 |
-| The preheader is empty, under 10 characters, just the brand name or template text such as "View in browser" | Subject & preheader | 2 |
+| Three or more buttons carry the same visual weight | Design & hierarchy | 3 |
+| Body text is smaller than 13px on a phone | Design & hierarchy | 3 |
+| The preheader is empty, very short, only the brand name, or template text such as "View in browser" | Subject & preheader | 2 |
 | Unfilled merge fields, such as `{{FirstName}}` | Relevance | 1 |
-| The model confirms a list of possible typos | Copy & voice | 4 for one flag, 3 for two or more |
+| Confirmed typos | Copy & voice | 4 for one, 3 for two or more |
 
-A link counts as broken only when both tries find the page gone (HTTP 404 or 410) or the domain missing. One success or redirect is enough to pass. Other results count as not verified. The **Other links** check can pass with some links unverified if none are confirmed broken. Links are checked at scoring time.
+### How these checks decide
+
+- HTML size is counted in characters.
+- The DMARC result comes from the Authentication-Results header.
+- The **Other links** check covers the first 25 distinct links.
+- Alt text needs at least one letter.
+- Live text is counted across the full email, including text a phone hides.
+- One-click means a List-Unsubscribe-Post header is present.
+- Repeated buttons for the same action count.
+- Font size is the median across at least 200 characters of body text above the footer.
+- A very short preheader has fewer than 10 characters.
+
+A link counts as broken only when both tries find the page gone (HTTP 404 or 410) or the domain missing. One success or redirect is enough to pass. Other results count as not verified. The **Other links** check can pass with some links unverified if none are confirmed broken. Links are checked when the email is scored, the morning after it arrives, not at the moment it was sent.
 
 The spell checker flags possible typos. The model gives one answer for the list, based on the first eight flags or fewer. If it confirms the list, the total number of flags sets the ceiling.
 
@@ -144,7 +156,9 @@ Some scored emails are not published on the scoreboard:
 - **Pending check review.** A check may cap Trust or Technical hygiene in public only after its failures on real emails have been reviewed by hand against the raw email. Until a check has passed that review, any email whose Trust or Technical hygiene score it would set is held back.
 - **A judgment of 1 with no check behind it**, as described under the hard-fail rule.
 - **Image-only emails.** An email is held back if it has fewer than 50 words of live text and still has fewer than 100 words after adding the alt text of linked images.
-- **Scoring did not finish.** A failed fetch can stop the run. An email can still be scored and published if the phone rendering fails.
+- **Scoring did not finish.** An email is held back when it could not be fetched.
+
+An email whose phone rendering failed can still be published, and its layout checks show as **not verified**.
 
 Held-back emails are not added to past boards later. Once a check passes review, it applies to boards from then on.
 
