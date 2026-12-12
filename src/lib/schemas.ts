@@ -151,6 +151,7 @@ export const scoreboardSchema = z
     date: isoDate,
     generated_at: isoDateTime,
     rubric_version: z.string().min(1),
+    checks_version: z.string().trim().min(1).default('unknown'),
     emails: z.array(emailSchema).min(1),
   })
   .superRefine((day, ctx) => {

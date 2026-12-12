@@ -15,6 +15,7 @@ scores the sends from Oct 6.
 date: 2026-10-07                    # YYYY-MM-DD, must match the filename
 generated_at: 2026-10-07T13:00:00Z  # ISO 8601 timestamp; shown in MT on the home page
 rubric_version: "1.0"               # quote it, or YAML reads it as a number
+checks_version: "1.5"               # optional string, defaults to "unknown"
 emails:                             # at least one
   - id: 2026-10-06-kestrel-outdoor-1   # globally unique across ALL files; a-z, 0-9, hyphens
     brand: Kestrel Outdoor

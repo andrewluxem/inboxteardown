@@ -15,11 +15,15 @@ export interface FlatEmail extends Email {
   /** Calendar date the email was sent, in Mountain Time. */
   sendDate: string;
   rubricVersion: string;
+  checksVersion: string;
 }
 
 export function flatten(days: ScoreboardDay[]): FlatEmail[] {
   return days.flatMap((d) =>
-    d.emails.map((e) => ({ ...e, boardDate: d.date, sendDate: mtDate(e.sent_at), rubricVersion: d.rubric_version })),
+    d.emails.map((e) => ({
+      ...e, boardDate: d.date, sendDate: mtDate(e.sent_at),
+      rubricVersion: d.rubric_version, checksVersion: d.checks_version,
+    })),
   );
 }
 
@@ -78,6 +82,7 @@ export interface BrandSummary {
   windowEnd: string;
   sends: Scored<FlatEmail>[];
   avgTotal: number;
+  mixedChecksVersions: boolean;
   /** Sends per 7 covered send days (see coveredSendDays). */
   sendsPerWeek: number;
   /** How many send days in the window the rate is over. */
@@ -133,6 +138,8 @@ export function summarizeBrand(
   if (!mine.length) return undefined;
 
   const sends = mine.map(score).sort(latestFirst);
+  const knownVersions = new Set(mine.map((e) => e.checksVersion));
+  knownVersions.delete('unknown');
   const latest = sends[0]!.email;
   const industry = latest.industry;
   const start = windowStart(end, windowDays);
@@ -162,6 +169,7 @@ export function summarizeBrand(
     windowEnd: end,
     sends,
     avgTotal: average(sends.map((s) => s.total)),
+    mixedChecksVersions: knownVersions.size > 1,
     sendsPerWeek: (sends.length / coveredDays) * 7,
     coveredDays,
     hardFails: sends.filter((s) => s.capped).length,

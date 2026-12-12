@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { coveredSendDays, flatten, inWindow, summarizeBrand, windowEnd } from '../src/lib/brands';
-import type { ScoreboardDay } from '../src/lib/schemas';
+import { scoreboardSchema, type ScoreboardDay } from '../src/lib/schemas';
 import { dims, makeEmail } from './helpers';
 
 function day(date: string, sentAt: string, slug: string, score: number, industry: 'food' | 'home' = 'food'): ScoreboardDay {
@@ -8,6 +8,7 @@ function day(date: string, sentAt: string, slug: string, score: number, industry
     date,
     generated_at: new Date(`${date}T13:00:00Z`),
     rubric_version: '1.0',
+    checks_version: 'unknown',
     emails: [
       makeEmail({ id: `${slug}-${date}`, brand: slug, brand_slug: slug, industry, sent_at: new Date(sentAt), dimensions: dims(score) }),
     ],
@@ -27,6 +28,29 @@ describe('brand aggregation', () => {
 
   it('ends the window on the day before the latest scoreboard', () => {
     expect(end).toBe('2026-10-30');
+  });
+
+  it('treats a board without a checks version as unknown', () => {
+    const { date, generated_at, rubric_version, emails } = days[0]!;
+    const board = scoreboardSchema.parse({ date, generated_at, rubric_version, emails });
+    expect(board.checks_version).toBe('unknown');
+    expect(flatten([board])[0]?.checksVersion).toBe('unknown');
+    expect(summarizeBrand(all, 'alpha', end)?.mixedChecksVersions).toBe(false);
+  });
+
+  it('only flags multiple known versions for this brand inside the window', () => {
+    const boards = [
+      { ...days[1]!, checks_version: '1.3' }, // outside the window
+      scoreboardSchema.parse({ ...days[2]!, checks_version: '1.4' }),
+      days[3]!, // unknown
+      { ...day('2026-10-20', '2026-10-19T18:00:00Z', 'beta', 4), checks_version: '1.5' },
+    ];
+    const mixed = () => summarizeBrand(flatten(boards), 'alpha', end)?.mixedChecksVersions;
+    expect(mixed()).toBe(false);
+    boards.push({ ...day('2026-10-21', '2026-10-20T18:00:00Z', 'alpha', 4), checks_version: '1.4' });
+    expect(mixed()).toBe(false);
+    boards.push({ ...day('2026-10-22', '2026-10-21T18:00:00Z', 'alpha', 4), checks_version: '1.5' });
+    expect(mixed()).toBe(true);
   });
 
   it('limits to 30 days', () => {
