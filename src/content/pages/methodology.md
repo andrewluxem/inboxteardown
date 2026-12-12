@@ -18,7 +18,7 @@ These scores are pre-calibration. Rubric 1.0 is a first version: the level descr
 - **Design & hierarchy:** how well the layout leads the eye to the one thing that matters, on a phone.
 - **Copy & voice:** how specific the writing is, and how recognizably it sounds like this brand.
 - **Call to action:** how obvious and specific the next step is.
-- **Relevance:** how well the send fits what the subscriber told the brand and where they are as a customer.
+- **Relevance:** how well the send seems to fit the subscriber, judging from the email alone.
 - **Trust:** whether the email reads as trustworthy rather than spammy, deceptive, or phishing-adjacent.
 - **Technical hygiene:** whether the email is built and sent correctly. This one is scored by automated checks only.
 
@@ -68,6 +68,8 @@ The first seven dimensions are scored against five written levels. The note on e
 
 **Relevance**
 
+The model judges fit and timing from the email alone. It has no subscriber history or signup data.
+
 - 5: Fits what the subscriber told the brand and the lifecycle stage: right stage, timely, no merge-field failures.
 - 4: Fits the lifecycle stage, with light use of what the subscriber shared.
 - 3: A generic batch send that fits the stage but uses nothing the subscriber shared.
@@ -96,11 +98,11 @@ A 1 on either of these is published only when a failed automated check backs it,
 
 ## Checks and judgment
 
-Some of the score comes from automated checks that give the same answer every time. Each scorecard lists them under Automated checks with one of three results: **pass**, **fail**, or **not verified**. Not verified means the check could not reach a verdict, for example because a website blocked the request or timed out. A not-verified result never lowers a score.
+Some of the score comes from automated checks that give the same answer on the same saved evidence. Link results and phone measurements can change between runs. The typo check uses the model to confirm spelling errors. Each scorecard lists the checks under Automated checks with one of three results: **pass**, **fail**, or **not verified**. Not verified means the check could not reach a verdict, for example because a website blocked the request or timed out. A not-verified result never lowers a score.
 
-The rest is judgment, made by an AI language model. It reads the email's visible text line by line, along with measurements from a phone-sized rendering of the email: where the main button sits, font sizes, and how much of the email is live text rather than images. It does not look at the images themselves. For each dimension it picks one of the five written levels above and names the line of the email that supports it.
+The rest is judgment, made by an AI language model. It reads up to 255 lines from the email, with up to 300 characters per body line. It gets phone measurements when available and descriptions of linked images when the email has fewer than 50 words of live text. It does not look at the images themselves. For each dimension it judges, the score is the average of the five levels weighted by their probabilities, rounded to the nearest whole number. The model chooses a supporting line separately. Sometimes there is no supporting line.
 
-Consistency comes from three things. Every email gets the same instructions and the same level descriptions. Those instructions change only when the rubric version changes. And each answer is stored, so scoring the same email again gives the same result.
+Consistency comes from three things. Every email gets the same instructions and the same level descriptions. Those instructions change only when the rubric version changes. Saved answers are reused when the email, prompt and model match. A change in the evidence can change the score.
 
 Each dimension on a scorecard is labeled with its source: CHECK when automated checks alone set it, JUDGMENT when the model's level set it, and BOTH when the model scored it and a check limited the score.
 
@@ -112,28 +114,40 @@ A failed check does not subtract points. It sets the highest score a dimension c
 |---|---|---|
 | The main button's link is broken | Technical hygiene | 1 |
 | The sender fails DMARC alignment | Technical hygiene | 1 |
-| The HTML is over 102KB, so Gmail clips it | Technical hygiene | 2 |
-| The sending domain has no DMARC record | Technical hygiene | 3 |
-| Other links in the email are broken | Technical hygiene | 3 |
+| The HTML is over 102KB, which risks clipping in Gmail | Technical hygiene | 2 |
+| The sending domain shows no DMARC result | Technical hygiene | 3 |
+| Another link in the email is broken | Technical hygiene | 3 |
 | More than half the content images lack alt text | Technical hygiene | 3 |
 | Fewer than 50 words of live text | Technical hygiene | 3 |
 | There is no plain-text version | Technical hygiene | 4 |
-| The subject starts with a fake "RE:" or "FW:" | Trust | 1 |
-| No unsubscribe link in the body | Trust | 1 |
+| The subject starts with "RE:", "FW:" or "FWD:" | Trust | 1 |
+| No unsubscribe or preferences link in the body | Trust | 1 |
 | No postal address | Trust | 2 |
 | An unsubscribe header without one-click unsubscribe | Trust | 3 |
 | Fewer than 50 words of live text | Design & hierarchy | 2 |
 | The email is wider than a phone screen | Design & hierarchy | 2 |
 | The main button is below the first phone screen | Design & hierarchy | 3 |
-| Several buttons compete to be the main one | Design & hierarchy | 3 |
+| Three or more buttons carry the same visual weight | Design & hierarchy | 3 |
 | Body text is smaller than 13px on a phone | Design & hierarchy | 3 |
-| The preheader is template text, such as "View in browser" | Subject & preheader | 2 |
+| The preheader is empty, very short, only the brand name, or template text such as "View in browser" | Subject & preheader | 2 |
 | Unfilled merge fields, such as `{{FirstName}}` | Relevance | 1 |
-| One confirmed typo | Copy & voice | 4 (3 for two or more) |
+| Confirmed typos | Copy & voice | 4 for one, 3 for two or more |
 
-A link counts as broken only when it fails for certain on two separate tries: the page is gone (HTTP 404 or 410) or the domain does not exist. Server errors, timeouts, and sites that block automated requests are recorded as not verified. Links are checked when the email is scored, the morning after it arrives, not at the moment it was sent.
+### How these checks decide
 
-Typos are flagged by a spell checker and count only after the model confirms they are real errors rather than brand or product names.
+- HTML size is counted in characters.
+- The DMARC result comes from the Authentication-Results header.
+- The **Other links** check covers the first 25 distinct links.
+- Alt text needs at least one letter.
+- Live text is counted across the full email, including text a phone hides.
+- One-click means a List-Unsubscribe-Post header is present.
+- Repeated buttons for the same action count.
+- Font size is the median across at least 200 characters of body text above the footer.
+- A very short preheader has fewer than 10 characters.
+
+A link counts as broken only when both tries find the page gone (HTTP 404 or 410) or the domain missing. One success or redirect is enough to pass. Other results count as not verified. The **Other links** check can pass with some links unverified if none are confirmed broken. Links are checked when the email is scored, the morning after it arrives, not at the moment it was sent.
+
+The spell checker flags possible typos. The model gives one answer for the list, based on the first eight flags or fewer. If it confirms the list, the total number of flags sets the ceiling.
 
 ## When an email is held back
 
@@ -141,8 +155,10 @@ Some scored emails are not published on the scoreboard:
 
 - **Pending check review.** A check may cap Trust or Technical hygiene in public only after its failures on real emails have been reviewed by hand against the raw email. Until a check has passed that review, any email whose Trust or Technical hygiene score it would set is held back.
 - **A judgment of 1 with no check behind it**, as described under the hard-fail rule.
-- **Image-only emails.** An email made almost entirely of images cannot be judged from its text, so it is held back.
-- **Scoring did not finish**, for example because the email could not be fetched or rendered.
+- **Image-only emails.** An email is held back if it has fewer than 50 words of live text and still has fewer than 100 words after adding the alt text of linked images.
+- **Scoring did not finish.** An email is held back when it could not be fetched.
+
+An email whose phone rendering failed can still be published, and its layout checks show as **not verified**.
 
 Held-back emails are not added to past boards later. Once a check passes review, it applies to boards from then on.
 

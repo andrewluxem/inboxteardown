@@ -34,7 +34,7 @@ describe('sendTime', () => {
 });
 
 function board(emails: ReturnType<typeof makeEmail>[]): ScoreboardDay {
-  return { date: '2026-10-27', generated_at: new Date('2026-10-27T13:00:00Z'), rubric_version: '1.0', emails };
+  return { date: '2026-10-27', generated_at: new Date('2026-10-27T13:00:00Z'), rubric_version: '1.0', checks_version: 'unknown', emails };
 }
 
 describe('boardSiblings', () => {

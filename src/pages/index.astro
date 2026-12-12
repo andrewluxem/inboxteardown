@@ -15,6 +15,7 @@ import { ogPath } from '../lib/og';
 const day = await getLatestDay();
 const ranked = rank(day.emails);
 const { best, worst, worstIsCap } = bestAndWorst(day.emails);
+const tie = (n: number) => n ? ` (tied with ${n} ${n === 1 ? 'other' : 'others'})` : '';
 const teardown = (await getTeardowns())[0];
 
 // Server-rendered stats describe every row (the no-JS view). The filter
@@ -47,8 +48,11 @@ const sendsDay = addDays(day.date, -1);
       </p>
 
       <div class="pair">
-        {best && <EmailMiniCard email={best.email} label="Highest score yesterday" lateLabel="Highest score" tone="best" />}
-        {worst && <EmailMiniCard email={worst.email} label={worstIsCap ? 'Hard fail yesterday' : 'Lowest score yesterday'} lateLabel={worstIsCap ? 'Hard fail' : 'Lowest score'} tone="fail" />}
+        {best && <EmailMiniCard email={best.email}
+          label={`Highest score yesterday${tie(best.tiedWith)}`} lateLabel={`Highest score${tie(best.tiedWith)}`} tone="best" />}
+        {worst && <EmailMiniCard email={worst.email}
+          label={worstIsCap ? 'Hard fail yesterday' : `Lowest score yesterday${tie(worst.tiedWith)}`}
+          lateLabel={worstIsCap ? 'Hard fail' : `Lowest score${tie(worst.tiedWith)}`} tone="fail" />}
       </div>
 
       <section class="section" aria-labelledby="board-heading">

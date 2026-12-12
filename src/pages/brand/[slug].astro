@@ -18,10 +18,13 @@ export const getStaticPaths = (async () => {
 interface Props { brand: BrandSummary }
 const { brand } = Astro.props;
 const industry = industryLabel(brand.industry);
+const peers = brand.industryDimAvgs;
+const checksNote = "This brand's scores use more than one version of the automated checks.";
+const rankDescription = peers ? `, rank ${brand.rank} of ${brand.rankOf} in ${industry}` : '';
 const kindLabel = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Transactional' } as const;
 const pct = (n: number, max: number) => `${((n / max) * 100).toFixed(1)}%`;
 ---
-<Base title={brand.name} description={`${brand.name} marketing email scores for the last 30 days: ${brand.avgTotal.toFixed(1)}/${TOTAL_MAX} average, rank ${brand.rank} of ${brand.rankOf} in ${industry}.`}>
+<Base title={brand.name} description={`${brand.name} marketing email scores for the last 30 days: ${brand.avgTotal.toFixed(1)}/${TOTAL_MAX} average${rankDescription}.`}>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <ol>
       <li><a href="/">Scoreboard</a></li>
@@ -31,11 +34,16 @@ const pct = (n: number, max: number) => `${((n / max) * 100).toFixed(1)}%`;
   </nav>
   <h1 class="display">{brand.name}</h1>
   <p class="sub">
-    {industry} · Tracked since <span class="num">{formatMedium(brand.trackedSince)}</span> · Rank <span class="num">{brand.rank}</span> of <span class="num">{brand.rankOf}</span> in {industry} (30 days)
+    {industry} · Tracked since <span class="num">{formatMedium(brand.trackedSince)}</span>
+    {peers && <> · Rank <span class="num">{brand.rank}</span> of <span class="num">{brand.rankOf}</span> in {industry} (30 days)</>}
   </p>
 
   <dl class="stats brand-stats">
-    <div class="stat card"><dt class="eyebrow label">Average total</dt><dd class="value">{brand.avgTotal.toFixed(1)}<small>/{TOTAL_MAX}</small></dd></div>
+    <div class="stat card">
+      <dt class="eyebrow label">Average total</dt>
+      <dd class="value">{brand.avgTotal.toFixed(1)}<small>/{TOTAL_MAX}</small></dd>
+      {brand.mixedChecksVersions && <dd class="muted checks-note">{checksNote}</dd>}
+    </div>
     <div class="stat card"><dt class="eyebrow label">Sends per week</dt><dd class="value">{brand.sendsPerWeek.toFixed(1)}{brand.coveredDays < FREE_WINDOW_DAYS && <small> over {brand.coveredDays} {brand.coveredDays === 1 ? 'day' : 'days'}</small>}</dd></div>
     <div class="stat card"><dt class="eyebrow label">Hard fails</dt><dd class:list={['value', { accent: brand.hardFails > 0 }]}>{brand.hardFails}</dd></div>
   </dl>
@@ -73,7 +81,9 @@ const pct = (n: number, max: number) => `${((n / max) * 100).toFixed(1)}%`;
       <section aria-labelledby="rubric-heading">
         <div class="section-head">
           <h2 id="rubric-heading" class="display">Rubric averages</h2>
-          <p class="eyebrow"><span class="tick-key" aria-hidden="true"></span> {industry} average</p>
+          {peers
+            ? <p class="eyebrow"><span class="tick-key" aria-hidden="true"></span> {industry} average · {brand.peerCount} other brands</p>
+            : <p class="muted">There aren't enough brands in this category to compare yet.</p>}
         </div>
         <ul class="card rubric">
           {DIMENSION_KEYS.map((k) => (
@@ -81,14 +91,15 @@ const pct = (n: number, max: number) => `${((n / max) * 100).toFixed(1)}%`;
               <span class="rubric-name">{DIMENSIONS[k]}</span>
               <span class="track" aria-hidden="true">
                 <span class="fill" style={`width: ${pct(brand.dimAvgs[k], SCORE_MAX)}`} />
-                <span class="tick" style={`left: ${pct(brand.industryDimAvgs[k], SCORE_MAX)}`} />
+                {peers && <span class="tick" style={`left: ${pct(peers[k], SCORE_MAX)}`} />}
               </span>
               <span class="rubric-vals num">
-                {brand.dimAvgs[k].toFixed(1)} <span class="muted">vs {brand.industryDimAvgs[k].toFixed(1)}</span>
+                {brand.dimAvgs[k].toFixed(1)} {peers && <span class="muted">vs {peers[k].toFixed(1)}</span>}
               </span>
             </li>
           ))}
         </ul>
+        {peers && brand.mixedChecksVersions && <p class="muted checks-note">{checksNote}</p>}
       </section>
 
       <section class="section" aria-labelledby="recent-heading">
@@ -127,7 +138,9 @@ const pct = (n: number, max: number) => `${((n / max) * 100).toFixed(1)}%`;
 <style>
   .sub { margin-top: 14px; color: var(--ink-2); font-size: var(--text-lg); }
   .brand-stats { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-  .brand-stats .stat { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .brand-stats .stat { display: flex; flex-direction: column; }
+  .brand-stats .value { order: -1; }
+  .checks-note { margin-top: 8px; font-size: var(--text-sm); }
 
   .strip-card { padding: 20px 20px 16px; }
   .strip { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; height: 140px; border-bottom: 1px solid var(--rule); }

@@ -1,6 +1,7 @@
 // Progressive enhancement for the scoreboard. Without JS every row shows and
 // the controls stay hidden; with JS, rows are filtered via `hidden` and the
 // stat trio, rank numbers, and empty state are kept in sync.
+import { competitionRanks } from '../lib/scoring';
 
 export function initScoreboardFilters(root: ParentNode = document): void {
   const board = root.querySelector<HTMLElement>('[data-board]');
@@ -16,6 +17,7 @@ export function initScoreboardFilters(root: ParentNode = document): void {
   let campaignsOnly = toggle?.getAttribute('aria-pressed') === 'true';
 
   function apply(): void {
+    const rankFor = competitionRanks();
     let shown = 0;
     let sum = 0;
     let fails = 0;
@@ -25,10 +27,12 @@ export function initScoreboardFilters(root: ParentNode = document): void {
       row.hidden = !visible;
       if (!visible) continue;
       shown++;
-      sum += Number(row.dataset.total);
-      if (row.dataset.capped === 'true') fails++;
+      const total = Number(row.dataset.total);
+      sum += total;
+      const capped = row.dataset.capped === 'true';
+      if (capped) fails++;
       const rank = row.querySelector('[data-rank]');
-      if (rank) rank.textContent = String(shown);
+      if (rank) rank.textContent = String(rankFor(total, capped, shown));
     }
     if (empty) empty.hidden = shown > 0;
     const count = stat('count');
