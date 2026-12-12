@@ -49,6 +49,29 @@ describe('band thresholds', () => {
 });
 
 describe('rank', () => {
+  it('shares first place and skips the occupied positions, even when row order changes', () => {
+    const fail = { name: 'HTML size', result: 'fail' } as const;
+    const report = { name: 'Icon link labels', result: 'fail' } as const;
+    const unknown = { name: 'Other links', result: 'unverified' } as const;
+    const flat = dims(4);
+    const uneven = dims(4, { cta: 3, copy_voice: 5 });
+    const rows = [
+      makeEmail({ id: 'b', brand: 'Beta', dimensions: flat, checks: [fail] }),
+      makeEmail({ id: 'a', brand: 'Alpha', dimensions: uneven, checks: [report] }),
+      makeEmail({ id: 'z', brand: 'Zulu', dimensions: flat, checks: [unknown] }),
+      makeEmail({ id: 'c', brand: 'Beta', dimensions: flat, checks: [fail] }),
+      makeEmail({ id: 'd', brand: 'Delta', dimensions: flat, checks: [fail] }),
+      makeEmail({ id: 'last', dimensions: dims(3), checks: [unknown] }),
+    ];
+    expect(rank(rows.reverse()).map((s) => [s.email.id, s.rank])).toEqual([
+      ['z', 1], ['a', 1], ['b', 1], ['c', 1], ['d', 1], ['last', 6],
+    ]);
+  });
+  it('uses the higher minimum first when check results are missing', () => {
+    const a = makeEmail({ brand: 'Alpha', dimensions: dims(3, { cta: 2, copy_voice: 4 }) });
+    const b = makeEmail({ brand: 'Beta', dimensions: dims(3), checks: [{ name: 'HTML size', result: 'fail' }] });
+    expect(rank([a, b]).map((s) => s.email.id)).toEqual([b.id, a.id]);
+  });
   it('puts every capped email after every non-capped email', () => {
     const highCapped = makeEmail({ dimensions: dims(5, { technical_hygiene: 1 }) }); // 36, capped
     const low = makeEmail({ dimensions: dims(2) }); // 16
@@ -65,6 +88,16 @@ describe('rank', () => {
 });
 
 describe('bestAndWorst', () => {
+  it('counts the other sends tied at either end of the board', () => {
+    const high = makeEmail({ dimensions: dims(4) });
+    const low = makeEmail({ dimensions: dims(2) });
+    const result = bestAndWorst([
+      high, low, makeEmail({ dimensions: dims(4) }), makeEmail({ dimensions: dims(4), kind: 'welcome' }),
+      makeEmail({ dimensions: dims(2) }),
+    ]);
+    expect(result.best?.tiedWith).toBe(2);
+    expect(result.worst?.tiedWith).toBe(1);
+  });
   it('best is the top non-capped campaign; worst is the first capped email', () => {
     const welcome = makeEmail({ kind: 'welcome', dimensions: dims(5) });
     const best = makeEmail({ dimensions: dims(4) });

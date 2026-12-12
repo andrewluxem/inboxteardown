@@ -4,11 +4,11 @@ import Legend from './Legend.astro';
 import SendOrdinal from './SendOrdinal.astro';
 import { INDUSTRY_KEYS, industryLabel } from '../config/industries';
 import { DIMENSIONS } from '../config/rubric';
-import { cappingDimension, type Scored } from '../lib/scoring';
+import { cappingDimension, type Ranked, type Scored } from '../lib/scoring';
 import { sendOrdinal } from '../lib/sends';
 import type { Email } from '../lib/schemas';
 
-interface Props { ranked: Scored<Email>[] }
+interface Props { ranked: Ranked<Email>[] }
 const { ranked } = Astro.props;
 
 const present = INDUSTRY_KEYS.filter((k) => ranked.some((s) => s.email.industry === k)).map((k) => ({
@@ -49,11 +49,11 @@ const kindLabel = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Tr
         <span>#</span><span>Brand</span><span>Industry</span><span>Subject</span><span>Type</span><span class="c-score">Score</span>
       </div>
       <ol class="board-rows" aria-label="Emails ranked by score">
-        {ranked.map((s, i) => {
+        {ranked.map((s) => {
           const flag = flagFor(s);
           return (
             <li class="row" data-industry={s.email.industry} data-kind={s.email.kind} data-total={s.total} data-capped={String(s.capped)}>
-              <span class="c-rank num" data-rank>{i + 1}</span>
+              <span class="c-rank num" data-rank>{s.rank}</span>
               <span class="c-brand">
                 {s.email.brand}<span class="c-industry-inline"> · {industryLabel(s.email.industry)}</span>
                 {sendOrdinal(s.email) && <span class="c-ordinal"><span class="c-ordinal-sep"> · </span><SendOrdinal email={s.email} /></span>}

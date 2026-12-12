@@ -51,22 +51,44 @@ export function score<T extends HasDimensions>(e: T): Scored<T> {
   return { email: e, total: t, capped, band: bandFor(t, capped) };
 }
 
-/**
- * Leaderboard order: every non-capped email first by total descending, then
- * capped emails by total descending. Ties break on brand, then id, so the
- * order is stable across builds.
- */
-export function rank<T extends HasDimensions & { brand: string; id: string }>(emails: T[]): Scored<T>[] {
-  return emails.map(score).sort((a, b) => {
+type Rankable = Pick<Email, 'brand' | 'id' | 'dimensions' | 'checks'>;
+export type Ranked<T> = Scored<T> & { rank: number };
+
+// These public checks only report findings and never set a ceiling.
+const REPORT_ONLY = new Set(['Icon link labels', 'Link domains', 'Tracking parameters']);
+
+/** Start a fresh count for each view. Equal totals share the first visible position. */
+export function competitionRanks() {
+  const first = new Map<number, number>();
+  return (total: number, position: number): number => {
+    if (!first.has(total)) first.set(total, position);
+    return first.get(total)!;
+  };
+}
+
+/** Capped sends still come last. The remaining tie breakers only order rows. */
+export function rank<T extends Rankable>(emails: T[]): Ranked<T>[] {
+  // Older exports can omit checks. Don't treat missing evidence as a clean pass.
+  const haveChecks = emails.every((e) => e.checks.length > 0);
+  const rows = emails.map((e) => ({
+    ...score(e),
+    failures: haveChecks ? e.checks.filter((c) => c.result === 'fail' && !REPORT_ONLY.has(c.name)).length : 0,
+    lowest: e.dimensions[lowestDimension(e)].score,
+  }));
+  rows.sort((a, b) => {
     if (a.capped !== b.capped) return a.capped ? 1 : -1;
     if (a.total !== b.total) return b.total - a.total;
+    if (a.failures !== b.failures) return a.failures - b.failures;
+    if (a.lowest !== b.lowest) return b.lowest - a.lowest;
     return a.email.brand.localeCompare(b.email.brand) || a.email.id.localeCompare(b.email.id);
   });
+  const rankFor = competitionRanks();
+  return rows.map((row, i) => ({ ...row, rank: rankFor(row.total, i + 1) }));
 }
 
 export interface BestWorst<T> {
-  best?: Scored<T>;
-  worst?: Scored<T>;
+  best?: Scored<T> & { tiedWith: number };
+  worst?: Scored<T> & { tiedWith: number };
   worstIsCap: boolean;
 }
 
@@ -74,17 +96,20 @@ export interface BestWorst<T> {
  * Best: highest total among non-capped campaigns. Worst: the first capped
  * email in leaderboard order, or failing that the lowest-scoring campaign.
  */
-export function bestAndWorst<T extends HasDimensions & { brand: string; id: string; kind: string }>(
+export function bestAndWorst<T extends Rankable & { kind: string }>(
   emails: T[],
 ): BestWorst<T> {
   const ranked = rank(emails);
-  const campaigns = ranked.filter((s) => s.email.kind === 'campaign');
-  const best = campaigns.find((s) => !s.capped);
+  const campaigns = ranked.filter((s) => s.email.kind === 'campaign' && !s.capped);
   const cap = ranked.find((s) => s.capped);
-  if (cap) return { best, worst: cap, worstIsCap: true };
-  const uncappedCampaigns = campaigns.filter((s) => !s.capped);
-  const worst = uncappedCampaigns[uncappedCampaigns.length - 1];
-  return { best, worst: worst === best && uncappedCampaigns.length < 2 ? undefined : worst, worstIsCap: false };
+  const withTies = (row: Scored<T> | undefined) => row && ({
+    ...row, tiedWith: ranked.filter((s) => s.total === row.total).length - 1,
+  });
+  return {
+    best: withTies(campaigns[0]),
+    worst: withTies(cap ?? (campaigns.length > 1 ? campaigns.at(-1) : undefined)),
+    worstIsCap: !!cap,
+  };
 }
 
 export function average(nums: number[]): number {
