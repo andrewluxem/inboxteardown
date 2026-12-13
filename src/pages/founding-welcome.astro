@@ -1,0 +1,17 @@
+---
+// Where the founding-member Stripe Payment Links redirect after payment
+// (set the link's after-payment URL to https://www.inboxteardown.com/founding-welcome/).
+// Static, no script, not indexed.
+import Base from '../layouts/Base.astro';
+import { SITE, mailto } from '../config/site';
+---
+<Base title="Welcome, founding member" noindex>
+  <div style="max-width: 760px; padding-block: 24px 64px;">
+    <p class="eyebrow">Watchlist · Founding member</p>
+    <h1 class="display" style="margin-top: 12px;">You're a founding member</h1>
+    <p class="lede" style="margin-top: 18px;">Thanks for backing the Watchlist. Your founding rate is locked for as long as you stay subscribed, and you'll get access before anyone else.</p>
+    <p class="lede" style="margin-top: 18px;">We'll email you within a day to ask which 5 brands you want to watch first. If the Watchlist isn't open by {SITE.founding.refundBy}, you get a full refund.</p>
+    <p class="muted" style="margin-top: 18px;">Questions, or want to cancel? Email <a href={mailto('Watchlist founding member')}>{SITE.contactEmail}</a>.</p>
+    <p style="margin-top: 28px;"><a class="btn" href="/">Back to the scoreboard</a></p>
+  </div>
+</Base>

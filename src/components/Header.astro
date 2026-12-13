@@ -2,8 +2,8 @@
 const items = [
   { href: '/', label: 'Scoreboard', match: (p: string) => p === '/' || p.startsWith('/email/') || p.startsWith('/brand/') },
   { href: '/teardown/', label: 'Teardown', match: (p: string) => p.startsWith('/teardown/') },
-  // The tracker index: the current tracker and the finished ones. Always public.
-  { href: '/tracker/', label: 'Tracker', match: (p: string) => p.startsWith('/tracker/') },
+  // The trackers index: every seasonal tracker, running now and past seasons. Always public.
+  { href: '/tracker/', label: 'Trackers', match: (p: string) => p.startsWith('/tracker/') },
   { href: '/methodology/', label: 'Methodology', match: (p: string) => p.startsWith('/methodology/') },
   { href: '/watchlist/', label: 'Watchlist', match: (p: string) => p.startsWith('/watchlist/') },
 ];

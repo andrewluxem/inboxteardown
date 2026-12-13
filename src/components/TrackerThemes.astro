@@ -1,0 +1,50 @@
+---
+// "Also running" Tier 2 themes overlapping an active Tier 1 seasonal tracker.
+import { formatShort } from '../lib/dates';
+import type { SeasonTheme } from '../lib/schemas';
+
+interface Props {
+  themes: SeasonTheme[];
+}
+const { themes } = Astro.props;
+---
+{themes.length > 0 && (
+  <section class="section" aria-labelledby="themes-heading">
+    <div class="section-head">
+      <h2 id="themes-heading" class="display">Also running</h2>
+      <p class="eyebrow">Overlapping themes</p>
+    </div>
+    <ul class="theme-list card">
+      {themes.map((th) => (
+        <li class="theme-item">
+          <div class="theme-head">
+            <h3 class="theme-name">
+              {th.name}
+              {th.dates_provisional && <span class="prov-badge">Dates provisional</span>}
+            </h3>
+            <p class="eyebrow num">{formatShort(th.start)} to {formatShort(th.end)}</p>
+          </div>
+          <p class="theme-meta num">
+            {th.send_count} {th.send_count === 1 ? 'send' : 'sends'} from {th.brand_count} {th.brand_count === 1 ? 'brand' : 'brands'}
+            {th.first_mention ? ` · First mention ${formatShort(th.first_mention)}` : ''}
+            {th.median_discount !== null ? ` · Median ${th.median_discount}% off` : ''}
+          </p>
+          {th.top_brands.length > 0 && (
+            <p class="theme-brands">Top senders: {th.top_brands.join(', ')}</p>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .theme-list { list-style: none; padding: 8px 20px; margin-top: 16px; }
+  .theme-item { padding-block: 14px; border-top: 1px solid var(--rule-2); }
+  .theme-item:first-child { border-top: 0; }
+  .theme-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+  .theme-name { font-size: 1rem; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .theme-meta { margin-top: 6px; font-size: var(--text-sm); color: var(--ink-2); }
+  .theme-brands { margin-top: 4px; font-size: var(--text-sm); color: var(--muted); }
+  .prov-badge { font-family: var(--font-mono); font-size: var(--eyebrow); text-transform: uppercase; letter-spacing: var(--tracking); padding: 2px 6px; border: 1px solid var(--rule); color: var(--muted); }
+</style>

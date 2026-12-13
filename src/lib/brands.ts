@@ -7,6 +7,7 @@ import type { Email, ScoreboardDay } from './schemas';
 import { average, score, type Scored } from './scoring';
 
 export const FREE_WINDOW_DAYS = 30;
+const MIN_PEER_BRANDS = 3;
 
 export interface FlatEmail extends Email {
   /** Date of the scoreboard file the email appeared on. */
@@ -14,11 +15,15 @@ export interface FlatEmail extends Email {
   /** Calendar date the email was sent, in Mountain Time. */
   sendDate: string;
   rubricVersion: string;
+  checksVersion: string;
 }
 
 export function flatten(days: ScoreboardDay[]): FlatEmail[] {
   return days.flatMap((d) =>
-    d.emails.map((e) => ({ ...e, boardDate: d.date, sendDate: mtDate(e.sent_at), rubricVersion: d.rubric_version })),
+    d.emails.map((e) => ({
+      ...e, boardDate: d.date, sendDate: mtDate(e.sent_at),
+      rubricVersion: d.rubric_version, checksVersion: d.checks_version,
+    })),
   );
 }
 
@@ -77,6 +82,7 @@ export interface BrandSummary {
   windowEnd: string;
   sends: Scored<FlatEmail>[];
   avgTotal: number;
+  mixedChecksVersions: boolean;
   /** Sends per 7 covered send days (see coveredSendDays). */
   sendsPerWeek: number;
   /** How many send days in the window the rate is over. */
@@ -84,7 +90,8 @@ export interface BrandSummary {
   hardFails: number;
   strip: StripDay[];
   dimAvgs: DimAverages;
-  industryDimAvgs: DimAverages;
+  peerCount: number;
+  industryDimAvgs?: DimAverages;
   rank: number;
   rankOf: number;
   themes: [string, number][];
@@ -131,6 +138,8 @@ export function summarizeBrand(
   if (!mine.length) return undefined;
 
   const sends = mine.map(score).sort(latestFirst);
+  const knownVersions = new Set(mine.map((e) => e.checksVersion));
+  knownVersions.delete('unknown');
   const latest = sends[0]!.email;
   const industry = latest.industry;
   const start = windowStart(end, windowDays);
@@ -142,7 +151,11 @@ export function summarizeBrand(
   }));
 
   const ranking = industryRanking(windowed, industry);
-  const industryEmails = windowed.filter((e) => ranking.some((r) => r.slug === e.brand_slug));
+  const peers = new Set(ranking.map((r) => r.slug));
+  peers.delete(slug);
+  const industryDimAvgs = peers.size >= MIN_PEER_BRANDS
+    ? dimAverages(windowed.filter((e) => peers.has(e.brand_slug)))
+    : undefined;
 
   const themeCounts = new Map<string, number>();
   for (const e of mine) for (const t of e.themes) themeCounts.set(t, (themeCounts.get(t) ?? 0) + 1);
@@ -156,12 +169,14 @@ export function summarizeBrand(
     windowEnd: end,
     sends,
     avgTotal: average(sends.map((s) => s.total)),
+    mixedChecksVersions: knownVersions.size > 1,
     sendsPerWeek: (sends.length / coveredDays) * 7,
     coveredDays,
     hardFails: sends.filter((s) => s.capped).length,
     strip,
     dimAvgs: dimAverages(mine),
-    industryDimAvgs: dimAverages(industryEmails),
+    peerCount: peers.size,
+    industryDimAvgs,
     rank: ranking.findIndex((r) => r.slug === slug) + 1,
     rankOf: ranking.length,
     themes: [...themeCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),

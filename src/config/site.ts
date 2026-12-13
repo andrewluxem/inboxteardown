@@ -3,6 +3,9 @@
 // from here. Keep it free of import.meta.env so plain Node can import it.
 export const SITE = {
   name: 'Inbox Teardown',
+  // The legal entity that runs the site and takes Watchlist payments. Shown in
+  // the footer and filled into the terms and refund pages as {operator}.
+  operator: 'Some Luck Productions LLC',
   siteUrl: 'https://www.inboxteardown.com',
   contactEmail: 'support@inboxteardown.com',
   // Where signups are stored: the provider's display name as a plain string
@@ -28,6 +31,18 @@ export const SITE = {
   // (src/pages/watchlist.astro) with "Planned launch price..." under it;
   // nothing else reads it.
   watchlistPrice: '$39/mo',
+  // Founding-member pre-sale on /watchlist/. The prices and refund date are
+  // display text. The Stripe Payment Link URLs stay null until the links
+  // exist; while both are null the page shows the offer with only the
+  // waitlist form, so nothing points at a payment page that isn't there.
+  founding: {
+    monthlyPrice: '$29/mo',
+    annualPrice: '$290/yr',
+    seats: 25,
+    refundBy: 'March 31, 2027',
+    monthlyLink: 'https://buy.stripe.com/9B6aEZc9Aa0Jc8p3XN93y00' as string | null,
+    annualLink: 'https://buy.stripe.com/8x2aEZ8Xo3ClgoF0LB93y01' as string | null,
+  },
   // Free pages show this many days of brand history.
   freeHistoryDays: 30,
 };
