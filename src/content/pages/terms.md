@@ -13,7 +13,7 @@ The scoreboard, scorecards, brand pages, teardowns and trackers are free to read
 
 ## The Watchlist subscription
 
-The Watchlist is a business subscription for competitor email monitoring. It includes a private watchlist of competitor brands, full score history, a weekly digest and send alerts, as described on the [Watchlist page](/watchlist/).
+The Watchlist is a business subscription for monitoring brands' marketing email. It includes a private watchlist of up to 5 brands, chosen from the brands Inbox Teardown tracks, full score history, a weekly digest and send alerts, as described on the [Watchlist page](/watchlist/).
 
 - **Billing.** It is sold monthly or annually. Payments are processed by Stripe; we never see or store your full card number. Prices are shown before you pay and do not include any sales tax that applies.
 - **Renewal.** Subscriptions renew automatically at the end of each monthly or annual term until you cancel.
