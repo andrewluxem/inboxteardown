@@ -46,6 +46,21 @@
       ],
       "manual": true,
       "episode_dir": "social/episodes/03-everlane-image-cta-teardown"
+    },
+    {
+      "date": "2026-12-14",
+      "format": "Panel Patterns",
+      "slug": "2026-12-14-post-cyber-discount-tactics",
+      "brands": [
+        "american-eagle",
+        "brooklinen",
+        "kiehls-since-1851",
+        "lands-end",
+        "levis",
+        "nike"
+      ],
+      "slides": 9,
+      "episode_dir": "social/episodes/daily/2026-12-14-post-cyber-discount-tactics"
     }
   ]
 }

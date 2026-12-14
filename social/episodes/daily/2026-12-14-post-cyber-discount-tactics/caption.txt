@@ -1,0 +1,16 @@
+Panel volume fell 19.4% between Dec 6 and Dec 12 (474 board sends vs 588 during Nov 29 to Dec 5; 20 sends withheld; Wayfair excluded from comparisons).
+
+Across tracked brands, 26 cut weekly cadence while 1 (Rothy's) rose from 10 to 13. Among 21 brands with comparable week-over-week offers, 8 stepped down and 12 stayed flat; only Lands' End stepped up. Panel median score was 26/40 across 474 sends (383 Solid, 91 Weak, 0 Strong, 0 Capped; Rubric v1.0, pre-calibration).
+
+Six verified sends from Dec 6 to Dec 12 show the offer tactics brands used:
+
+01. Brooklinen (Dec 6, 26/40): Flat 40% off select gift bundles while sitewide sits at 25%. Image Shop Now buttons leave the first text button at 3027px (limit 667px).
+02. Levi's (Dec 6, 28/40): 30% off sitewide with 40% off kids' styles in the preheader, followed by six category buttons that omit Kids.
+03. Kiehl's Since 1851 (Dec 11, 28/40): Stepped down from 50% to 30% Members Only (25% non-members) plus a $125+ free gift, cutting sends from 7 to 3.
+04. Nike (Dec 6, 26/40): Flat 25% off with code GIFTS. HTML size (104KB), Phone width (378px), Plain-text version, and Main button position (729px) failed; Technical hygiene 2/5.
+05. American Eagle (Dec 11, 29/40): Dropped from 10 sends to 1, pairing flat 40% off with $35 and $20 fixed-price blocks. Technical hygiene 5/5; Body text size 9px failed.
+06. Lands' End (Dec 8, 27/40): Lone comparable step-up (60% to 65% off outerwear) with dual tier buttons across 18 sends.
+
+Read the full weekly teardown at inboxteardown.com/teardown/ via the link in bio.
+
+#EmailMarketing #LifecycleMarketing #EcommerceMarketing
