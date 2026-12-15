@@ -1,0 +1,251 @@
+---
+// The Pile: how much marketing email lands in our inbox, counted from every
+// published board. Rebuilt with each morning's board, like the share images
+// it offers. Only send counts appear here: subjects and scores of past days
+// stay on the scored board and in the member archive.
+import Base from '../layouts/Base.astro';
+import { getVolume } from '../lib/content';
+import { formatLong, formatMedium, formatShort } from '../lib/dates';
+import { ogPath } from '../lib/og';
+import { SHARE_CARDS, SHARE_SIZES, sharePath, type ShareCard } from '../lib/share';
+import { biggestDays } from '../lib/volume';
+
+const v = await getVolume();
+const count = (n: number) => n.toLocaleString('en-US');
+const dayName = (d: { date: string; label?: string }) => d.label ?? formatShort(d.date);
+const yesterday = v.latest;
+const top = yesterday.top.slice(0, 5);
+const leaders = v.leaderboard.slice(0, 15);
+const bursts = biggestDays(v, 5);
+const percentShare = Math.round((v.percentSubjects / v.emails) * 100);
+
+// Daily chart, drawn as static SVG: one bar per send day, gaps left empty.
+const W = 1000;
+const H = 280;
+const max = v.peakDay.sends!;
+const step = W / v.days.length;
+const barW = Math.max(2, step * 0.72);
+const bars = v.days.map((d, i) => ({
+  ...d,
+  x: i * step + (step - barW) / 2,
+  h: d.sends === null ? 0 : (H * d.sends) / max,
+}));
+const labelled = bars.filter((b) => b.label);
+
+const monthRows = v.month.rows.slice(0, 20);
+const cards = Object.entries(SHARE_CARDS) as [ShareCard, string][];
+const description = `${count(yesterday.sends!)} marketing emails hit our inbox yesterday from ${yesterday.brands} brands. ${count(v.emails)} since ${formatShort(v.first)}. Updated every morning.`;
+---
+<Base title="The Pile" description={description} ogImage={ogPath.pile}>
+  <header class="pile-hero">
+    <p class="eyebrow num">The Pile · {formatLong(yesterday.date)} · Updated every morning</p>
+    <h1 class="display pile-h1">
+      <span class="accent num">{count(yesterday.sends!)}</span> marketing emails hit our inbox {yesterday.label ? `on ${yesterday.label}` : 'yesterday'}
+    </h1>
+    <p class="lede pile-lede">
+      We're on the lists of {v.brands} retail brands and count every marketing email they send us.
+      That makes <strong class="num">{count(v.emails)}</strong> since {formatMedium(v.first)}, about {count(Math.round(v.recentPerDay))} a day this week.
+    </p>
+  </header>
+
+  <div class="with-rail pile-top">
+    <section class="main" aria-labelledby="yday-h">
+      <h2 id="yday-h" class="eyebrow">Who sent the most yesterday</h2>
+      <ol class="pile-list">
+        {top.map((b) => (
+          <li>
+            <a href={`/brand/${b.slug}/`}>{b.name}</a>
+            <span class="num pile-count">{b.sends} {b.sends === 1 ? 'email' : 'emails'}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="pile-cta"><a class="btn btn--accent" href="/">See how yesterday's emails scored</a></p>
+    </section>
+    <aside class="rail" aria-label="Running totals">
+      <dl class="card dark pile-stats">
+        <div><dt class="eyebrow">Since {formatShort(v.first)}</dt><dd class="num">{count(v.emails)}</dd></div>
+        <div><dt class="eyebrow">Brands sending</dt><dd class="num">{v.brands}</dd></div>
+        <div><dt class="eyebrow">Biggest day</dt><dd class="num">{count(v.peakDay.sends!)} <span class="pile-sub">on {dayName(v.peakDay)}</span></dd></div>
+        <div><dt class="eyebrow">Subject lines with a % in them</dt><dd class="num">{percentShare}%</dd></div>
+      </dl>
+    </aside>
+  </div>
+
+  <section class="section" aria-labelledby="month-h">
+    <div class="section-head">
+      <h2 id="month-h" class="display pile-h2">The last 30 days, brand by brand</h2>
+      <p class="eyebrow num">{formatShort(v.month.start)} to {formatShort(v.month.end)}</p>
+    </div>
+    <div class="pile-post-row">
+    <div class="pile-post">
+      <p class="pile-post-q">how many emails brands sent us in the last 30 days:</p>
+      <ol class="pile-post-list">
+        {monthRows.map((r) => (
+          <li><a href={`/brand/${r.slug}/`}>{r.name.toLowerCase()}</a> - <span class="num">{r.sends}</span></li>
+        ))}
+      </ol>
+    </div>
+    <div class="pile-post-side">
+      <p class="pile-copy">Every brand we're subscribed to, counted over the last 30 days. It changes every morning. Screenshot it, copy it as text, or grab the image.</p>
+    <p class="pile-share-links eyebrow pile-post-links">
+      <a href="/share/pile/last-30-days.txt">Copy as text</a>
+      <a href={sharePath('month', 'portrait')} download>Image {SHARE_SIZES.portrait.width}×{SHARE_SIZES.portrait.height}</a>
+      <a href={sharePath('month', 'landscape')} download>Image {SHARE_SIZES.landscape.width}×{SHARE_SIZES.landscape.height}</a>
+    </p>
+      <p class="pile-copy">See a brand you compete with? The <a href="/watchlist/">Watchlist</a> scores every email it sends.</p>
+    </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="daily-h">
+    <div class="section-head">
+      <h2 id="daily-h" class="display pile-h2">Every day, counted</h2>
+      <p class="eyebrow num">{formatShort(v.first)} to {formatShort(v.last)}</p>
+    </div>
+    <figure class="pile-chart">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Marketing emails per day, ${formatShort(v.first)} to ${formatShort(v.last)}. Most on ${dayName(v.peakDay)}: ${v.peakDay.sends}.`} preserveAspectRatio="none">
+        {bars.map((b) => b.sends !== null && (
+          <rect x={b.x} y={H - b.h} width={barW} height={b.h} class={b.label ? 'bar bar--hot' : 'bar'}>
+            <title>{formatShort(b.date)}: {b.sends} emails</title>
+          </rect>
+        ))}
+        <line x1="0" x2={W} y1={H} y2={H} class="axis" />
+      </svg>
+      <figcaption class="muted">
+        {labelled.map((b) => <span class="pile-key num"><span class="pile-swatch" aria-hidden="true"></span>{b.label}: {b.sends}</span>)}
+        Each bar is one day of sends. Empty slots are days with no published board.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="section" aria-labelledby="leaders-h">
+    <div class="section-head">
+      <h2 id="leaders-h" class="display pile-h2">Who emails the most</h2>
+      <p class="eyebrow num">Since {formatShort(v.first)}</p>
+    </div>
+    <div class="pile-table-wrap">
+      <table class="pile-table">
+        <thead>
+          <tr><th scope="col">#</th><th scope="col">Brand</th><th scope="col" class="r">Emails</th><th scope="col" class="r">Per day</th><th scope="col" class="r hide-sm">Busiest day</th></tr>
+        </thead>
+        <tbody>
+          {leaders.map((b, i) => (
+            <tr>
+              <td class="num muted">{i + 1}</td>
+              <td><a href={`/brand/${b.slug}/`}>{b.name}</a></td>
+              <td class="num r strong">{count(b.sends)}</td>
+              <td class="num r">{b.perDay.toFixed(1)}</td>
+              <td class="num r hide-sm">{b.peak.sends} on {formatShort(b.peak.date)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted pile-note">Per day counts only the days since a brand's first email to us, so brands added later aren't penalized.</p>
+  </section>
+
+  <div class="pile-split section">
+    <section aria-labelledby="club-h">
+      <h2 id="club-h" class="display pile-h2">The every-day club</h2>
+      <p class="pile-copy">{v.everyDay.length} brands have emailed us every single day since we started counting. Not one day off.</p>
+      <ol class="pile-list">
+        {v.everyDay.map((b) => (
+          <li><a href={`/brand/${b.slug}/`}>{b.name}</a><span class="num pile-count">{b.daysTracked} of {b.daysTracked} days</span></li>
+        ))}
+      </ol>
+    </section>
+    <section aria-labelledby="bursts-h">
+      <h2 id="bursts-h" class="display pile-h2">Most in a single day</h2>
+      <p class="pile-copy">One brand, one day, one inbox.</p>
+      <ol class="pile-list">
+        {bursts.map((b) => (
+          <li><a href={`/brand/${b.slug}/`}>{b.name}</a><span class="num pile-count">{b.peak.sends} on {dayName({ date: b.peak.date, label: v.days.find((d) => d.date === b.peak.date)?.label })}</span></li>
+        ))}
+      </ol>
+    </section>
+  </div>
+
+  <section class="section" aria-labelledby="share-h">
+    <div class="section-head">
+      <h2 id="share-h" class="display pile-h2">Share the pile</h2>
+      <p class="eyebrow">New images every morning</p>
+    </div>
+    <p class="pile-copy">Post any of these. They update with each morning's board and carry the link back here.</p>
+    <ul class="pile-shares">
+      {cards.map(([card, title]) => (
+        <li>
+          <a href={sharePath(card, 'landscape')} class="pile-thumb"><img src={sharePath(card, 'landscape')} alt={title} width="1200" height="675" loading="lazy" decoding="async" /></a>
+          <p class="pile-share-title">{title}</p>
+          <p class="pile-share-links eyebrow">
+            <a href={sharePath(card, 'portrait')} download>{SHARE_SIZES.portrait.width}×{SHARE_SIZES.portrait.height}</a>
+            <a href={sharePath(card, 'landscape')} download>{SHARE_SIZES.landscape.width}×{SHARE_SIZES.landscape.height}</a>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section card pile-wl" aria-labelledby="wl-h">
+    <h2 id="wl-h" class="display pile-h2">Following a competitor in this pile?</h2>
+    <p class="pile-copy">The Watchlist scores every email from up to 5 brands you pick, with a next-morning alert and a Monday digest.</p>
+    <p><a class="btn" href="/watchlist/">See the Watchlist</a></p>
+  </section>
+</Base>
+<style>
+  .pile-hero { padding-bottom: 8px; }
+  .pile-h1 { margin-top: 12px; max-width: 18ch; }
+  .pile-h1 .accent { display: block; font-size: 1.9em; line-height: 0.85; }
+  .pile-lede { margin-top: 20px; }
+  .pile-top { margin-top: 40px; }
+  .pile-h2 { font-size: var(--h2); }
+  .pile-list { list-style: none; padding: 0; margin-top: 12px; border-top: 2px solid var(--ink); }
+  .pile-list li { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding-block: 12px; border-bottom: 1px solid var(--rule); font-size: var(--text-lg); }
+  .pile-list a { font-weight: 600; text-decoration: none; }
+  .pile-list a:hover { text-decoration: underline; }
+  .pile-count { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--ink-2); white-space: nowrap; }
+  .pile-cta { margin-top: 20px; }
+  .pile-stats { display: grid; gap: 18px; }
+  .pile-stats dt { color: var(--on-dark-muted); }
+  .pile-stats dd { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: var(--display-weight); font-size: 2.75rem; line-height: 1; margin-top: 4px; }
+  .pile-sub { font-family: var(--font-mono); font-size: var(--text-sm); font-weight: 500; color: var(--on-dark-muted); }
+  .pile-chart { position: relative; margin: 0; }
+  .pile-chart svg { width: 100%; height: clamp(180px, 32vw, 320px); }
+  .bar { fill: var(--ink-2); }
+  .bar--hot { fill: var(--accent); }
+  .axis { stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .pile-chart figcaption { margin-top: 10px; font-size: var(--text-sm); }
+  .pile-table-wrap { overflow-x: auto; }
+  .pile-table { width: 100%; border-collapse: collapse; border-top: 2px solid var(--ink); }
+  .pile-table th { font-family: var(--font-mono); font-size: var(--eyebrow); text-transform: uppercase; letter-spacing: var(--tracking); color: var(--muted); font-weight: 500; text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--rule); }
+  .pile-table td { padding: 12px 8px; border-bottom: 1px solid var(--rule); }
+  .pile-table a { font-weight: 600; text-decoration: none; }
+  .pile-table a:hover { text-decoration: underline; }
+  .pile-table .r { text-align: right; }
+  .pile-table .strong { font-weight: 600; }
+  .pile-note { margin-top: 12px; font-size: var(--text-sm); }
+  .pile-copy { margin-top: 10px; color: var(--ink-2); max-width: var(--measure); }
+  .pile-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--gap); }
+  .pile-shares { list-style: none; padding: 0; margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px var(--gap); }
+  .pile-thumb { display: block; border: 1px solid var(--rule); }
+  .pile-thumb img { width: 100%; height: auto; }
+  .pile-key { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; color: var(--ink); font-family: var(--font-mono); font-size: var(--eyebrow); text-transform: uppercase; letter-spacing: var(--tracking); }
+  .pile-swatch { width: 10px; height: 10px; background: var(--accent); }
+  .pile-share-title { margin-top: 10px; font-weight: 600; }
+  .pile-share-links { display: flex; gap: 16px; margin-top: 4px; }
+  .pile-wl { margin-top: 56px; }
+  .pile-post { background: #101010; color: var(--on-dark); padding: 28px 28px 24px; max-width: 560px; font-size: 1.25rem; line-height: 1.5; }
+  .pile-post-q { margin-bottom: 14px; }
+  .pile-post-list { list-style: none; padding: 0; }
+  .pile-post-list a { color: var(--on-dark); text-decoration: none; }
+  .pile-post-list a:hover { text-decoration: underline; }
+  .pile-post-list .num { color: var(--accent-on-dark); font-weight: 600; }
+  .pile-post-links { margin-top: 12px; flex-wrap: wrap; }
+  .pile-post-row { display: flex; flex-wrap: wrap; gap: var(--gap); align-items: flex-start; }
+  .pile-post { flex: 1 1 320px; }
+  .pile-post-side { flex: 1 1 260px; }
+  .pile-post-side .pile-copy:first-child { margin-top: 0; }
+  .pile-wl .btn { margin-top: 16px; }
+  @media (max-width: 600px) {
+    .hide-sm { display: none; }
+    }
+</style>

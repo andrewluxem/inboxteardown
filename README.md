@@ -27,7 +27,12 @@ Markdown pages use `{contactEmail}` and `{emailProvider}` tokens, filled in from
 
 1200x630 PNGs are generated at build time by prerendered endpoints under `src/pages/og/`
 (satori + resvg, no runtime functions): a default site card, the scoreboard home, one per teardown,
-and one per tracker. Samples are in `docs/og-samples/`. The display face is Archivo Narrow 700,
+and one per tracker. Samples are in `docs/og-samples/`.
+
+The Pile (`/pile/`) counts every email on every board (`src/lib/volume.ts`) and offers share
+images built the same way (`src/lib/share.ts`): six cards at 1080x1350 and 1200x675 under
+`/share/pile/`, plus `/share/pile/last-30-days.txt`, a paste-ready "brand - count" list. All of
+them rebuild with each morning's board, so they always match the page they link back to. The display face is Archivo Narrow 700,
 because satori cannot read WOFF2 or apply the variable font's width axis.
 
 ## Brand redirects

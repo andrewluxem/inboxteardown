@@ -5,6 +5,7 @@ import { brandPages, brandSlugs, flatten, windowEnd, type FlatEmail } from './br
 import { fillSiteTokens } from './site-tokens';
 import { trackerKind, unknownTrackerBrands, type TrackerKind } from './tracker';
 import type { ScoreboardDay } from './schemas';
+import { volumeStats, type VolumeStats } from './volume';
 
 let cachedDays: ScoreboardDay[] | undefined;
 
@@ -31,6 +32,13 @@ export async function getScoreboardDays(): Promise<ScoreboardDay[]> {
 
 export async function getLatestDay(): Promise<ScoreboardDay> {
   return (await getScoreboardDays()).at(-1)!;
+}
+
+let cachedVolume: VolumeStats | undefined;
+
+/** Send counts across every board, for the Pile page and its share images. */
+export async function getVolume(): Promise<VolumeStats> {
+  return (cachedVolume ??= volumeStats(await getScoreboardDays()));
 }
 
 export async function getAllEmails(): Promise<FlatEmail[]> {
