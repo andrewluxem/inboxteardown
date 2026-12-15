@@ -62,7 +62,18 @@ Deno.serve(async (req) => {
     const subId = HANDLED.has(event.type) ? subscriptionIdFrom({ type: event.type, data: { object } }) : null;
 
     if (subId) {
-      const sub = await stripe.subscriptions.retrieve(subId, { expand: ['customer'] });
+      let sub: Stripe.Subscription;
+      try {
+        sub = await stripe.subscriptions.retrieve(subId, { expand: ['customer'] });
+      } catch (err) {
+        // Dashboard test events name subscriptions that don't exist. Record
+        // the event and answer 200 so Stripe doesn't retry a payload that
+        // can never succeed; a real subscription always resolves.
+        if ((err as { code?: string }).code !== 'resource_missing') throw err;
+        console.warn(`${event.type} ${event.id}: subscription ${subId} not found in Stripe; recorded event only`);
+        await upsert('stripe_events', 'id', { id: event.id, type: event.type, stripe_subscription_id: subId });
+        return new Response('ok (subscription not found)', { status: 200 });
+      }
       const customer = sub.customer as Stripe.Customer | Stripe.DeletedCustomer;
       let email = 'deleted' in customer && customer.deleted ? null : lower((customer as Stripe.Customer).email);
       if (!email && event.type === 'checkout.session.completed') email = sessionEmail(object);
