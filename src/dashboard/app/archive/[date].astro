@@ -1,0 +1,41 @@
+---
+import type { GetStaticPaths } from 'astro';
+import DashLayout from '../../DashLayout.astro';
+import EmailRow from '../../EmailRow.astro';
+import { TOTAL_MAX } from '../../../config/rubric';
+import { getAllEmails, getScoreboardDays } from '../../../lib/content';
+import type { FlatEmail } from '../../../lib/brands';
+import { addDays, formatLong } from '../../../lib/dates';
+import { average, rank } from '../../../lib/scoring';
+
+export const getStaticPaths = (async () => {
+  const days = await getScoreboardDays();
+  const all = await getAllEmails();
+  const dates = days.map((d) => d.date);
+  return dates.map((date, i) => ({
+    params: { date },
+    props: { date, emails: all.filter((e) => e.boardDate === date), prev: dates[i - 1] ?? null, next: dates[i + 1] ?? null },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props { date: string; emails: FlatEmail[]; prev: string | null; next: string | null }
+const { date, emails, prev, next } = Astro.props;
+const ranked = rank(emails);
+const avg = average(ranked.map((s) => s.total));
+---
+<DashLayout title={`Board of ${formatLong(date)}`} area="app">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/app/archive/">Archive</a></nav>
+  <p class="eyebrow">Board of {formatLong(date)} · sends from {formatLong(addDays(date, -1))}</p>
+  <h1 class="display">{ranked.length} emails, averaging {avg.toFixed(1)}/{TOTAL_MAX}</h1>
+  <nav class="pager mono" aria-label="Other boards">
+    {prev ? <a href={`/app/archive/${prev}/`}>← {formatLong(prev)}</a> : <span />}
+    {next ? <a href={`/app/archive/${next}/`}>{formatLong(next)} →</a> : <span />}
+  </nav>
+  <ul class="rows card">{ranked.map((s) => <EmailRow s={s} />)}</ul>
+</DashLayout>
+
+<style>
+  .pager { display: flex; justify-content: space-between; margin: 16px 0; font-size: var(--text-sm); }
+  .pager a { color: var(--ink); }
+  .rows { list-style: none; margin: 0; padding-block: 4px; }
+</style>

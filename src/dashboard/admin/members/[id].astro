@@ -1,0 +1,69 @@
+---
+import DashLayout from '../../DashLayout.astro';
+import { PLAN_LABEL, PLAN_MRR, SAMPLE_EVENTS, SAMPLE_MEMBERS, hasAccess, money } from '../../admin-sample';
+import { getAllEmails, getWindowEnd } from '../../../lib/content';
+import { formatLong } from '../../../lib/dates';
+import { brandHistory, sampleBrandPool } from '../../lib';
+
+export function getStaticPaths() {
+  return SAMPLE_MEMBERS.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props;
+const all = await getAllEmails();
+const end = await getWindowEnd();
+const pool = sampleBrandPool(all);
+const watched = m.watch.map((i) => pool[i]).filter((s): s is string => !!s).map((slug) => brandHistory(all, slug, end)!);
+const events = SAMPLE_EVENTS.filter((e) => e.member === m.email);
+---
+<DashLayout title={`Member ${m.email}`} area="admin">
+  <p class="eyebrow"><a href="/admin/members/">Members</a> · sample data</p>
+  <h1 class="display member-h">{m.email}</h1>
+  <p class="lede member-co">{m.company}</p>
+
+  <dl class="dash-tiles">
+    <div class="stat card"><dt class="eyebrow">Plan</dt><dd>{PLAN_LABEL[m.plan]}</dd><span class="hint">{money(PLAN_MRR[m.plan])}/mo</span></div>
+    <div class="stat card"><dt class="eyebrow">Status</dt><dd>{m.status.replace('_', ' ')}</dd><span class="hint">{hasAccess(m) ? 'Has access' : 'No access'}</span></div>
+    <div class="stat card"><dt class="eyebrow">Joined</dt><dd>{formatLong(m.joined)}</dd></div>
+    <div class="stat card"><dt class="eyebrow">{m.cancelAtPeriodEnd ? 'Access ends' : 'Renews'}</dt><dd>{m.renews ? formatLong(m.renews) : '–'}</dd></div>
+    <div class="stat card"><dt class="eyebrow">Login</dt><dd>{m.linked ? 'Linked' : 'Not linked'}</dd><span class="hint">{m.lastSignIn ? `Last sign-in ${formatLong(m.lastSignIn)}` : 'Never signed in'}</span></div>
+    <div class="stat card"><dt class="eyebrow">Alerts</dt><dd>{[m.alerts.nextMorning && 'Next-morning', m.alerts.mondayDigest && 'Monday digest'].filter(Boolean).join(' + ') || 'Off'}</dd></div>
+  </dl>
+  {m.note && <p class="dash-note">Note: {m.note}</p>}
+
+  <section class="section" aria-labelledby="w-h">
+    <h2 id="w-h" class="eyebrow">Watchlist · {watched.length}/5</h2>
+    {watched.length ? (
+      <ul class="chips">{watched.map((b) => <li><a class="chip" href={`/app/brand/${b.slug}/`}>{b.name}</a></li>)}</ul>
+    ) : <p class="muted">No brands watched yet.</p>}
+  </section>
+
+  <section class="section" aria-labelledby="a-h">
+    <h2 id="a-h" class="eyebrow">Actions</h2>
+    <p class="dash-note">These open the member in Stripe or change their access. Refunds and cancellations stay in the Stripe Dashboard so there is one place money moves.</p>
+    <div class="actions">
+      <button type="button" class="chip" disabled>Open in Stripe</button>
+      <button type="button" class="chip" disabled>Resend login invite</button>
+      <button type="button" class="chip" disabled>Grant comp</button>
+      <button type="button" class="chip" disabled>Remove access</button>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="e-h">
+    <h2 id="e-h" class="eyebrow">Stripe events</h2>
+    {events.length ? (
+      <div class="card dash-tbl-wrap"><table class="dash-tbl">
+        <thead><tr><th scope="col">When</th><th scope="col">Event</th><th scope="col">Result</th></tr></thead>
+        <tbody>{events.map((e) => <tr><td class="mono">{e.at}</td><td class="mono">{e.type}</td><td>{e.result}</td></tr>)}</tbody>
+      </table></div>
+    ) : <p class="muted">No recent events in the sample.</p>}
+  </section>
+</DashLayout>
+
+<style>
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip[disabled] { opacity: 0.6; cursor: not-allowed; }
+  .dash-tiles dd { font-weight: 600; }
+  .member-h { font-size: var(--h2); overflow-wrap: anywhere; }
+  .member-co { margin: 4px 0 24px; }
+  .dash-tiles + .dash-note { margin-top: 16px; }
+</style>

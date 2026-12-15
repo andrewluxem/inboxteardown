@@ -1,0 +1,37 @@
+---
+import DashLayout from '../DashLayout.astro';
+import { SAMPLE_MEMBERS, hasAccess, watchCounts } from '../admin-sample';
+import { getAllEmails, getWindowEnd } from '../../lib/content';
+import { industryLabel } from '../../config/industries';
+import { brandHistory, sampleBrandPool } from '../lib';
+
+const all = await getAllEmails();
+const end = await getWindowEnd();
+const pool = sampleBrandPool(all);
+const rows = watchCounts(SAMPLE_MEMBERS)
+  .map(({ index, count }) => ({ count, b: pool[index] ? brandHistory(all, pool[index]!, end) : undefined }))
+  .filter((r): r is { count: number; b: NonNullable<typeof r.b> } => !!r.b);
+const members = SAMPLE_MEMBERS.filter(hasAccess).length;
+---
+<DashLayout title="Watched brands" area="admin">
+  <p class="eyebrow">Admin · sample watchlists, real brands</p>
+  <h1 class="display">Watched brands</h1>
+  <p class="dash-note">Which tracked brands members watch, most watched first, across {members} members with access. Use it to decide which brands to keep tracking closely and which to pitch in outreach.</p>
+  <div class="card dash-tbl-wrap">
+    <table class="dash-tbl">
+      <thead><tr><th scope="col">Brand</th><th scope="col">Industry</th><th scope="col" class="r">Watchers</th><th scope="col" class="r">Sends/wk</th><th scope="col" class="r">Avg total</th><th scope="col" class="r">Last 30 days</th></tr></thead>
+      <tbody>
+        {rows.map(({ b, count }) => (
+          <tr>
+            <td><a href={`/app/brand/${b.slug}/`}>{b.name}</a></td>
+            <td>{industryLabel(b.industry)}</td>
+            <td class="r num">{count}</td>
+            <td class="r num">{b.sendsPerWeek.toFixed(1)}</td>
+            <td class="r num">{b.avgAll.toFixed(1)}</td>
+            <td class="r num">{b.avg30 === null ? '–' : b.avg30.toFixed(1)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</DashLayout>

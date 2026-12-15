@@ -1,0 +1,31 @@
+---
+import DashLayout from '../DashLayout.astro';
+import { SAMPLE_EVENTS, SAMPLE_JOBS } from '../admin-sample';
+
+const cls = (s: string) => (s === 'ok' ? 'status-ok' : s === 'late' ? 'status-warn' : 'status-bad');
+---
+<DashLayout title="Jobs health" area="admin">
+  <p class="eyebrow">Admin · sample data</p>
+  <h1 class="display">Jobs health</h1>
+  <p class="dash-note">Every scheduled job that members depend on, with its last run. A job that fails or runs late shows here first and sends you an email; the watchlist alerts and digest are the promises that must not slip.</p>
+  <div class="card dash-tbl-wrap">
+    <table class="dash-tbl">
+      <thead><tr><th scope="col">Job</th><th scope="col">Schedule</th><th scope="col">Last run</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead>
+      <tbody>
+        {SAMPLE_JOBS.map((j) => (
+          <tr><td><strong>{j.name}</strong></td><td>{j.schedule}</td><td class="mono">{j.lastRun}</td><td><span class={`status ${cls(j.status)}`}>{j.status}</span></td><td class="note">{j.detail}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <section class="section" aria-labelledby="ev-h">
+    <h2 id="ev-h" class="eyebrow">Stripe webhook log</h2>
+    <div class="card dash-tbl-wrap">
+      <table class="dash-tbl">
+        <thead><tr><th scope="col">When</th><th scope="col">Event</th><th scope="col">Member</th><th scope="col">Result</th></tr></thead>
+        <tbody>{SAMPLE_EVENTS.map((e) => <tr><td class="mono">{e.at}</td><td class="mono">{e.type}</td><td>{e.member}</td><td>{e.result}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+</DashLayout>

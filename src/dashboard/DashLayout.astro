@@ -1,0 +1,75 @@
+---
+// Shell for every prototype dashboard page: never indexed, a banner that says
+// it is a prototype, and the member or admin sub-navigation.
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  title: string;
+  area: 'app' | 'admin';
+}
+const { title, area } = Astro.props;
+const path = Astro.url.pathname;
+
+const appNav = [
+  { href: '/app/', label: 'Watchlist feed', match: (p: string) => p === '/app/' },
+  { href: '/app/archive/', label: 'Archive', match: (p: string) => p.startsWith('/app/archive/') || p.startsWith('/app/email/') },
+  { href: '/app/brands/', label: 'Brands', match: (p: string) => p.startsWith('/app/brand') },
+  { href: '/app/watchlist/', label: 'Manage watchlist', match: (p: string) => p.startsWith('/app/watchlist/') },
+  { href: '/app/account/', label: 'Account', match: (p: string) => p.startsWith('/app/account/') },
+];
+const adminNav = [
+  { href: '/admin/', label: 'Overview', match: (p: string) => p === '/admin/' },
+  { href: '/admin/members/', label: 'Members', match: (p: string) => p.startsWith('/admin/members/') },
+  { href: '/admin/brands/', label: 'Watched brands', match: (p: string) => p.startsWith('/admin/brands/') },
+  { href: '/admin/jobs/', label: 'Jobs health', match: (p: string) => p.startsWith('/admin/jobs/') },
+];
+const nav = area === 'app' ? appNav : adminNav;
+---
+<Base title={title} noindex>
+  <div slot="banner" class="banner proto-banner">
+    <div class="wrap">
+      {area === 'app'
+        ? 'Prototype · signed in as a sample member · real scores, nothing saves'
+        : 'Prototype · admin view · all member and billing data is invented'}
+      <a class="proto-switch" href={area === 'app' ? '/admin/' : '/app/'}>{area === 'app' ? 'Admin view' : 'Member view'}</a>
+    </div>
+  </div>
+  <nav class="dash-nav" aria-label={area === 'app' ? 'Member dashboard' : 'Admin dashboard'}>
+    <p class="eyebrow dash-area">{area === 'app' ? 'Member dashboard' : 'Admin'}</p>
+    <ul>
+      {nav.map((i) => <li><a href={i.href} aria-current={i.match(path) ? 'page' : undefined}>{i.label}</a></li>)}
+    </ul>
+  </nav>
+  <slot />
+</Base>
+
+<style is:global>
+  /* Shared by the admin screens (and free for member screens to use). */
+  .dash-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 0; }
+  .dash-tiles .stat { padding: 16px; }
+  .dash-tiles dd { margin: 4px 0 0; }
+  .dash-tiles .hint { display: block; margin-top: 4px; font-size: var(--eyebrow); color: var(--muted); }
+  .dash-tbl-wrap { padding: 0; overflow-x: auto; }
+  .dash-tbl { width: 100%; border-collapse: collapse; }
+  .dash-tbl th, .dash-tbl td { padding: 10px 16px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  .dash-tbl th { font-family: var(--font-mono); font-size: var(--eyebrow); text-transform: uppercase; letter-spacing: var(--tracking); color: var(--muted); font-weight: 600; }
+  .dash-tbl a { color: var(--ink); font-weight: 600; }
+  .dash-tbl .r { text-align: right; }
+  .dash-tbl .note { color: var(--muted); font-size: var(--text-sm); }
+  .status { font-family: var(--font-mono); font-size: var(--eyebrow); text-transform: uppercase; letter-spacing: var(--tracking); font-weight: 600; }
+  .status-bad { color: var(--weak-fg); background: var(--weak-bg); padding: 2px 6px; }
+  .status-warn { color: var(--strong-fg); background: var(--strong-bg); padding: 2px 6px; }
+  .status-ok { color: var(--ink-2); }
+  .dash-note { color: var(--muted); font-size: var(--text-sm); max-width: 70ch; }
+</style>
+
+<style>
+  .proto-banner .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .proto-switch { color: inherit; }
+  .dash-nav { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding: 20px 0 12px; margin-bottom: 32px; }
+  .dash-area { margin: 0; }
+  .dash-nav ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .dash-nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; padding: 6px 0; display: inline-block; }
+  .dash-nav a[aria-current='page'] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+  .dash-nav a:hover { color: var(--ink); }
+</style>

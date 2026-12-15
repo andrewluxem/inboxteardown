@@ -1,0 +1,75 @@
+---
+import DashLayout from '../DashLayout.astro';
+import EmailRow from '../EmailRow.astro';
+import { TOTAL_MAX } from '../../config/rubric';
+import { getAllEmails, getWindowEnd } from '../../lib/content';
+import { formatLong, formatShort } from '../../lib/dates';
+import { average } from '../../lib/scoring';
+import { brandHistory, sampleWatchlist, watchlistFeed } from '../lib';
+
+const all = await getAllEmails();
+const end = await getWindowEnd();
+const watched = sampleWatchlist(all);
+const feed = watchlistFeed(all, watched, end, 14);
+const brands = watched.map((slug) => brandHistory(all, slug, end)!);
+const lastWeek = feed.filter((d) => d.date > formatIsoMinus(end, 7)).flatMap((d) => d.sends);
+const latestDay = feed[0];
+
+function formatIsoMinus(iso: string, n: number): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().slice(0, 10);
+}
+---
+<DashLayout title="Your watchlist" area="app">
+  <header class="head">
+    <p class="eyebrow">Watchlist feed · through {formatLong(end)}</p>
+    <h1 class="display">Your 5 brands, every send</h1>
+  </header>
+
+  <dl class="stats tiles">
+    <div class="stat card"><dt class="eyebrow">Sends, last 7 days</dt><dd class="value num">{lastWeek.length}</dd></div>
+    <div class="stat card"><dt class="eyebrow">Average total, last 7 days</dt><dd class="value num">{lastWeek.length ? average(lastWeek.map((s) => s.total)).toFixed(1) : '–'}<small>/{TOTAL_MAX}</small></dd></div>
+    <div class="stat card"><dt class="eyebrow">Capped, last 7 days</dt><dd class="value num">{lastWeek.filter((s) => s.capped).length}</dd></div>
+  </dl>
+
+  <section class="section" aria-labelledby="brands-h">
+    <div class="section-head"><h2 id="brands-h" class="eyebrow">Watched brands</h2><a href="/app/watchlist/" class="mono small">Manage</a></div>
+    <ul class="brand-tiles">
+      {brands.map((b) => (
+        <li class="card brand-tile">
+          <a class="bt-name" href={`/app/brand/${b.slug}/`}>{b.name}</a>
+          <p class="mono bt-line">{b.sends.length} emails · avg {b.avgAll.toFixed(1)} · {b.sendsPerWeek.toFixed(1)}/wk</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="feed-h">
+    <div class="section-head"><h2 id="feed-h" class="eyebrow">Last 14 days</h2>
+      {latestDay && <p class="mono small muted">Next-morning alert would have listed {latestDay.sends.length} sends from {formatShort(latestDay.date)}</p>}
+    </div>
+    {feed.length ? feed.map((day) => (
+      <div class="day card">
+        <h3 class="eyebrow day-h">{formatLong(day.date)} · {day.sends.length} {day.sends.length === 1 ? 'send' : 'sends'}</h3>
+        <ul class="rows">{day.sends.map((s) => <EmailRow s={s} />)}</ul>
+      </div>
+    )) : <p class="muted">None of your brands sent in the last 14 days.</p>}
+  </section>
+</DashLayout>
+
+<style>
+  .head h1 { margin: 4px 0 24px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .tiles .value { font-size: 2rem; font-weight: 600; margin: 4px 0 0; }
+  .tiles small { font-size: 1rem; color: var(--muted); }
+  .small { font-size: var(--text-sm); }
+  .brand-tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .brand-tile { padding: 16px; }
+  .bt-name { color: var(--ink); font-weight: 600; font-size: var(--text-lg); text-decoration: none; }
+  .bt-name:hover { text-decoration: underline; }
+  .bt-line { margin: 4px 0 0; font-size: var(--eyebrow); color: var(--muted); }
+  .day { margin-bottom: 16px; padding-block: 16px 8px; }
+  .day-h { margin: 0 0 4px; }
+  .rows { list-style: none; padding: 0; margin: 0; }
+</style>

@@ -1,0 +1,50 @@
+---
+import DashLayout from '../DashLayout.astro';
+import { SITE } from '../../config/site';
+---
+<DashLayout title="Account" area="app">
+  <p class="eyebrow">Account</p>
+  <h1 class="display">Sample member</h1>
+  <p class="lede">Prototype: these values are invented and the buttons don't do anything yet.</p>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="login-h">
+      <h2 id="login-h" class="eyebrow">Sign-in</h2>
+      <dl class="kv">
+        <div><dt>Email</dt><dd>member@example.com</dd></div>
+        <div><dt>Password</dt><dd>Set · <button class="linkish" type="button" disabled>Change password</button></dd></div>
+      </dl>
+      <button class="btn btn--ghost" type="button" disabled>Sign out</button>
+    </section>
+
+    <section class="card" aria-labelledby="plan-h">
+      <h2 id="plan-h" class="eyebrow">Plan</h2>
+      <dl class="kv">
+        <div><dt>Plan</dt><dd>Founding monthly, {SITE.founding.monthlyPrice}</dd></div>
+        <div><dt>Status</dt><dd>Active</dd></div>
+        <div><dt>Renews</dt><dd>Next month on the day you joined</dd></div>
+      </dl>
+      <button class="btn btn--accent" type="button" disabled>Manage billing</button>
+      <p class="muted small">Opens Stripe's billing page: change card, see invoices, cancel.</p>
+    </section>
+
+    <section class="card" aria-labelledby="link-h">
+      <h2 id="link-h" class="eyebrow">Link a purchase</h2>
+      <p class="small">Bought with a different email? Enter it and we'll send a confirmation link there before linking it to this account.</p>
+      <form class="field" action="#" method="get">
+        <input type="email" name="purchase_email" placeholder="you@company.com" disabled />
+        <button class="btn btn--ghost" type="button" disabled>Send link</button>
+      </form>
+    </section>
+  </div>
+</DashLayout>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 24px; align-items: start; }
+  .kv { margin: 8px 0 16px; }
+  .kv div { display: grid; grid-template-columns: 90px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+  .kv dt { color: var(--muted); }
+  .small { font-size: var(--text-sm); }
+  .linkish { background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; font: inherit; }
+  .field input { min-height: var(--touch); flex: 1 1 200px; padding: 0 12px; }
+</style>
