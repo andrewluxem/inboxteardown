@@ -11,7 +11,7 @@ import { SITE_HOST } from '../config/site';
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
-const C = {
+export const C = {
   ink: '#111318',
   ink2: '#33384A',
   onDark: '#F4F5F7',
@@ -23,21 +23,23 @@ const requireCjs = createRequire(import.meta.url);
 const font = (spec: string) => readFileSync(requireCjs.resolve(spec));
 // Load the CommonJS builds: satori 0.36's ESM build references __dirname while
 // initializing its wasm and throws under Node ESM.
-const satori: typeof SatoriFn = requireCjs('satori').default;
-const { Resvg }: { Resvg: typeof ResvgClass } = requireCjs('@resvg/resvg-js');
+export const satori: typeof SatoriFn = requireCjs('satori').default;
+export const { Resvg }: { Resvg: typeof ResvgClass } = requireCjs('@resvg/resvg-js');
 
 let fonts: Parameters<typeof satori>[1]['fonts'] | undefined;
-function loadFonts() {
+export function loadFonts() {
   fonts ??= [
     { name: 'Archivo Narrow', data: font('@fontsource/archivo-narrow/files/archivo-narrow-latin-700-normal.woff'), weight: 700, style: 'normal' },
     { name: 'IBM Plex Mono', data: font('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff'), weight: 500, style: 'normal' },
+    { name: 'IBM Plex Sans', data: font('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff'), weight: 400, style: 'normal' },
+    { name: 'IBM Plex Sans', data: font('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff'), weight: 600, style: 'normal' },
     { name: 'IBM Plex Mono', data: font('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff'), weight: 600, style: 'normal' },
   ];
   return fonts;
 }
 
-type Node = { type: string; props: Record<string, unknown> & { style?: Record<string, unknown>; children?: unknown } };
-const el = (type: string, style: Record<string, unknown>, children?: unknown): Node => ({ type, props: { style, children } });
+export type Node = { type: string; props: Record<string, unknown> & { style?: Record<string, unknown>; children?: unknown } };
+export const el = (type: string, style: Record<string, unknown>, children?: unknown): Node => ({ type, props: { style, children } });
 
 export interface OgSpec {
   eyebrow?: string;
@@ -103,4 +105,5 @@ export const ogPath = {
   home: '/og/home.png',
   teardown: (slug: string) => `/og/teardown/${slug}.png`,
   tracker: (slug: string) => `/og/tracker/${slug}.png`,
+  pile: '/og/pile.png',
 };
