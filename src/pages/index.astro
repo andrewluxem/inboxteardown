@@ -5,6 +5,7 @@ import EmailMiniCard from '../components/EmailMiniCard.astro';
 import TeardownRailCard from '../components/TeardownRailCard.astro';
 import SignupCard from '../components/SignupCard.astro';
 import TrackerRailCard from '../components/TrackerRailCard.astro';
+import PileRailCard from '../components/PileRailCard.astro';
 import HowScoresCard from '../components/HowScoresCard.astro';
 import { TOTAL_MAX } from '../config/rubric';
 import { getLatestDay, getTeardowns } from '../lib/content';
@@ -63,6 +64,7 @@ const sendsDay = addDays(day.date, -1);
 
     <aside class="rail" aria-label="More from Inbox Teardown">
       <TeardownRailCard teardown={teardown} />
+      <PileRailCard />
       <TrackerRailCard />
       <SignupCard />
       <HowScoresCard />
