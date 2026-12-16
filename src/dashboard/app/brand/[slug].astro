@@ -1,23 +1,17 @@
 ---
-import type { GetStaticPaths } from 'astro';
 import DashLayout from '../../DashLayout.astro';
 import EmailRow from '../../EmailRow.astro';
 import { TOTAL_MAX } from '../../../config/rubric';
 import { industryLabel } from '../../../config/industries';
 import { getAllEmails, getWindowEnd } from '../../../lib/content';
-import { brandSlugs } from '../../../lib/brands';
 import { formatMedium, formatShort } from '../../../lib/dates';
 import { brandHistory, sampleWatchlist, trendGeometry, type BrandHistory } from '../../lib';
 
-export const getStaticPaths = (async () => {
-  const all = await getAllEmails();
-  const end = await getWindowEnd();
-  const watched = new Set(sampleWatchlist(all));
-  return brandSlugs(all).map((slug) => ({ params: { slug }, props: { b: brandHistory(all, slug, end)!, watched: watched.has(slug) } }));
-}) satisfies GetStaticPaths;
-
-interface Props { b: BrandHistory; watched: boolean }
-const { b, watched } = Astro.props;
+const all = await getAllEmails();
+const history = brandHistory(all, Astro.params.slug ?? '', await getWindowEnd());
+if (!history) return new Response('Not found', { status: 404 });
+const b: BrandHistory = history;
+const watched = sampleWatchlist(all).includes(b.slug);
 const g = trendGeometry(b.trend);
 const grid = [10, 20, 30, 40];
 ---

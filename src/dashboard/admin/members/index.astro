@@ -1,30 +1,33 @@
 ---
 import DashLayout from '../../DashLayout.astro';
-import { PLAN_LABEL, SAMPLE_MEMBERS, hasAccess } from '../../admin-sample';
-import { formatShort } from '../../../lib/dates';
+import { day, issueOf, loadMembers, memberHasAccess, planLabel, rowId } from '../../admin-data';
 
-const statusClass = (s: string) => (s === 'past_due' ? 'status-bad' : s === 'canceled' ? 'status-warn' : 'status-ok');
+const rows = await loadMembers(Astro.locals.supabase!);
 ---
 <DashLayout title="Members" area="admin">
-  <p class="eyebrow">Admin · sample data</p>
+  <p class="eyebrow">Admin · live</p>
   <h1 class="display">Members</h1>
-  <p class="dash-note">{SAMPLE_MEMBERS.length} accounts, {SAMPLE_MEMBERS.filter(hasAccess).length} with access today. Search, export and comp controls arrive with the real data; in the prototype nothing saves.</p>
-  <div class="card dash-tbl-wrap">
-    <table class="dash-tbl">
-      <thead><tr><th scope="col">Member</th><th scope="col">Plan</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col">Renews</th><th scope="col" class="r">Watching</th><th scope="col">Last sign-in</th></tr></thead>
-      <tbody>
-        {SAMPLE_MEMBERS.map((m) => (
-          <tr>
-            <td><a href={`/admin/members/${m.id}/`}>{m.email}</a><br /><span class="note">{m.company}</span></td>
-            <td>{PLAN_LABEL[m.plan]}</td>
-            <td><span class={`status ${statusClass(m.status)}`}>{m.status.replace('_', ' ')}</span>{m.cancelAtPeriodEnd && <><br /><span class="note">cancels at period end</span></>}</td>
-            <td class="mono">{formatShort(m.joined)}</td>
-            <td class="mono">{m.renews ? formatShort(m.renews) : '–'}</td>
-            <td class="r num">{m.watch.length}/5</td>
-            <td class="mono">{m.lastSignIn ? formatShort(m.lastSignIn) : m.linked ? 'never' : 'not invited yet'}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
+  <p class="dash-note">Every login and every Stripe subscription, {rows.filter(memberHasAccess).length} with access today. A subscription with no login is a purchase that hasn't been linked to an account yet.</p>
+  {rows.length ? (
+    <div class="card dash-tbl-wrap">
+      <table class="dash-tbl">
+        <thead><tr><th scope="col">Member</th><th scope="col">Plan</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col">Renews</th><th scope="col">Last sign-in</th></tr></thead>
+        <tbody>
+          {rows.map((m) => {
+            const issue = issueOf(m);
+            return (
+              <tr>
+                <td><a href={`/admin/members/${rowId(m)}/`}>{m.email ?? rowId(m)}</a>{m.is_admin && <><br /><span class="note">admin</span></>}</td>
+                <td>{planLabel(m)}</td>
+                <td>{issue ? <span class={`status status-${issue.tone}`}>{issue.label}</span> : <span class="status status-ok">{m.status ?? (memberHasAccess(m) ? 'access' : 'no access')}</span>}</td>
+                <td class="mono">{day(m.subscribed_at ?? m.signed_up_at)}</td>
+                <td class="mono">{m.cancel_at_period_end ? `ends ${day(m.current_period_end)}` : day(m.current_period_end ?? m.comp_expires_at)}</td>
+                <td class="mono">{m.user_id ? day(m.last_sign_in_at) : 'no login'}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  ) : <p class="muted">No accounts yet.</p>}
 </DashLayout>

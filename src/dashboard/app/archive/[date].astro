@@ -1,5 +1,4 @@
 ---
-import type { GetStaticPaths } from 'astro';
 import DashLayout from '../../DashLayout.astro';
 import EmailRow from '../../EmailRow.astro';
 import { TOTAL_MAX } from '../../../config/rubric';
@@ -8,18 +7,13 @@ import type { FlatEmail } from '../../../lib/brands';
 import { addDays, formatLong } from '../../../lib/dates';
 import { average, rank } from '../../../lib/scoring';
 
-export const getStaticPaths = (async () => {
-  const days = await getScoreboardDays();
-  const all = await getAllEmails();
-  const dates = days.map((d) => d.date);
-  return dates.map((date, i) => ({
-    params: { date },
-    props: { date, emails: all.filter((e) => e.boardDate === date), prev: dates[i - 1] ?? null, next: dates[i + 1] ?? null },
-  }));
-}) satisfies GetStaticPaths;
-
-interface Props { date: string; emails: FlatEmail[]; prev: string | null; next: string | null }
-const { date, emails, prev, next } = Astro.props;
+const dates = (await getScoreboardDays()).map((d) => d.date);
+const date = Astro.params.date ?? '';
+const i = dates.indexOf(date);
+if (i < 0) return new Response('Not found', { status: 404 });
+const emails: FlatEmail[] = (await getAllEmails()).filter((e) => e.boardDate === date);
+const prev = dates[i - 1] ?? null;
+const next = dates[i + 1] ?? null;
 const ranked = rank(emails);
 const avg = average(ranked.map((s) => s.total));
 ---

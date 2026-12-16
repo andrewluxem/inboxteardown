@@ -99,9 +99,98 @@ describe('dashboard preview routes', () => {
     expect(dashboardPreviewEnabled({})).toBe(false);
   });
 
-  it('keeps every route under /app/ or /admin/', () => {
+  it('keeps every route under /app/, /admin/ or sign-in', () => {
     for (const r of DASHBOARD_ROUTES) expect(isDashboardPath(r.pattern)).toBe(true);
     expect(isDashboardPath('/apple/')).toBe(false);
     expect(isDashboardPath('/administer/')).toBe(false);
+  });
+});
+
+import { areaOf, decide, membersConfig, safeNext } from '../src/lib/members';
+import { adminOverview, issueOf, memberHasAccess, rowId, type MemberRow } from '../src/dashboard/admin-data';
+
+describe('member gate', () => {
+  const member = { isAdmin: false, hasAccess: true };
+  const lapsed = { isAdmin: false, hasAccess: false };
+  const admin = { isAdmin: true, hasAccess: false };
+
+  it('sends signed-out visitors to sign-in, keeping where they were going', () => {
+    expect(decide('app', '/app/archive/', null)).toEqual({ kind: 'login', to: '/login/?next=%2Fapp%2Farchive%2F' });
+  });
+
+  it('lets members and admins into /app/ but not lapsed accounts', () => {
+    expect(decide('app', '/app/', member).kind).toBe('allow');
+    expect(decide('app', '/app/', admin).kind).toBe('allow');
+    expect(decide('app', '/app/', lapsed).kind).toBe('no-access');
+  });
+
+  it('shows /admin/ only to admins and 404s everyone else, signed in or not', () => {
+    expect(decide('admin', '/admin/', admin).kind).toBe('allow');
+    expect(decide('admin', '/admin/', member).kind).toBe('not-found');
+    expect(decide('admin', '/admin/members/x/', null).kind).toBe('not-found');
+  });
+
+  it('leaves public and sign-in pages alone', () => {
+    expect(decide(null, '/', null).kind).toBe('allow');
+    expect(decide('auth', '/login/', null).kind).toBe('allow');
+  });
+
+  it('classifies paths without matching look-alikes', () => {
+    expect(areaOf('/app/')).toBe('app');
+    expect(areaOf('/admin/jobs/')).toBe('admin');
+    expect(areaOf('/login/')).toBe('auth');
+    expect(areaOf('/apple/')).toBeNull();
+    expect(areaOf('/administer/')).toBeNull();
+  });
+
+  it('only redirects back into the dashboards after sign-in', () => {
+    expect(safeNext('/app/brands/')).toBe('/app/brands/');
+    expect(safeNext('/admin/')).toBe('/admin/');
+    expect(safeNext('//evil.example/app/')).toBe('/app/');
+    expect(safeNext('https://evil.example/')).toBe('/app/');
+    expect(safeNext('/privacy/')).toBe('/app/');
+    expect(safeNext(null)).toBe('/app/');
+  });
+
+  it('needs both the URL and the key', () => {
+    expect(membersConfig({ PUBLIC_MEMBERS_SUPABASE_URL: 'https://x.supabase.co' })).toBeNull();
+    expect(membersConfig({ PUBLIC_MEMBERS_SUPABASE_URL: 'u', PUBLIC_MEMBERS_SUPABASE_KEY: 'k' })).toEqual({ url: 'u', key: 'k' });
+  });
+});
+
+describe('admin data', () => {
+  const base: MemberRow = {
+    user_id: null, email: null, signed_up_at: null, last_sign_in_at: null, stripe_subscription_id: null, stripe_customer_id: null,
+    plan: null, status: null, current_period_end: null, cancel_at_period_end: null, subscribed_at: null, comp_reason: null, comp_expires_at: null, is_admin: false,
+  };
+  const rows: MemberRow[] = [
+    { ...base, user_id: 'u1', email: 'a@example.com', stripe_subscription_id: 's1', plan: 'founding_monthly', status: 'active' },
+    { ...base, user_id: 'u2', email: 'b@example.com', stripe_subscription_id: 's2', plan: 'founding_annual', status: 'past_due' },
+    { ...base, email: 'c@example.com', stripe_subscription_id: 's3', plan: 'standard_monthly', status: 'active', cancel_at_period_end: true },
+    { ...base, user_id: 'u4', email: 'd@example.com', stripe_subscription_id: 's4', plan: 'founding_monthly', status: 'canceled' },
+    { ...base, user_id: 'u5', email: 'e@example.com', comp_reason: 'press' },
+    { ...base, user_id: 'u6', email: 'f@example.com', is_admin: true },
+  ];
+
+  it('counts paying members and MRR from live subscriptions only', () => {
+    const o = adminOverview(rows);
+    expect(o.paying).toBe(3);
+    expect(o.mrr).toBeCloseTo(29 + 290 / 12 + 39);
+    expect(o.foundingUsed).toBe(2);
+    expect(o.withAccess).toBe(5);
+    expect(o.comps).toBe(1);
+  });
+
+  it('flags past due first, then unlinked purchases, then cancellations', () => {
+    expect(issueOf(rows[1]!)?.label).toBe('Past due');
+    expect(issueOf(rows[2]!)?.label).toBe('No login yet');
+    expect(issueOf({ ...rows[2]!, user_id: 'u3' })?.label).toBe('Canceling');
+    expect(issueOf(rows[0]!)).toBeNull();
+    expect(memberHasAccess(rows[3]!)).toBe(false);
+  });
+
+  it('identifies unlinked purchases by their subscription', () => {
+    expect(rowId(rows[2]!)).toBe('s3');
+    expect(rowId(rows[0]!)).toBe('u1');
   });
 });

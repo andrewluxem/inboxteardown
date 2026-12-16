@@ -1,15 +1,18 @@
 ---
 import DashLayout from '../DashLayout.astro';
-import { FOUNDING_SEATS, SAMPLE_EVENTS, SAMPLE_JOBS, SAMPLE_MEMBERS, money, overview } from '../admin-sample';
+import { FOUNDING_SEATS, money } from '../admin-sample';
+import { adminOverview, issueOf, loadEvents, loadMembers, rowId, when } from '../admin-data';
 
-const o = overview(SAMPLE_MEMBERS);
-const attention = SAMPLE_MEMBERS.filter((m) => m.status === 'past_due' || !m.linked || m.cancelAtPeriodEnd);
-const failing = SAMPLE_JOBS.filter((j) => j.status !== 'ok');
+const supabase = Astro.locals.supabase!;
+const [rows, events] = await Promise.all([loadMembers(supabase), loadEvents(supabase, 10)]);
+const o = adminOverview(rows);
+const attention = rows.map((m) => ({ m, issue: issueOf(m) })).filter((r) => r.issue);
+const emailBySub = new Map(rows.filter((m) => m.stripe_subscription_id).map((m) => [m.stripe_subscription_id!, m.email ?? '']));
 ---
 <DashLayout title="Admin overview" area="admin">
-  <p class="eyebrow">Admin · sample data</p>
+  <p class="eyebrow">Admin · live</p>
   <h1 class="display">Overview</h1>
-  <p class="dash-note">Only accounts listed in the admins table can open these pages; everyone else gets a 404. Numbers come from the members project on the server, never from the browser.</p>
+  <p class="dash-note">Read with your own session: the database only returns these rows to accounts in the admins table, and everyone else gets a 404 here.</p>
 
   <section class="section" aria-labelledby="money-h">
     <h2 id="money-h" class="eyebrow">Revenue and seats</h2>
@@ -18,47 +21,40 @@ const failing = SAMPLE_JOBS.filter((j) => j.status !== 'ok');
       <div class="stat card"><dt class="eyebrow">MRR</dt><dd class="value">{money(o.mrr)}</dd><span class="hint">Annual plans spread over 12 months</span></div>
       <div class="stat card"><dt class="eyebrow">ARR run rate</dt><dd class="value">{money(o.arr)}</dd></div>
       <div class="stat card"><dt class="eyebrow">Founding seats</dt><dd class="value">{o.foundingUsed}<small>/{FOUNDING_SEATS}</small></dd><span class="hint">{FOUNDING_SEATS - o.foundingUsed} left at $29/mo or $290/yr</span></div>
-      <div class="stat card"><dt class="eyebrow">Members with access</dt><dd class="value">{o.withAccess}</dd><span class="hint">Includes {o.comps} comp</span></div>
+      <div class="stat card"><dt class="eyebrow">Accounts with access</dt><dd class="value">{o.withAccess}</dd><span class="hint">{o.comps} comp · {o.logins} logins in all</span></div>
       <div class="stat card"><dt class="eyebrow">Goal: 10 paying by Jun 30</dt><dd class="value">{Math.min(o.paying, 10)}<small>/10</small></dd></div>
     </dl>
   </section>
 
   <section class="section" aria-labelledby="att-h">
     <h2 id="att-h" class="eyebrow">Needs attention · {attention.length}</h2>
-    <div class="card dash-tbl-wrap">
-      <table class="dash-tbl">
-        <thead><tr><th scope="col">Member</th><th scope="col">Issue</th><th scope="col">Note</th></tr></thead>
-        <tbody>
-          {attention.map((m) => (
-            <tr>
-              <td><a href={`/admin/members/${m.id}/`}>{m.email}</a></td>
-              <td>{m.status === 'past_due' ? <span class="status status-bad">Past due</span> : !m.linked ? <span class="status status-warn">No login yet</span> : <span class="status status-warn">Canceling</span>}</td>
-              <td class="note">{m.note ?? ''}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="jobs-h">
-    <h2 id="jobs-h" class="eyebrow">Jobs</h2>
-    {failing.length
-      ? <p><span class="status status-bad">{failing.length} need a look</span> {failing.map((j) => j.name).join(', ')}. <a href="/admin/jobs/">Jobs health</a></p>
-      : <p>All {SAMPLE_JOBS.length} jobs ran on schedule. <a href="/admin/jobs/">Jobs health</a></p>}
+    {attention.length ? (
+      <div class="card dash-tbl-wrap">
+        <table class="dash-tbl">
+          <thead><tr><th scope="col">Member</th><th scope="col">Issue</th></tr></thead>
+          <tbody>
+            {attention.map(({ m, issue }) => (
+              <tr><td><a href={`/admin/members/${rowId(m)}/`}>{m.email ?? rowId(m)}</a></td><td><span class={`status status-${issue!.tone}`}>{issue!.label}</span></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : <p class="muted">Nothing needs a look.</p>}
   </section>
 
   <section class="section" aria-labelledby="ev-h">
     <h2 id="ev-h" class="eyebrow">Latest Stripe events</h2>
-    <div class="card dash-tbl-wrap">
-      <table class="dash-tbl">
-        <thead><tr><th scope="col">When</th><th scope="col">Event</th><th scope="col">Member</th><th scope="col">Result</th></tr></thead>
-        <tbody>
-          {SAMPLE_EVENTS.map((e) => (
-            <tr><td class="mono">{e.at}</td><td class="mono">{e.type}</td><td>{e.member}</td><td><span class={`status ${e.result === 'recorded' ? 'status-ok' : 'status-warn'}`}>{e.result}</span></td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    {events.length ? (
+      <div class="card dash-tbl-wrap">
+        <table class="dash-tbl">
+          <thead><tr><th scope="col">Received</th><th scope="col">Event</th><th scope="col">Member</th></tr></thead>
+          <tbody>
+            {events.map((e) => (
+              <tr><td class="mono">{when(e.received_at)}</td><td class="mono">{e.type}</td><td>{(e.stripe_subscription_id && emailBySub.get(e.stripe_subscription_id)) || '–'}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : <p class="muted">No Stripe events recorded yet. The first sale will show up here.</p>}
   </section>
 </DashLayout>

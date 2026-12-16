@@ -9,6 +9,7 @@ interface Props {
 }
 const { title, area } = Astro.props;
 const path = Astro.url.pathname;
+const member = Astro.locals.member;
 
 const appNav = [
   { href: '/app/', label: 'Watchlist feed', match: (p: string) => p === '/app/' },
@@ -28,10 +29,12 @@ const nav = area === 'app' ? appNav : adminNav;
 <Base title={title} noindex>
   <div slot="banner" class="banner proto-banner">
     <div class="wrap">
-      {area === 'app'
-        ? 'Prototype · signed in as a sample member · real scores, nothing saves'
-        : 'Prototype · admin view · all member and billing data is invented'}
-      <a class="proto-switch" href={area === 'app' ? '/admin/' : '/app/'}>{area === 'app' ? 'Admin view' : 'Member view'}</a>
+      <span>{area === 'app' ? 'Preview · real scores · the watchlist is a sample until watchlists are saved' : 'Preview · admin · members and Stripe data are live'}</span>
+      <span class="who">
+        {member && <span>Signed in as {member.email}</span>}
+        {member?.isAdmin && <a class="proto-switch" href={area === 'app' ? '/admin/' : '/app/'}>{area === 'app' ? 'Admin view' : 'Member view'}</a>}
+        <form method="post" action="/logout/"><button class="linkish" type="submit">Sign out</button></form>
+      </span>
     </div>
   </div>
   <nav class="dash-nav" aria-label={area === 'app' ? 'Member dashboard' : 'Admin dashboard'}>
@@ -66,6 +69,9 @@ const nav = area === 'app' ? appNav : adminNav;
 <style>
   .proto-banner .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   .proto-switch { color: inherit; }
+  .who { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .who form { margin: 0; }
+  .linkish { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; text-transform: inherit; letter-spacing: inherit; }
   .dash-nav { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding: 20px 0 12px; margin-bottom: 32px; }
   .dash-area { margin: 0; }
   .dash-nav ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }

@@ -1,28 +1,39 @@
 ---
 import DashLayout from '../DashLayout.astro';
-import { SITE } from '../../config/site';
+import { PLAN_NAMES, day } from '../admin-data';
+
+const member = Astro.locals.member!;
+const supabase = Astro.locals.supabase!;
+const [{ data: subs }, { data: comps }] = await Promise.all([
+  supabase.from('subscriptions').select('plan, status, current_period_end, cancel_at_period_end').eq('user_id', member.id).order('created_at', { ascending: false }).limit(1),
+  supabase.from('comps').select('reason, expires_at').eq('user_id', member.id).order('created_at', { ascending: false }).limit(1),
+]);
+const sub = subs?.[0];
+const comp = comps?.[0];
+const planName = sub ? (PLAN_NAMES[sub.plan] ?? sub.plan) : comp ? 'Complimentary' : member.isAdmin ? 'Admin' : 'None';
 ---
 <DashLayout title="Account" area="app">
   <p class="eyebrow">Account</p>
-  <h1 class="display">Sample member</h1>
-  <p class="lede">Prototype: these values are invented and the buttons don't do anything yet.</p>
+  <h1 class="display">Your account</h1>
+  <p class="lede">Password changes, billing and linking another purchase email arrive before launch.</p>
 
   <div class="grid">
     <section class="card" aria-labelledby="login-h">
       <h2 id="login-h" class="eyebrow">Sign-in</h2>
       <dl class="kv">
-        <div><dt>Email</dt><dd>member@example.com</dd></div>
+        <div><dt>Email</dt><dd>{member.email}</dd></div>
         <div><dt>Password</dt><dd>Set · <button class="linkish" type="button" disabled>Change password</button></dd></div>
       </dl>
-      <button class="btn btn--ghost" type="button" disabled>Sign out</button>
+      <form method="post" action="/logout/"><button class="btn btn--ghost" type="submit">Sign out</button></form>
     </section>
 
     <section class="card" aria-labelledby="plan-h">
       <h2 id="plan-h" class="eyebrow">Plan</h2>
       <dl class="kv">
-        <div><dt>Plan</dt><dd>Founding monthly, {SITE.founding.monthlyPrice}</dd></div>
-        <div><dt>Status</dt><dd>Active</dd></div>
-        <div><dt>Renews</dt><dd>Next month on the day you joined</dd></div>
+        <div><dt>Plan</dt><dd>{planName}</dd></div>
+        <div><dt>Status</dt><dd>{sub ? sub.status : comp ? 'Active' : '–'}</dd></div>
+        {sub && <div><dt>{sub.cancel_at_period_end ? 'Access ends' : 'Renews'}</dt><dd>{day(sub.current_period_end)}</dd></div>}
+        {!sub && comp && <div><dt>Ends</dt><dd>{comp.expires_at ? day(comp.expires_at) : 'No end date'}</dd></div>}
       </dl>
       <button class="btn btn--accent" type="button" disabled>Manage billing</button>
       <p class="muted small">Opens Stripe's billing page: change card, see invoices, cancel.</p>

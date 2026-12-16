@@ -1,47 +1,36 @@
 ---
 import DashLayout from '../../DashLayout.astro';
-import { PLAN_LABEL, PLAN_MRR, SAMPLE_EVENTS, SAMPLE_MEMBERS, hasAccess, money } from '../../admin-sample';
-import { getAllEmails, getWindowEnd } from '../../../lib/content';
-import { formatLong } from '../../../lib/dates';
-import { brandHistory, sampleBrandPool } from '../../lib';
+import { money } from '../../admin-sample';
+import { PLAN_MONTHLY, day, issueOf, loadEvents, loadMembers, memberHasAccess, planLabel, rowId, when } from '../../admin-data';
 
-export function getStaticPaths() {
-  return SAMPLE_MEMBERS.map((m) => ({ params: { id: m.id }, props: { m } }));
-}
-const { m } = Astro.props;
-const all = await getAllEmails();
-const end = await getWindowEnd();
-const pool = sampleBrandPool(all);
-const watched = m.watch.map((i) => pool[i]).filter((s): s is string => !!s).map((slug) => brandHistory(all, slug, end)!);
-const events = SAMPLE_EVENTS.filter((e) => e.member === m.email);
+const supabase = Astro.locals.supabase!;
+const rows = await loadMembers(supabase);
+const found = rows.find((m) => rowId(m) === Astro.params.id);
+if (!found) return new Response('Not found', { status: 404 });
+const m = found;
+const events = m.stripe_subscription_id ? await loadEvents(supabase, 50, m.stripe_subscription_id) : [];
+const issue = issueOf(m);
+const stripeUrl = m.stripe_customer_id ? `https://dashboard.stripe.com/customers/${m.stripe_customer_id}` : null;
 ---
-<DashLayout title={`Member ${m.email}`} area="admin">
-  <p class="eyebrow"><a href="/admin/members/">Members</a> · sample data</p>
-  <h1 class="display member-h">{m.email}</h1>
-  <p class="lede member-co">{m.company}</p>
+<DashLayout title={`Member ${m.email ?? ''}`} area="admin">
+  <p class="eyebrow"><a href="/admin/members/">Members</a> · live</p>
+  <h1 class="display member-h">{m.email ?? rowId(m)}</h1>
+  {issue && <p><span class={`status status-${issue.tone}`}>{issue.label}</span></p>}
 
   <dl class="dash-tiles">
-    <div class="stat card"><dt class="eyebrow">Plan</dt><dd>{PLAN_LABEL[m.plan]}</dd><span class="hint">{money(PLAN_MRR[m.plan])}/mo</span></div>
-    <div class="stat card"><dt class="eyebrow">Status</dt><dd>{m.status.replace('_', ' ')}</dd><span class="hint">{hasAccess(m) ? 'Has access' : 'No access'}</span></div>
-    <div class="stat card"><dt class="eyebrow">Joined</dt><dd>{formatLong(m.joined)}</dd></div>
-    <div class="stat card"><dt class="eyebrow">{m.cancelAtPeriodEnd ? 'Access ends' : 'Renews'}</dt><dd>{m.renews ? formatLong(m.renews) : '–'}</dd></div>
-    <div class="stat card"><dt class="eyebrow">Login</dt><dd>{m.linked ? 'Linked' : 'Not linked'}</dd><span class="hint">{m.lastSignIn ? `Last sign-in ${formatLong(m.lastSignIn)}` : 'Never signed in'}</span></div>
-    <div class="stat card"><dt class="eyebrow">Alerts</dt><dd>{[m.alerts.nextMorning && 'Next-morning', m.alerts.mondayDigest && 'Monday digest'].filter(Boolean).join(' + ') || 'Off'}</dd></div>
+    <div class="stat card"><dt class="eyebrow">Plan</dt><dd>{planLabel(m)}</dd>{m.plan && <span class="hint">{money(PLAN_MONTHLY[m.plan] ?? 0)}/mo</span>}</div>
+    <div class="stat card"><dt class="eyebrow">Status</dt><dd>{m.status ?? '–'}</dd><span class="hint">{memberHasAccess(m) ? 'Has access' : 'No access'}</span></div>
+    <div class="stat card"><dt class="eyebrow">{m.cancel_at_period_end ? 'Access ends' : 'Renews'}</dt><dd>{day(m.current_period_end)}</dd></div>
+    <div class="stat card"><dt class="eyebrow">Comp</dt><dd>{m.comp_reason ?? 'None'}</dd>{m.comp_reason && <span class="hint">{m.comp_expires_at ? `Until ${day(m.comp_expires_at)}` : 'No end date'}</span>}</div>
+    <div class="stat card"><dt class="eyebrow">Login</dt><dd>{m.user_id ? 'Linked' : 'Not linked'}</dd><span class="hint">{m.user_id ? `Last sign-in ${when(m.last_sign_in_at)}` : 'Paid, no account yet'}</span></div>
+    <div class="stat card"><dt class="eyebrow">Role</dt><dd>{m.is_admin ? 'Admin' : 'Member'}</dd></div>
   </dl>
-  {m.note && <p class="dash-note">Note: {m.note}</p>}
-
-  <section class="section" aria-labelledby="w-h">
-    <h2 id="w-h" class="eyebrow">Watchlist · {watched.length}/5</h2>
-    {watched.length ? (
-      <ul class="chips">{watched.map((b) => <li><a class="chip" href={`/app/brand/${b.slug}/`}>{b.name}</a></li>)}</ul>
-    ) : <p class="muted">No brands watched yet.</p>}
-  </section>
 
   <section class="section" aria-labelledby="a-h">
     <h2 id="a-h" class="eyebrow">Actions</h2>
-    <p class="dash-note">These open the member in Stripe or change their access. Refunds and cancellations stay in the Stripe Dashboard so there is one place money moves.</p>
+    <p class="dash-note">Refunds, cancellations and card changes stay in the Stripe Dashboard so there is one place money moves. Invites, comps and removing access come with the next step.</p>
     <div class="actions">
-      <button type="button" class="chip" disabled>Open in Stripe</button>
+      {stripeUrl ? <a class="chip" href={stripeUrl} rel="noopener noreferrer" target="_blank">Open in Stripe</a> : <span class="chip is-off">No Stripe customer</span>}
       <button type="button" class="chip" disabled>Resend login invite</button>
       <button type="button" class="chip" disabled>Grant comp</button>
       <button type="button" class="chip" disabled>Remove access</button>
@@ -52,18 +41,17 @@ const events = SAMPLE_EVENTS.filter((e) => e.member === m.email);
     <h2 id="e-h" class="eyebrow">Stripe events</h2>
     {events.length ? (
       <div class="card dash-tbl-wrap"><table class="dash-tbl">
-        <thead><tr><th scope="col">When</th><th scope="col">Event</th><th scope="col">Result</th></tr></thead>
-        <tbody>{events.map((e) => <tr><td class="mono">{e.at}</td><td class="mono">{e.type}</td><td>{e.result}</td></tr>)}</tbody>
+        <thead><tr><th scope="col">Received</th><th scope="col">Event</th><th scope="col">Event id</th></tr></thead>
+        <tbody>{events.map((e) => <tr><td class="mono">{when(e.received_at)}</td><td class="mono">{e.type}</td><td class="mono note">{e.id}</td></tr>)}</tbody>
       </table></div>
-    ) : <p class="muted">No recent events in the sample.</p>}
+    ) : <p class="muted">No Stripe events for this member.</p>}
   </section>
 </DashLayout>
 
 <style>
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip[disabled] { opacity: 0.6; cursor: not-allowed; }
+  .chip[disabled], .is-off { opacity: 0.6; cursor: not-allowed; }
   .dash-tiles dd { font-weight: 600; }
   .member-h { font-size: var(--h2); overflow-wrap: anywhere; }
-  .member-co { margin: 4px 0 24px; }
-  .dash-tiles + .dash-note { margin-top: 16px; }
+  .dash-tiles { margin-top: 24px; }
 </style>

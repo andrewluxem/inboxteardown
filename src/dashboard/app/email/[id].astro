@@ -2,7 +2,6 @@
 // Member scorecard: the public scorecard page (src/pages/email/[id].astro)
 // with member navigation and links that stay inside /app/. Prototype copy;
 // the real page will share one component with the public stub.
-import type { GetStaticPaths } from 'astro';
 import DashLayout from '../../DashLayout.astro';
 import Pips from '../../../components/Pips.astro';
 import { DIMENSIONS, DIMENSION_KEYS, BANDS, TOTAL_MAX } from '../../../config/rubric';
@@ -16,13 +15,11 @@ import { cappingDimension, lowestDimension, score } from '../../../lib/scoring';
 import type { CheckResult } from '../../../lib/schemas';
 import { screenshotSize, shotCaption } from '../../../lib/shots';
 
-export const getStaticPaths = (async () => {
-  const emails = await getAllEmails();
-  return emails.map((email) => ({ params: { id: email.id }, props: { email, siblings: boardSiblings(emails, email) } }));
-}) satisfies GetStaticPaths;
-
-interface Props { email: FlatEmail; siblings: FlatEmail[] }
-const { email, siblings } = Astro.props;
+const emails = await getAllEmails();
+const found = emails.find((e) => e.id === Astro.params.id);
+if (!found) return new Response('Not found', { status: 404 });
+const email: FlatEmail = found;
+const siblings = boardSiblings(emails, email);
 const order = sendOrdinal(email);
 const sentAt = sendTime(email);
 const s = score(email);
