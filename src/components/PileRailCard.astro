@@ -1,0 +1,19 @@
+---
+// Home-page card for The Pile: yesterday's send count and the running total.
+import { getVolume } from '../lib/content';
+import { formatShort } from '../lib/dates';
+
+const v = await getVolume();
+const top = v.latest.top[0];
+const count = (n: number) => n.toLocaleString('en-US');
+---
+<section class="card" aria-labelledby="rail-pile">
+  <p class="eyebrow">The Pile · {formatShort(v.latest.date)}</p>
+  <h2 id="rail-pile" class="display pile-card-title"><span class="accent num">{count(v.latest.sends!)}</span> emails hit our inbox yesterday</h2>
+  <p class="muted">{top && `${top.name} sent the most (${top.sends}). `}{count(v.emails)} from {v.brands} brands since {formatShort(v.first)}.</p>
+  <a class="btn btn--ghost" href="/pile/">See who sends the most</a>
+</section>
+<style>
+  .pile-card-title { font-size: 1.75rem; margin-top: 6px; }
+  .btn { margin-top: 16px; }
+</style>
