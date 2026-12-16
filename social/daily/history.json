@@ -61,6 +61,16 @@
       ],
       "slides": 9,
       "episode_dir": "social/episodes/daily/2026-12-14-post-cyber-discount-tactics"
+    },
+    {
+      "date": "2026-12-16",
+      "format": "One Send",
+      "slug": "2026-12-16-kay-holiday-sale",
+      "brands": [
+        "kay"
+      ],
+      "slides": 5,
+      "episode_dir": "social/episodes/daily/2026-12-16-kay-holiday-sale"
     }
   ]
 }

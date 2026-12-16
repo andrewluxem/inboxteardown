@@ -1,0 +1,16 @@
+KAY's Dec 15 Big Holiday Sale email shows how a 5/5 inbox view can still fail three automated build checks on mobile.
+
+On the Dec 16, 2026 Inbox Teardown scoreboard, this send scored 26/40 (Solid, Rubric v1.0, pre-calibration). Nineteen checks passed and three failed, with one unverified (Main button link, HTTP 403).
+
+What worked:
+- Subject & preheader scored 5/5: "10 Days left until Christmas! 🎄 Explore the BIG Holiday Sale" with "Go all in on gifts with 25-50% OFF* Select Styles".
+- Layout fit a 375px phone screen with 16px median body text (5% under 14px). About 530 live words appeared in the email, with alt text on 22 of 24 content images.
+- A Dec 23 at 2pm ET Christmas delivery banner sat directly below the logo.
+
+What failed:
+1. Main button position failed. The hero "Shop Now" graphic sat past the 667px first phone screen, and the first detected text CTA ("Shop Earrings") started 1,118px down. Design & hierarchy scored 2/5 (ceiling 3). Setting the hero button in live HTML text at or above 667px clears Main button position (<= 667px).
+2. HTML size failed at 129KB, 27KB over Gmail's 102KB clipping limit (ceiling 2). Plain-text version also failed because no plain-text part was sent (ceiling 4). Technical hygiene scored 2/5. Trimming HTML to 102KB or less clears HTML size, and shipping a plain-text part clears Plain-text version.
+
+Inspect the full scorecard at inboxteardown.com/email/2026-12-16-kay-1/ or browse the KAY brand file at inboxteardown.com/brand/kay/ via the link in bio.
+
+#EmailMarketing #EmailDesign #LifecycleMarketing

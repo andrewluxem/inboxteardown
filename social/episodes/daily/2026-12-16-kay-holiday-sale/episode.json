@@ -1,0 +1,172 @@
+{
+  "slug": "2026-12-16-kay-holiday-sale",
+  "title": "KAY Big Holiday Sale",
+  "format": "One Send",
+  "date": "2026-12-16",
+  "series_label": "ONE SEND",
+  "series_sublabel": "DEC 16, 2026",
+  "footer_left": "@INBOXTEARDOWN · INBOXTEARDOWN.COM",
+  "footer_right": "Rubric v1.0, pre-calibration",
+  "slides": [
+    {
+      "type": "cover",
+      "role": "cover",
+      "kicker": "ONE SEND · DEC 16, 2026 BOARD",
+      "badge": "26/40 · SOLID",
+      "headlineParts": [
+        { "text": "KAY: " },
+        { "text": "5/5 INBOX VIEW, ", "accent": true },
+        { "text": "1,118PX TO FIRST TEXT CTA" }
+      ],
+      "dek": "KAY's Dec 15 holiday sale send earned 5/5 on Subject & preheader with 16px body text on mobile. Automated checks failed on button depth (1,118px) and raw HTML size (129KB).",
+      "stats": [
+        { "value": "26", "suffix": "/40", "label": "Total score (Solid)" },
+        { "value": "1,118px", "label": "First text CTA (limit 667px)" },
+        { "value": "129KB", "label": "HTML size (limit 102KB)" }
+      ],
+      "rubricNote": "Rubric v1.0, pre-calibration. Sent Dec 15, 2026; published on the Dec 16, 2026 board.",
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-16/2026-12-16-kay-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 220,
+        "barLeft": "KAY · DEC 15",
+        "barRight": "375PX PHONE",
+        "alt": "KAY Big Holiday Sale email screenshot at 375px phone width"
+      }
+    },
+    {
+      "type": "annotated-send",
+      "role": "annotated-send",
+      "kicker": "DEC 16, 2026 BOARD · ECOMMERCE CAMPAIGN",
+      "headline": "ONE SEND, TWO STORIES",
+      "badge": "26/40 · SOLID",
+      "band": "solid",
+      "subjectLabel": "SUBJECT & PREHEADER (5/5)",
+      "subject": "10 Days left until Christmas! 🎄 Explore the BIG Holiday Sale",
+      "preheader": "Go all in on gifts with 25-50% OFF* Select Styles",
+      "checksHeading": "CHECKS",
+      "checksSub": "19 PASS · 3 FAIL",
+      "checks": [
+        { "name": "HTML size", "detail": "129KB (limit 102KB)", "status": "fail" },
+        { "name": "Main button position", "detail": "Shop Earrings at 1,118px (limit 667px)", "status": "fail" },
+        { "name": "Plain-text version", "detail": "Missing", "status": "fail" },
+        { "name": "Phone width", "detail": "Fits 375px screen", "status": "pass" },
+        { "name": "Body text size", "detail": "16px median (limit 13px)", "status": "pass" }
+      ],
+      "legend": [
+        { "key": "1", "text": "Dec 23 at 2pm ET cutoff banner sits above the hero photo" },
+        { "key": "2", "text": "Hero Shop Now graphic sits below 667px; first text CTA is 1,118px down" }
+      ],
+      "footnote": "Rubric v1.0, pre-calibration. Live text: ~530 words (pass). Image alt text: 22 of 24 (pass). 1 check unverified.",
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-16/2026-12-16-kay-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 55,
+        "barLeft": "TOP OF EMAIL",
+        "barRight": "Y 55-780PX",
+        "alt": "Top of KAY Big Holiday Sale email showing cutoff banner and hero",
+        "annotations": [
+          { "top": 9.8, "left": 4.0, "width": 92.0, "height": 8.4, "label": "1" },
+          { "top": 90.8, "left": 11.0, "width": 78.0, "height": 7.0, "label": "2", "light": true }
+        ]
+      }
+    },
+    {
+      "type": "callout-single",
+      "role": "callout-01",
+      "index": "01",
+      "dimension": "DESIGN & HIERARCHY · 2/5",
+      "headline": "FIRST TEXT CTA STARTS AT 1,118PX",
+      "paragraphs": [
+        "Main button position failed. The first detected text CTA, 'Shop Earrings', starts 1,118px down, 451px past the 667px first phone screen threshold. Design & hierarchy scored 2/5.",
+        "A 313px hero photo pushes the graphic 'Shop Now' pill below 667px as well. Setting the main hero button in live HTML text at or above 667px clears Main button position (<= 667px)."
+      ],
+      "legend": [
+        { "key": "A", "text": "Hero Shop Now pill sits inside the banner at ~718px, past the 667px fold" },
+        { "key": "B", "text": "First live text CTA (Shop Earrings) starts at 1,118px" }
+      ],
+      "evidence": {
+        "label": "CHECK CEILING · RUBRIC V1.0, PRE-CALIBRATION",
+        "value": "Main button position: FAIL (1,118px > 667px). Ceiling: 3/5. Design & hierarchy: 2/5."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-16/2026-12-16-kay-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 440,
+        "barLeft": "HERO TO GRID",
+        "barRight": "Y 440-1255PX",
+        "alt": "KAY hero banner and category grid showing Shop Now graphic and Shop Earrings link",
+        "annotations": [
+          { "top": 33.4, "left": 11.5, "width": 77.0, "height": 6.4, "label": "A", "light": true },
+          { "top": 81.8, "left": 3.5, "width": 36.5, "height": 4.2, "label": "B", "tagSide": "right" }
+        ]
+      }
+    },
+    {
+      "type": "callout-single",
+      "role": "callout-02",
+      "index": "02",
+      "dimension": "TECHNICAL HYGIENE · 2/5",
+      "headline": "129KB HTML RISKS GMAIL CLIPPING",
+      "paragraphs": [
+        "HTML size failed at 129KB, 27KB over Gmail's 102KB clipping limit. Plain-text version also failed because no plain-text part was sent. Technical hygiene scored 2/5.",
+        "The 4,281px layout stacks secondary promos and a 12-tile directory above the footer. Trimming markup to 102KB or less clears HTML size (<= 102KB), and adding plain text clears Plain-text version."
+      ],
+      "legend": [
+        { "key": "A", "text": "8 category buttons plus 4 service tiles stacked above the footer" },
+        { "key": "B", "text": "Unsubscribe bar sits at y=3,475px above six legal paragraphs" }
+      ],
+      "evidence": {
+        "label": "CHECK CEILING · RUBRIC V1.0, PRE-CALIBRATION",
+        "value": "HTML size: FAIL (129KB > 102KB, ceiling 2). Plain-text: FAIL (ceiling 4). Hygiene: 2/5."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-16/2026-12-16-kay-1.webp",
+        "sourceWidth": 375,
+        "cropTopPx": 2895,
+        "barLeft": "FOOTER & MODULES",
+        "barRight": "Y 2895-3710PX",
+        "alt": "KAY lower promo directory, service tiles, and footer unsubscribe bar",
+        "annotations": [
+          { "top": 26.6, "left": 0.8, "width": 98.4, "height": 41.8, "label": "A" },
+          { "top": 69.6, "left": 1.2, "width": 97.6, "height": 10.6, "label": "B", "tagVertical": "bottom" }
+        ]
+      }
+    },
+    {
+      "type": "closing",
+      "role": "closing",
+      "kicker": "PRACTITIONER TAKEAWAYS · DEC 16, 2026",
+      "headline": "WHAT TO KEEP AND FIX",
+      "takeaways": [
+        {
+          "tag": "KEEP · INBOX VIEW & MOBILE TYPE",
+          "title": "Countdown subject (5/5) and 16px body text",
+          "body": "375px phone fit with 16px median body text across ~530 live words."
+        },
+        {
+          "tag": "FIX 01 · MAIN BUTTON POSITION",
+          "title": "Move the primary HTML button above 667px",
+          "body": "Setting 'Shop Now' in live HTML text at <= 667px clears Main button position."
+        },
+        {
+          "tag": "FIX 02 · TECHNICAL HYGIENE",
+          "title": "Cut HTML to <= 102KB and ship plain text",
+          "body": "Trimming 27KB clears HTML size (<= 102KB); adding plain text clears Plain-text version."
+        }
+      ],
+      "links": [
+        {
+          "label": "FULL SCORECARD · BRAND FILE AT /BRAND/KAY/",
+          "url": "inboxteardown.com/email/2026-12-16-kay-1/",
+          "tag": "LIVE"
+        }
+      ],
+      "cta": {
+        "kicker": "INSPECT THE FULL SCORECARD",
+        "text": "Open inboxteardown.com via the link in bio to review all 23 checks on KAY's Dec 15 send."
+      },
+      "meta": "Rubric v1.0, pre-calibration. KAY (26/40, Solid), Dec 16, 2026 board."
+    }
+  ]
+}
