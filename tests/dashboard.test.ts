@@ -194,3 +194,14 @@ describe('admin data', () => {
     expect(rowId(rows[0]!)).toBe('u1');
   });
 });
+
+import { monitoringDsn, reportError } from '../src/lib/monitoring';
+
+describe('error monitoring', () => {
+  it('stays off without a DSN', async () => {
+    expect(monitoringDsn({})).toBeNull();
+    expect(monitoringDsn({ SENTRY_DSN: '  ' })).toBeNull();
+    expect(monitoringDsn({ SENTRY_DSN: 'https://k@o1.ingest.sentry.io/2' })).toBe('https://k@o1.ingest.sentry.io/2');
+    await expect(reportError(new Error('x'), { path: '/app/', area: 'app' })).resolves.toBeUndefined();
+  });
+});

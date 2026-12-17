@@ -2,8 +2,10 @@
 // pages rendered on demand; every public page is prerendered and passes
 // straight through. Dashboard routes exist only on preview deploys for now
 // (src/integrations/dashboard-preview.ts).
+import type { APIContext } from 'astro';
 import { defineMiddleware } from 'astro:middleware';
 import { areaOf, decide, membersClient, membersConfig } from './lib/members';
+import { reportError } from './lib/monitoring';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   if (context.isPrerendered) return next();
@@ -11,6 +13,25 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const area = areaOf(path);
   if (!area) return next();
 
+  try {
+    return await gate(context, next, area, path);
+  } catch (err) {
+    // Any failure on a signed-in page: report it, then show a plain 500.
+    await reportError(err, { path, area, userId: context.locals.member?.id });
+    console.error(err);
+    return new Response('Something went wrong. It has been reported.', {
+      status: 500,
+      headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' },
+    });
+  }
+});
+
+async function gate(
+  context: APIContext,
+  next: () => Promise<Response>,
+  area: NonNullable<ReturnType<typeof areaOf>>,
+  path: string,
+): Promise<Response> {
   const config = membersConfig();
   if (!config) return new Response('Member sign-in is not configured on this deploy.', { status: 503 });
   const supabase = membersClient(config, context.request, context.cookies);
@@ -39,4 +60,4 @@ export const onRequest = defineMiddleware(async (context, next) => {
   res.headers.set('Cache-Control', 'private, no-store');
   res.headers.set('X-Robots-Tag', 'noindex');
   return res;
-});
+}
