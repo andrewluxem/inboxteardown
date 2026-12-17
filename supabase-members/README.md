@@ -29,6 +29,7 @@ Pure helpers live in `lib.ts` and are tested by `tests/stripe-webhook.test.ts`.
 4. Set the secrets: `STRIPE_WEBHOOK_SECRET` (the endpoint's signing secret),
    `STRIPE_SECRET_KEY` (a restricted key with read on Customers, Checkout Sessions and
    Subscriptions), `STRIPE_PRICE_FOUNDING_MONTHLY`, `STRIPE_PRICE_FOUNDING_ANNUAL`.
+   Optional: `SENTRY_DSN` to report failed events and runs of bad signatures to Sentry.
 5. Send a test event from the Stripe dashboard and check `stripe_events` gets a row.
 
 Backfill: Stripe showed no founding sales as of 2026-12-11, so there is nothing to

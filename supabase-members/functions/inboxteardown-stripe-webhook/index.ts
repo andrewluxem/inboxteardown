@@ -10,8 +10,10 @@
 // Secrets (supabase secrets set): STRIPE_SECRET_KEY (a restricted key with
 // read access to Customers, Checkout Sessions and Subscriptions is enough),
 // STRIPE_WEBHOOK_SECRET, and the price ids STRIPE_PRICE_FOUNDING_MONTHLY,
-// STRIPE_PRICE_FOUNDING_ANNUAL, STRIPE_PRICE_STANDARD_MONTHLY (optional).
+// STRIPE_PRICE_FOUNDING_ANNUAL, STRIPE_PRICE_STANDARD_MONTHLY (optional),
+// and SENTRY_DSN (optional: when set, failures are reported to Sentry).
 
+import * as Sentry from 'npm:@sentry/deno@11';
 import Stripe from 'npm:stripe@17';
 import { HANDLED, lower, sessionEmail, subscriptionIdFrom, toRow, type PriceIds } from './lib.ts';
 
@@ -23,6 +25,32 @@ const PRICES: PriceIds = {
   foundingAnnual: Deno.env.get('STRIPE_PRICE_FOUNDING_ANNUAL') ?? undefined,
   standardMonthly: Deno.env.get('STRIPE_PRICE_STANDARD_MONTHLY') ?? undefined,
 };
+
+// Edge functions share one isolate across requests, so Sentry's automatic
+// integrations are off and each report carries only what is set on it. No
+// payloads, emails or headers are sent: just the error, the event type and
+// the Stripe ids.
+const SENTRY = !!Deno.env.get('SENTRY_DSN');
+if (SENTRY) {
+  Sentry.init({
+    dsn: Deno.env.get('SENTRY_DSN'),
+    defaultIntegrations: false,
+    tracesSampleRate: 0,
+    environment: 'production',
+  });
+}
+
+async function report(err: unknown, context: Record<string, string | null>, level: 'error' | 'warning' = 'error'): Promise<void> {
+  if (!SENTRY) return;
+  Sentry.withScope((scope) => {
+    scope.setLevel(level);
+    scope.setTag('function', 'inboxteardown-stripe-webhook');
+    for (const [k, v] of Object.entries(context)) if (v) scope.setTag(k, v);
+    if (err instanceof Error) Sentry.captureException(err);
+    else Sentry.captureMessage(String(err));
+  });
+  await Sentry.flush(2000);
+}
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
   httpClient: Stripe.createFetchHttpClient(),
@@ -54,6 +82,8 @@ Deno.serve(async (req) => {
     event = await stripe.webhooks.constructEventAsync(body, signature, WEBHOOK_SECRET, undefined, crypto);
   } catch (err) {
     console.warn(`signature check failed: ${err instanceof Error ? err.message : String(err)}`);
+    // One bad request is noise; a run of them means the signing secret is wrong.
+    await report('Stripe webhook signature check failed', {}, 'warning');
     return new Response('Bad signature', { status: 400 });
   }
 
@@ -87,6 +117,7 @@ Deno.serve(async (req) => {
   } catch (err) {
     // 500 makes Stripe retry with backoff; the handler is safe to repeat.
     console.error(`failed ${event.type} ${event.id}: ${err instanceof Error ? err.message : String(err)}`);
+    await report(err, { stripe_event_type: event.type, stripe_event_id: event.id });
     return new Response('Error', { status: 500 });
   }
 });
