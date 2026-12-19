@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import { SITE } from './src/config/site.ts';
 import { brandRedirects } from './src/integrations/brand-redirects.ts';
+import { dashboardPreview, isDashboardPath } from './src/integrations/dashboard-preview.ts';
 
 // Tracker pages are always in the sitemap: published: false only keeps their
 // data off the page (it renders the pre-start state), never the page itself.
@@ -25,8 +26,10 @@ export default defineConfig({
   integrations: [
     // Old brand and email URLs: see src/lib/redirects.ts.
     brandRedirects(),
+    // Member and admin dashboard prototype: preview deploys only.
+    dashboardPreview(),
     sitemap({
-      filter: (page) => !isHidden(new URL(page).pathname),
+      filter: (page) => !isHidden(new URL(page).pathname) && !isDashboardPath(new URL(page).pathname),
     }),
   ],
 });

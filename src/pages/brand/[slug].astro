@@ -23,6 +23,7 @@ const checksNote = "This brand's scores use more than one version of the automat
 const rankDescription = peers ? `, rank ${brand.rank} of ${brand.rankOf} in ${industry}` : '';
 const kindLabel = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Transactional' } as const;
 const pct = (n: number, max: number) => `${((n / max) * 100).toFixed(1)}%`;
+const lastReceived = brand.sends[0]!.email.sendDate;
 ---
 <Base title={brand.name} description={`${brand.name} marketing email scores for the last 30 days: ${brand.avgTotal.toFixed(1)}/${TOTAL_MAX} average${rankDescription}.`}>
   <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -125,17 +126,32 @@ const pct = (n: number, max: number) => `${((n / max) * 100).toFixed(1)}%`;
           {brand.themes.map(([t, n]) => <li class="chip">{t}<span class="count num">{n}</span></li>)}
         </ul>
       </section>
+      <section class="card" aria-labelledby="coverage-heading">
+        <h2 id="coverage-heading" class="eyebrow">Our coverage</h2>
+        <dl class="coverage">
+          <div><dt>Tracking since</dt><dd class="num">{formatMedium(brand.trackedSince)}</dd></div>
+          <div><dt>Last email received</dt><dd class="num">{formatMedium(lastReceived)}</dd></div>
+          <div><dt>Latest board</dt><dd class="num">{formatMedium(brand.windowEnd)}</dd></div>
+          <div><dt>Emails, last 30 days</dt><dd class="num">{brand.sends.length}</dd></div>
+        </dl>
+        <p class="muted coverage-note">We score what reaches one subscribed inbox. Segmented, regional, loyalty and triggered sends that inbox doesn't get are not counted. See the <a href="/methodology/">methodology</a>.</p>
+      </section>
       <section class="card dark" aria-labelledby="wl-heading">
-        <p class="eyebrow">Watchlist</p>
-        <h2 id="wl-heading" class="display wl-title">The Watchlist is coming</h2>
-        <p class="muted">Free pages show {SITE.freeHistoryDays} days of scores.</p>
-        <a class="btn btn--accent" href="/watchlist/">Join the Watchlist waitlist</a>
+        <p class="eyebrow">Watchlist · Founding seats open</p>
+        <h2 id="wl-heading" class="display wl-title">Track {brand.name} automatically</h2>
+        <p class="muted">Next-morning alerts, full score history and a Monday digest on {brand.name} and up to 4 more brands.</p>
+        <a class="btn btn--accent" href={`/watchlist/?brand=${brand.slug}`}>Watch {brand.name}, {SITE.founding.monthlyPrice}</a>
       </section>
     </aside>
   </div>
 </Base>
 
 <style>
+  .coverage { display: grid; gap: 8px; margin-top: 10px; font-size: var(--text-sm); }
+  .coverage div { display: flex; justify-content: space-between; gap: 12px; }
+  .coverage dt { color: var(--ink-2); }
+  .coverage dd { white-space: nowrap; }
+  .coverage-note { margin-top: 10px; font-size: var(--text-sm); }
   .sub { margin-top: 14px; color: var(--ink-2); font-size: var(--text-lg); }
   .brand-stats { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
   .brand-stats .stat { display: flex; flex-direction: column; }

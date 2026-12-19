@@ -1,0 +1,72 @@
+---
+// Member sign-in: email and password, no JavaScript. Posts to itself; Astro's
+// origin check rejects cross-site posts. Accounts are created by us (paid or
+// comped), so there is no sign-up form here.
+import Base from '../layouts/Base.astro';
+import { safeNext } from '../lib/members';
+
+const supabase = Astro.locals.supabase!;
+const next = safeNext(Astro.url.searchParams.get('next'));
+let error = '';
+let email = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  email = String(form.get('email') ?? '').trim().toLowerCase();
+  const password = String(form.get('password') ?? '');
+  const to = safeNext(String(form.get('next') ?? ''));
+  if (!email || !password) {
+    error = 'Enter your email and password.';
+  } else {
+    const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+    if (!err) return Astro.redirect(to, 303);
+    // One message for every failure, so the form doesn't reveal which emails have accounts.
+    error = 'That email and password didn’t match an account.';
+    Astro.response.status = 401;
+  }
+} else if (Astro.locals.member && Astro.url.searchParams.get('reason') !== 'no-access') {
+  return Astro.redirect(next, 303);
+}
+
+const noAccess = Astro.url.searchParams.get('reason') === 'no-access' && Astro.locals.member;
+---
+<Base title="Member sign-in" noindex>
+  <section class="login">
+    <p class="eyebrow">Members</p>
+    <h1 class="display">Sign in</h1>
+    {noAccess ? (
+      <div class="card notice" role="status">
+        <p>You're signed in as <strong>{Astro.locals.member!.email}</strong>, but this account has no active membership.</p>
+        <p class="small">If you paid with a different email, write to <a href="mailto:support@inboxteardown.com">support@inboxteardown.com</a> and we'll link it.</p>
+        <form method="post" action="/logout/"><button class="btn btn--ghost" type="submit">Sign out</button></form>
+      </div>
+    ) : (
+      <form class="card login-form" method="post" action={`/login/?next=${encodeURIComponent(next)}`}>
+        <input type="hidden" name="next" value={next} />
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" required value={email} />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+        </div>
+        {error && <p class="form-status error" role="alert">{error}</p>}
+        <button class="btn btn--accent" type="submit">Sign in</button>
+        <p class="small muted">Forgot your password? Write to <a href="mailto:support@inboxteardown.com">support@inboxteardown.com</a> for now; a reset link is coming before launch.</p>
+      </form>
+    )}
+  </section>
+</Base>
+
+<style>
+  .login { max-width: 440px; margin: 48px 0 64px; }
+  .login h1 { margin: 4px 0 24px; }
+  .login-form, .notice { padding: 24px; display: grid; gap: 16px; }
+  .login-form .field { margin: 0; }
+  .login-form input { flex: 1 1 100%; min-height: var(--touch); padding: 8px 12px; border: 1px solid var(--muted); background: var(--surface); color: var(--ink); }
+  .login-form .btn { justify-self: start; }
+  .error { color: var(--weak-fg); }
+  .small { font-size: var(--text-sm); margin: 0; }
+  .notice p { margin: 0; }
+</style>

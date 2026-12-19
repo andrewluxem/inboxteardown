@@ -1,0 +1,8 @@
+---
+// Sign out: POST only, so a link or prefetch can't sign anyone out.
+if (Astro.request.method === 'POST') {
+  await Astro.locals.supabase!.auth.signOut();
+  return Astro.redirect('/login/', 303);
+}
+return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
+---

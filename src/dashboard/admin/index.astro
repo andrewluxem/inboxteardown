@@ -1,0 +1,60 @@
+---
+import DashLayout from '../DashLayout.astro';
+import { FOUNDING_SEATS, money } from '../admin-sample';
+import { adminOverview, issueOf, loadEvents, loadMembers, rowId, when } from '../admin-data';
+
+const supabase = Astro.locals.supabase!;
+const [rows, events] = await Promise.all([loadMembers(supabase), loadEvents(supabase, 10)]);
+const o = adminOverview(rows);
+const attention = rows.map((m) => ({ m, issue: issueOf(m) })).filter((r) => r.issue);
+const emailBySub = new Map(rows.filter((m) => m.stripe_subscription_id).map((m) => [m.stripe_subscription_id!, m.email ?? '']));
+---
+<DashLayout title="Admin overview" area="admin">
+  <p class="eyebrow">Admin · live</p>
+  <h1 class="display">Overview</h1>
+  <p class="dash-note">Read with your own session: the database only returns these rows to accounts in the admins table, and everyone else gets a 404 here.</p>
+
+  <section class="section" aria-labelledby="money-h">
+    <h2 id="money-h" class="eyebrow">Revenue and seats</h2>
+    <dl class="dash-tiles">
+      <div class="stat card"><dt class="eyebrow">Paying members</dt><dd class="value">{o.paying}</dd></div>
+      <div class="stat card"><dt class="eyebrow">MRR</dt><dd class="value">{money(o.mrr)}</dd><span class="hint">Annual plans spread over 12 months</span></div>
+      <div class="stat card"><dt class="eyebrow">ARR run rate</dt><dd class="value">{money(o.arr)}</dd></div>
+      <div class="stat card"><dt class="eyebrow">Founding seats</dt><dd class="value">{o.foundingUsed}<small>/{FOUNDING_SEATS}</small></dd><span class="hint">{FOUNDING_SEATS - o.foundingUsed} left at $29/mo or $290/yr</span></div>
+      <div class="stat card"><dt class="eyebrow">Accounts with access</dt><dd class="value">{o.withAccess}</dd><span class="hint">{o.comps} comp · {o.logins} logins in all</span></div>
+      <div class="stat card"><dt class="eyebrow">Goal: 10 paying by Jun 30</dt><dd class="value">{Math.min(o.paying, 10)}<small>/10</small></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" aria-labelledby="att-h">
+    <h2 id="att-h" class="eyebrow">Needs attention · {attention.length}</h2>
+    {attention.length ? (
+      <div class="card dash-tbl-wrap">
+        <table class="dash-tbl">
+          <thead><tr><th scope="col">Member</th><th scope="col">Issue</th></tr></thead>
+          <tbody>
+            {attention.map(({ m, issue }) => (
+              <tr><td><a href={`/admin/members/${rowId(m)}/`}>{m.email ?? rowId(m)}</a></td><td><span class={`status status-${issue!.tone}`}>{issue!.label}</span></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : <p class="muted">Nothing needs a look.</p>}
+  </section>
+
+  <section class="section" aria-labelledby="ev-h">
+    <h2 id="ev-h" class="eyebrow">Latest Stripe events</h2>
+    {events.length ? (
+      <div class="card dash-tbl-wrap">
+        <table class="dash-tbl">
+          <thead><tr><th scope="col">Received</th><th scope="col">Event</th><th scope="col">Member</th></tr></thead>
+          <tbody>
+            {events.map((e) => (
+              <tr><td class="mono">{when(e.received_at)}</td><td class="mono">{e.type}</td><td>{(e.stripe_subscription_id && emailBySub.get(e.stripe_subscription_id)) || '–'}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : <p class="muted">No Stripe events recorded yet. The first sale will show up here.</p>}
+  </section>
+</DashLayout>

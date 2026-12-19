@@ -22,11 +22,16 @@ export const C = {
 const requireCjs = createRequire(import.meta.url);
 const font = (spec: string) => readFileSync(requireCjs.resolve(spec));
 // Load the CommonJS builds: satori 0.36's ESM build references __dirname while
-// initializing its wasm and throws under Node ESM.
-export const satori: typeof SatoriFn = requireCjs('satori').default;
-export const { Resvg }: { Resvg: typeof ResvgClass } = requireCjs('@resvg/resvg-js');
+// initializing its wasm and throws under Node ESM. Loaded on first use, not at
+// import: pages rendered on demand import this module for ogPath through the
+// layout, and the image libraries only exist at build time.
+let engines: { satori: typeof SatoriFn; Resvg: typeof ResvgClass } | undefined;
+export function ogEngines() {
+  engines ??= { satori: requireCjs('satori').default, Resvg: requireCjs('@resvg/resvg-js').Resvg };
+  return engines;
+}
 
-let fonts: Parameters<typeof satori>[1]['fonts'] | undefined;
+let fonts: Parameters<typeof SatoriFn>[1]['fonts'] | undefined;
 export function loadFonts() {
   fonts ??= [
     { name: 'Archivo Narrow', data: font('@fontsource/archivo-narrow/files/archivo-narrow-latin-700-normal.woff'), weight: 700, style: 'normal' },
@@ -91,6 +96,7 @@ export function ogTree(spec: OgSpec): Node {
 }
 
 export async function renderOgPng(spec: OgSpec): Promise<Uint8Array> {
+  const { satori, Resvg } = ogEngines();
   const svg = await satori(ogTree(spec) as unknown as Parameters<typeof satori>[0], { width: OG_WIDTH, height: OG_HEIGHT, fonts: loadFonts() });
   return new Resvg(svg, { fitTo: { mode: 'width', value: OG_WIDTH } }).render().asPng();
 }
