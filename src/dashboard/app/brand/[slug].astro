@@ -1,0 +1,65 @@
+---
+import DashLayout from '../../DashLayout.astro';
+import EmailRow from '../../EmailRow.astro';
+import { TOTAL_MAX } from '../../../config/rubric';
+import { industryLabel } from '../../../config/industries';
+import { getAllEmails, getWindowEnd } from '../../../lib/content';
+import { formatMedium, formatShort } from '../../../lib/dates';
+import { brandHistory, sampleWatchlist, trendGeometry, type BrandHistory } from '../../lib';
+
+const all = await getAllEmails();
+const history = brandHistory(all, Astro.params.slug ?? '', await getWindowEnd());
+if (!history) return new Response('Not found', { status: 404 });
+const b: BrandHistory = history;
+const watched = sampleWatchlist(all).includes(b.slug);
+const g = trendGeometry(b.trend);
+const grid = [10, 20, 30, 40];
+---
+<DashLayout title={`${b.name} history`} area="app">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/app/brands/">Brands</a> / {industryLabel(b.industry)}</nav>
+  <div class="title-row">
+    <h1 class="display">{b.name}</h1>
+    {watched ? <span class="chip">On your watchlist</span> : <a class="btn btn--ghost" href="/app/watchlist/">Add to watchlist</a>}
+  </div>
+  <p class="sub mono">{industryLabel(b.industry)} · tracked since {formatMedium(b.trackedSince)}</p>
+
+  <dl class="stats tiles">
+    <div class="stat card"><dt class="eyebrow">Emails scored</dt><dd class="value num">{b.sends.length}</dd></div>
+    <div class="stat card"><dt class="eyebrow">Average, all time</dt><dd class="value num">{b.avgAll.toFixed(1)}<small>/{TOTAL_MAX}</small></dd></div>
+    <div class="stat card"><dt class="eyebrow">Average, 30 days</dt><dd class="value num">{b.avg30 === null ? '–' : b.avg30.toFixed(1)}</dd></div>
+    <div class="stat card"><dt class="eyebrow">Average, 90 days</dt><dd class="value num">{b.avg90 === null ? '–' : b.avg90.toFixed(1)}</dd></div>
+    <div class="stat card"><dt class="eyebrow">Sends per week</dt><dd class="value num">{b.sendsPerWeek.toFixed(1)}</dd></div>
+    <div class="stat card"><dt class="eyebrow">Capped</dt><dd class:list={['value', 'num', { accent: b.capped > 0 }]}>{b.capped}</dd></div>
+  </dl>
+
+  <section class="section card" aria-labelledby="trend-h">
+    <h2 id="trend-h" class="eyebrow">Weekly average total, all history</h2>
+    <svg class="trend" viewBox={`0 0 ${g.width} ${g.height}`} role="img" aria-label={`Weekly average total for ${b.name}, ${b.trend.length} weeks`}>
+      {grid.map((t) => <g><line x1="24" x2={g.width - 24} y1={g.yFor(t)} y2={g.yFor(t)} class="gl" /><text x="20" y={g.yFor(t) + 4} class="gt" text-anchor="end">{t}</text></g>)}
+      <path d={g.path} class="tl" />
+      {g.points.map((p) => <circle cx={p.x} cy={p.y} r="3.5" class="tp"><title>Week of {formatShort(p.week)}: {p.avg.toFixed(1)} avg over {p.count} {p.count === 1 ? 'email' : 'emails'}</title></circle>)}
+    </svg>
+    <p class="mono small muted">{b.trend.length} weeks · first week {b.trend[0] && formatShort(b.trend[0].week)}</p>
+  </section>
+
+  <section class="section" aria-labelledby="all-h">
+    <h2 id="all-h" class="eyebrow">Every email, newest first</h2>
+    <ul class="rows card">{b.sends.map((s) => <EmailRow s={s} showBrand={false} showDate />)}</ul>
+  </section>
+</DashLayout>
+
+<style>
+  .title-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .title-row h1 { margin: 0; }
+  .sub { color: var(--muted); font-size: var(--text-sm); margin: 6px 0 24px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .tiles .value { font-size: 1.75rem; font-weight: 600; margin: 4px 0 0; }
+  .tiles small { font-size: 1rem; color: var(--muted); }
+  .trend { width: 100%; height: auto; display: block; margin-top: 8px; }
+  .gl { stroke: var(--rule); stroke-width: 1; }
+  .gt { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+  .tl { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .tp { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+  .small { font-size: var(--text-sm); }
+  .rows { list-style: none; margin: 0; padding-block: 4px; }
+</style>

@@ -1,0 +1,43 @@
+---
+import DashLayout from '../../DashLayout.astro';
+import { TOTAL_MAX } from '../../../config/rubric';
+import { getScoreboardDays } from '../../../lib/content';
+import { addDays, formatLong } from '../../../lib/dates';
+import { average, score } from '../../../lib/scoring';
+
+const days = [...(await getScoreboardDays())].reverse();
+const rows = days.map((d) => {
+  const s = d.emails.map(score);
+  return { date: d.date, sends: addDays(d.date, -1), count: s.length, avg: average(s.map((x) => x.total)), capped: s.filter((x) => x.capped).length };
+});
+---
+<DashLayout title="Archive" area="app">
+  <p class="eyebrow">Archive</p>
+  <h1 class="display">Every board since tracking began</h1>
+  <p class="lede">{rows.length} boards. Pick a day to see every email scored on it. Search and filters by brand, industry and type arrive once the archive moves to the database.</p>
+  <div class="card tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th scope="col">Board</th><th scope="col">Sends from</th><th scope="col" class="r">Emails</th><th scope="col" class="r">Average</th><th scope="col" class="r">Capped</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <td><a href={`/app/archive/${r.date}/`}>{formatLong(r.date)}</a></td>
+            <td class="mono">{r.sends}</td>
+            <td class="r num">{r.count}</td>
+            <td class="r num">{r.avg.toFixed(1)}<span class="muted">/{TOTAL_MAX}</span></td>
+            <td class="r num">{r.capped}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</DashLayout>
+
+<style>
+  .tbl-wrap { padding: 0; overflow-x: auto; margin-top: 24px; }
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th, .tbl td { padding: 10px 16px; border-bottom: 1px solid var(--rule); text-align: left; }
+  .tbl th { font-family: var(--font-mono); font-size: var(--eyebrow); text-transform: uppercase; letter-spacing: var(--tracking); color: var(--muted); font-weight: 600; }
+  .tbl a { color: var(--ink); font-weight: 600; }
+  .r { text-align: right !important; }
+</style>

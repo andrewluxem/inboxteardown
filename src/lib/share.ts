@@ -4,7 +4,7 @@
 // from so a repost leads back to it.
 import { SITE_HOST } from '../config/site';
 import { formatLong, formatShort } from './dates';
-import { C, el, loadFonts, Resvg, satori, type Node } from './og';
+import { C, el, loadFonts, ogEngines, type Node } from './og';
 import type { VolumeStats } from './volume';
 
 export const SHARE_SIZES = {
@@ -214,6 +214,7 @@ function monthCard(f: Frame, v: VolumeStats): Node {
 
 export async function renderSharePng(card: ShareCard, size: ShareSize, v: VolumeStats): Promise<Uint8Array> {
   const { width, height } = SHARE_SIZES[size];
+  const { satori, Resvg } = ogEngines();
   const svg = await satori(shareTree(card, size, v) as unknown as Parameters<typeof satori>[0], { width, height, fonts: loadFonts() });
   return new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render().asPng();
 }

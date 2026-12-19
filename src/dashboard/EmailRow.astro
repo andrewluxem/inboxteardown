@@ -1,0 +1,40 @@
+---
+import ScoreBadge from '../components/ScoreBadge.astro';
+import { DIMENSIONS } from '../config/rubric';
+import type { FlatEmail } from '../lib/brands';
+import { formatShort, formatTimeMT } from '../lib/dates';
+import { cappingDimension, lowestDimension, type Scored } from '../lib/scoring';
+
+interface Props {
+  s: Scored<FlatEmail>;
+  showBrand?: boolean;
+  showDate?: boolean;
+}
+const { s, showBrand = true, showDate = false } = Astro.props;
+const e = s.email;
+const cap = cappingDimension(e);
+const low = lowestDimension(e);
+const kind = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Transactional' }[e.kind];
+---
+<li class="erow">
+  <ScoreBadge total={s.total} band={s.band} />
+  <div class="erow-main">
+    <p class="erow-meta mono">
+      {showBrand && <a class="erow-brand" href={`/app/brand/${e.brand_slug}/`}>{e.brand}</a>}
+      {showBrand && ' · '}{showDate && `${formatShort(e.sendDate)}, `}{formatTimeMT(e.sent_at)} · {kind}
+    </p>
+    <a class="erow-subject" href={`/app/email/${e.id}/`}>{e.subject}</a>
+    <p class="erow-why muted">{cap ? `Capped by ${DIMENSIONS[cap]}` : `Weakest: ${DIMENSIONS[low]} ${e.dimensions[low].score}/5`}</p>
+  </div>
+</li>
+
+<style>
+  .erow { display: flex; gap: 16px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--rule); }
+  .erow:first-child { border-top: 0; }
+  .erow-main { min-width: 0; }
+  .erow-meta { margin: 0 0 2px; font-size: var(--eyebrow); text-transform: uppercase; letter-spacing: var(--tracking); color: var(--muted); }
+  .erow-brand { color: var(--ink); font-weight: 600; text-decoration: none; }
+  .erow-subject { color: var(--ink); font-weight: 600; font-size: var(--text-lg); text-decoration: none; display: block; overflow-wrap: anywhere; }
+  .erow-subject:hover, .erow-brand:hover { text-decoration: underline; }
+  .erow-why { margin: 2px 0 0; font-size: var(--text-sm); }
+</style>
