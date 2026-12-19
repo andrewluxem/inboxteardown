@@ -1,0 +1,17 @@
+Purple sent 4 marketing emails across the Dec 13 to Dec 19 scoreboards, averaging 27.8/40 in the Solid band (Rubric v1.0, pre-calibration).
+
+The most useful lesson sits between two sends that reuse the exact same gift-basket hero photo.
+
+On the Dec 15 board ("last call for free holiday delivery", 26/40), Purple baked its hero headline and "Shop gifts" pill inside the graphic. The first live HTML button ("Shop now") started 1224px down, failing Main button position (667px threshold). A two-column grid pushed HTML size to 113KB, failing HTML size (102KB limit). Technical hygiene scored 2/5, and Design & hierarchy scored 2/5.
+
+On the Dec 19 board ("Last-minute gifts that actually show up on time", 31/40, #1 of 86 sends), Purple rebuilt the same hero in live HTML above the photo. The primary button ("Shop gifts on Amazon") started at 574px, clearing Main button position. Single-column cards kept HTML at 90KB, clearing HTML size. Subject & preheader scored 5/5, and Call to action scored 4/5. Design & hierarchy scored 3/5.
+
+Two template defaults still failed on 4 of 4 sends:
+- Body text size measured a 12px median on mobile, 1px under the 13px threshold.
+- Plain-text version was missing on all 4 sends (Technical hygiene ceiling 4/5).
+
+Dec 14 also shipped an unfilled "EYEBROW" placeholder label directly above its mattress headline.
+
+Read all 4 Purple scorecards and full mobile captures via the link in bio at inboxteardown.com/brand/purple/ or inspect the Dec 19 send at inboxteardown.com/email/2026-12-19-purple-1/
+
+#EmailMarketing #EmailDesign #LifecycleMarketing

@@ -71,6 +71,16 @@
       ],
       "slides": 5,
       "episode_dir": "social/episodes/daily/2026-12-16-kay-holiday-sale"
+    },
+    {
+      "date": "2026-12-19",
+      "format": "Scored Brand File",
+      "slug": "2026-12-19-purple-live-html-pivot",
+      "brands": [
+        "purple"
+      ],
+      "slides": 8,
+      "episode_dir": "social/episodes/daily/2026-12-19-purple-live-html-pivot"
     }
   ]
 }
