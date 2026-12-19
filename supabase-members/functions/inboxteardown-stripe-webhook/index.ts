@@ -30,14 +30,25 @@ const PRICES: PriceIds = {
 // integrations are off and each report carries only what is set on it. No
 // payloads, emails or headers are sent: just the error, the event type and
 // the Stripe ids.
-const SENTRY = !!Deno.env.get('SENTRY_DSN');
-if (SENTRY) {
-  Sentry.init({
-    dsn: Deno.env.get('SENTRY_DSN'),
-    defaultIntegrations: false,
-    tracesSampleRate: 0,
-    environment: 'production',
-  });
+//
+// sendClientReports is off because the SDK's client-report timer calls
+// Deno.unrefTimer on Supabase's edge runtime, which throws "expected f64" and
+// crashed every request at boot (first live checkout, 2026-12-19). Sentry
+// must never take the webhook down, so a failed init only disables reporting.
+let SENTRY = false;
+if (Deno.env.get('SENTRY_DSN')) {
+  try {
+    Sentry.init({
+      dsn: Deno.env.get('SENTRY_DSN'),
+      defaultIntegrations: false,
+      sendClientReports: false,
+      tracesSampleRate: 0,
+      environment: 'production',
+    });
+    SENTRY = true;
+  } catch (err) {
+    console.error(`Sentry init failed, reporting off: ${err instanceof Error ? err.message : String(err)}`);
+  }
 }
 
 async function report(err: unknown, context: Record<string, string | null>, level: 'error' | 'warning' = 'error'): Promise<void> {
