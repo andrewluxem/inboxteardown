@@ -12,9 +12,19 @@
 // STRIPE_WEBHOOK_SECRET, and the price ids STRIPE_PRICE_FOUNDING_MONTHLY,
 // STRIPE_PRICE_FOUNDING_ANNUAL, STRIPE_PRICE_STANDARD_MONTHLY (optional),
 // and SENTRY_DSN (optional: when set, failures are reported to Sentry).
+//
+// Owner alerts (optional): with RESEND_API_KEY and OWNER_ALERT_EMAIL set, the
+// owner gets one plain-text email per new founding member, failed payment,
+// scheduled cancellation and ended subscription. OWNER_ALERT_FROM overrides
+// the sender (default: Resend's onboarding@resend.dev, which only delivers to
+// the Resend account's own address). An alert never changes the response
+// Stripe gets: a failed send is logged and reported, and the event still
+// answers 200. Each Stripe event id is claimed in public.owner_alerts before
+// sending, so retries and duplicate deliveries send at most one email.
 
 import * as Sentry from 'npm:@sentry/deno@11';
 import Stripe from 'npm:stripe@17';
+import { ownerAlertFor, type AlertContext } from './alerts.ts';
 import { HANDLED, lower, sessionEmail, subscriptionIdFrom, toRow, type PriceIds } from './lib.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -68,6 +78,10 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
 });
 const crypto = Stripe.createSubtleCryptoProvider();
 
+const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') ?? '';
+const OWNER_ALERT_EMAIL = Deno.env.get('OWNER_ALERT_EMAIL') ?? '';
+const OWNER_ALERT_FROM = Deno.env.get('OWNER_ALERT_FROM') || 'Inbox Teardown <onboarding@resend.dev>';
+
 async function upsert(table: string, conflict: string, row: Record<string, unknown>): Promise<void> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?on_conflict=${conflict}`, {
     method: 'POST',
@@ -80,6 +94,80 @@ async function upsert(table: string, conflict: string, row: Record<string, unkno
     body: JSON.stringify(row),
   });
   if (!res.ok) throw new Error(`${table} upsert ${res.status}: ${await res.text()}`);
+}
+
+const restHeaders = (prefer: string) => ({
+  apikey: SERVICE_ROLE_KEY,
+  Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
+  'Content-Type': 'application/json',
+  Prefer: prefer,
+});
+
+// Claims an event for alerting. True only for the first caller: a retry or a
+// concurrent duplicate delivery finds the row already there and gets false.
+async function claimAlert(eventId: string, kind: string): Promise<boolean> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/owner_alerts?on_conflict=stripe_event_id`, {
+    method: 'POST',
+    headers: restHeaders('resolution=ignore-duplicates,return=representation'),
+    body: JSON.stringify({ stripe_event_id: eventId, kind }),
+  });
+  if (!res.ok) throw new Error(`owner_alerts claim ${res.status}: ${await res.text()}`);
+  return ((await res.json()) as unknown[]).length > 0;
+}
+
+async function markAlert(eventId: string, patch: Record<string, unknown>): Promise<void> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/owner_alerts?stripe_event_id=eq.${encodeURIComponent(eventId)}`, {
+    method: 'PATCH',
+    headers: restHeaders('return=minimal'),
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) console.error(`owner_alerts update ${res.status}: ${await res.text()}`);
+}
+
+// Never throws: the webhook's answer to Stripe must not depend on email.
+async function sendOwnerAlert(event: Stripe.Event, object: Record<string, unknown>, ctx: AlertContext): Promise<void> {
+  try {
+    const previous = (event.data as { previous_attributes?: Record<string, unknown> }).previous_attributes ?? null;
+    const alert = ownerAlertFor(event.type, object, ctx, previous);
+    if (!alert) return;
+    if (!RESEND_API_KEY || !OWNER_ALERT_EMAIL) {
+      console.log(`owner alert ${alert.kind} for ${event.id} skipped: RESEND_API_KEY or OWNER_ALERT_EMAIL not set`);
+      return;
+    }
+    if (!(await claimAlert(event.id, alert.kind))) {
+      console.log(`owner alert for ${event.id} already sent or in flight; skipping`);
+      return;
+    }
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+          // Resend drops a repeat of this key for 24 hours: a second guard
+          // behind the owner_alerts claim.
+          'Idempotency-Key': `owner-alert/${event.id}`,
+        },
+        body: JSON.stringify({ from: OWNER_ALERT_FROM, to: [OWNER_ALERT_EMAIL], subject: alert.subject, text: alert.text }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      await markAlert(event.id, { sent_at: new Date().toISOString() });
+      console.log(`owner alert ${alert.kind} sent for ${event.id}`);
+    } catch (err) {
+      // The claim stays, so a Stripe retry won't send a late duplicate; the
+      // error column and Sentry say this one never went out.
+      await markAlert(event.id, { error: err instanceof Error ? err.message : String(err) });
+      throw err;
+    }
+  } catch (err) {
+    console.error(`owner alert failed for ${event.type} ${event.id}: ${err instanceof Error ? err.message : String(err)}`);
+    try {
+      await report(err, { stripe_event_type: event.type, stripe_event_id: event.id, part: 'owner_alert' }, 'warning');
+    } catch {
+      // Reporting is best effort too.
+    }
+  }
 }
 
 Deno.serve(async (req) => {
@@ -121,6 +209,13 @@ Deno.serve(async (req) => {
       const row = toRow(sub as unknown as Record<string, unknown>, email, PRICES);
       await upsert('subscriptions', 'stripe_subscription_id', { ...row });
       console.log(`recorded ${event.type} ${subId} status=${row.status} plan=${row.plan}`);
+      await upsert('stripe_events', 'id', { id: event.id, type: event.type, stripe_subscription_id: subId });
+      // Only after the event is recorded, so a 500 and Stripe's retry come
+      // before any email; the claim keeps the retry from sending twice.
+      await sendOwnerAlert(event, object, {
+        subscriptionId: subId, email: row.email, plan: row.plan, status: row.status, livemode: event.livemode,
+      });
+      return new Response('ok', { status: 200 });
     }
 
     await upsert('stripe_events', 'id', { id: event.id, type: event.type, stripe_subscription_id: subId });
