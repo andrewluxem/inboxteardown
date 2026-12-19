@@ -17,8 +17,9 @@ The Watchlist is a business subscription for monitoring brands' marketing email.
 
 - **Billing.** It is sold monthly or annually. Payments are processed by Stripe; we never see or store your full card number. Prices are shown before you pay and do not include any sales tax that applies.
 - **Renewal.** Subscriptions renew automatically at the end of each monthly or annual term until you cancel.
-- **Cancel anytime.** Email {contactEmail} or use the link in your Stripe receipt. Cancellation stops the next renewal; you keep access until the end of the term you paid for.
-- **Founding members.** Founding members keep their founding rate for as long as the subscription stays active. If the Watchlist is not live by March 31, 2027, every founding member gets a full refund of everything they paid.
+- **Cancel anytime.** Email {contactEmail} from the address you paid with. Cancellation stops the next renewal; you keep access until the end of the term you paid for.
+- **Founding members.** Founding members keep their original subscription rate for as long as their membership remains active. If the Watchlist has not launched by March 31, 2027, all founding membership payments are automatically refunded in full. Here, launched means every founding member can sign in, keep a watchlist of up to 5 brands, and receive next-morning alerts and the Monday digest for it, including during a private beta. A working login alone doesn't count.
+- **Before launch.** Within 48 hours of a founding member's first payment, we confirm their 5 brands and send a first brief on them, prepared by hand. Until the Watchlist launches, founding members get that brief every Monday.
 - **Price changes.** We will email you at least 30 days before any price change takes effect on your subscription. Founding rates do not change.
 - **Refunds.** See the [refund policy](/refunds/).
 

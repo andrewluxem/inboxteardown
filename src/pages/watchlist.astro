@@ -2,40 +2,44 @@
 import Base from '../layouts/Base.astro';
 import SignupForm from '../components/SignupForm.astro';
 import { SITE } from '../config/site';
+import { brandPages } from '../lib/brands';
+import { getAllEmails, getWindowEnd } from '../lib/content';
 
 const f = SITE.founding;
 const selling = Boolean(f.monthlyLink || f.annualLink);
+const brandNames = Object.fromEntries(brandPages(await getAllEmails(), await getWindowEnd()).map((b) => [b.slug, b.name]));
 const included = [
   'A private watchlist of up to 5 brands, picked from the brands on the scoreboard',
   'Full score history for every brand on the scoreboard, not just the last ' + SITE.freeHistoryDays + ' days',
-  'A Monday digest of every email your watched brands sent, with scores',
+  'A Monday digest of every email we received from your watched brands, with scores',
   'A next-morning alert when a watched brand sends',
 ];
 ---
-<Base title="Watchlist" description="Pick up to 5 brands Inbox Teardown scores and follow every email they send. Founding members lock in a lower rate.">
+<Base title="Watchlist" description="Pick up to 5 brands Inbox Teardown scores and follow every email we receive from them. Founding members lock in a lower rate.">
   <div class="with-rail">
     <div class="main">
       <p class="eyebrow">Watchlist · {selling ? 'Founding seats open' : 'Waitlist open'}</p>
       <h1 class="display wl-h1">Watch the brands that matter to you</h1>
-      <p class="lede wl-lede">Pick up to 5 of the brands Inbox Teardown scores. Every marketing email they send is scored on the public rubric the morning after, with a digest of all of it in your inbox every Monday.</p>
+      <p class="lede wl-lede">Pick up to 5 of the brands Inbox Teardown scores. Every marketing email we receive from them is scored on the public rubric the morning after, with a digest of all of it in your inbox every Monday.</p>
       <section class="section wl-included" aria-labelledby="included-heading">
         <h2 id="included-heading" class="eyebrow">What's included</h2>
         <ul class="wl-list">
           {included.map((item) => <li>{item}</li>)}
         </ul>
-        <p class="muted wl-terms">The Watchlist opens by {f.refundBy}. Founding members are refunded in full if it doesn't. See the <a href="/terms/">terms</a> and <a href="/refunds/">refund policy</a>.</p>
+        <p class="muted wl-terms">Founding members don't wait for launch: within 48 hours of paying, we confirm your 5 brands and send a first brief on them, prepared by hand, then a new one every Monday until the Watchlist launches. Founding members keep their original rate for as long as their membership remains active. If the Watchlist has not launched by {f.refundBy}, all founding membership payments are automatically refunded in full. See the <a href="/terms/">terms</a> and <a href="/refunds/">refund policy</a>.</p>
       </section>
     </div>
     <aside class="rail" aria-label={selling ? 'Become a founding member' : 'Join the waitlist'}>
       <section class="card dark" aria-labelledby="price-heading">
         <p class="eyebrow">Founding rate</p>
         <p id="price-heading" class="price num">{f.monthlyPrice}</p>
-        <p class="price-note">or {f.annualPrice}, locked while you stay subscribed. Planned public price {SITE.watchlistPrice}. {f.seats} founding seats.</p>
+        <p class="price-note">or {f.annualPrice}, kept for as long as your membership remains active. Planned public price {SITE.watchlistPrice}. {f.seats} founding seats.</p>
+        <p class="wl-picked" data-picked data-brands={JSON.stringify(brandNames)} hidden>Starting with <strong data-picked-name></strong>. Pick your other 4 brands after checkout.</p>
         {selling ? (
           <div class="wl-buy">
-            {f.monthlyLink && <a class="btn btn--accent" href={f.monthlyLink}>Founding monthly, {f.monthlyPrice}</a>}
-            {f.annualLink && <a class="btn btn--ghost wl-ghost" href={f.annualLink}>Founding annual, {f.annualPrice}</a>}
-            <p class="muted">Cancel anytime. Refunded in full if we miss {f.refundBy}.</p>
+            {f.monthlyLink && <a class="btn btn--accent" data-checkout href={f.monthlyLink}>Founding monthly, {f.monthlyPrice}</a>}
+            {f.annualLink && <a class="btn btn--ghost wl-ghost" data-checkout href={f.annualLink}>Founding annual, {f.annualPrice}</a>}
+            <p class="muted">First brief within 48 hours. Cancel anytime. Refunded in full if we haven't launched by {f.refundBy}.</p>
           </div>
         ) : (
           <>
@@ -47,6 +51,26 @@ const included = [
     </aside>
   </div>
 </Base>
+<script>
+  // A brand page's "Watch <brand>" button links here with ?brand=<slug>.
+  // Show it, and pass it to Stripe as client_reference_id so the purchase
+  // records which brand the buyer started from.
+  const slug = new URLSearchParams(location.search).get('brand');
+  const box = document.querySelector<HTMLElement>('[data-picked]');
+  const names: Record<string, string> = JSON.parse(box?.dataset.brands ?? '{}');
+  if (slug && /^[a-z0-9-]{1,80}$/.test(slug) && Object.hasOwn(names, slug)) {
+    const name = document.querySelector<HTMLElement>('[data-picked-name]');
+    if (name && box) {
+      name.textContent = names[slug]!;
+      box.hidden = false;
+    }
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-checkout]')) {
+      const url = new URL(a.href);
+      url.searchParams.set('client_reference_id', `brand-${slug}`);
+      a.href = url.toString();
+    }
+  }
+</script>
 <style>
   .wl-h1 { margin-top: 12px; max-width: 14ch; }
   .wl-lede { margin-top: 18px; }
@@ -57,5 +81,6 @@ const included = [
   .price { font-family: var(--font-mono); font-weight: 600; font-size: 2.5rem; line-height: 1.1; margin-top: 6px; }
   .price-note { margin-top: 6px; font-size: var(--text-sm); color: var(--on-dark-muted); }
   .wl-buy { display: grid; gap: 10px; margin-top: 16px; }
+  .wl-picked { margin-top: 14px; font-size: var(--text-sm); }
   .wl-ghost { color: inherit; border-color: currentColor; }
 </style>
