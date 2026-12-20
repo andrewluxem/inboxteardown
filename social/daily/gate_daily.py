@@ -86,6 +86,20 @@ def collect_board_urls(daily_dir: pathlib.Path) -> tuple[set[str], dict[str, str
     return urls, url_to_brand
 
 
+def collect_specimen_urls(slides: list[dict]) -> set[str]:
+    ep_urls = set()
+    for sl in slides:
+        if isinstance(sl.get("specimen"), dict) and sl["specimen"].get("src"):
+            ep_urls.add(sl["specimen"]["src"])
+        for col in sl.get("columns") or []:
+            # Tracker tables use text headers. Comparison columns can carry specimens.
+            if not isinstance(col, dict):
+                continue
+            if isinstance(col.get("specimen"), dict) and col["specimen"].get("src"):
+                ep_urls.add(col["specimen"]["src"])
+    return ep_urls
+
+
 def load_suppressed(cron_dir: pathlib.Path) -> set[str]:
     p = cron_dir / "data" / "suppress.json"
     if not p.exists():
@@ -287,13 +301,7 @@ def main() -> int:
     suppressed = load_suppressed(cron_dir)
 
     shot_md_urls = set(re.findall(r"https://[^\s\)\"`>]+", shots_md))
-    ep_urls = set()
-    for sl in slides:
-        if isinstance(sl.get("specimen"), dict) and sl["specimen"].get("src"):
-            ep_urls.add(sl["specimen"]["src"])
-        for col in sl.get("columns") or []:
-            if isinstance(col.get("specimen"), dict) and col["specimen"].get("src"):
-                ep_urls.add(col["specimen"]["src"])
+    ep_urls = collect_specimen_urls(slides)
 
     all_urls = shot_md_urls | ep_urls
     if not all_urls:
