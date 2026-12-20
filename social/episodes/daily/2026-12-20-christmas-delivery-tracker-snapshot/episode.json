@@ -1,0 +1,196 @@
+{
+  "slug": "2026-12-20-christmas-delivery-tracker-snapshot",
+  "date": "2026-12-20",
+  "format": "Tracker Snapshot",
+  "series_label": "TRACKER SNAPSHOT",
+  "series_sublabel": "DEC 20, 2026",
+  "title": "Christmas Delivery Peaked Dec 17",
+  "footer_left": "@INBOXTEARDOWN · INBOXTEARDOWN.COM",
+  "footer_right": "RUBRIC V1.0, PRE-CALIBRATION",
+  "slides": [
+    {
+      "type": "cover",
+      "role": "cover",
+      "kicker": "TRACKER SNAPSHOT · DEC 20, 2026",
+      "badge": "46-BRAND COHORT",
+      "headlineParts": [
+        { "text": "CHRISTMAS DELIVERY " },
+        { "text": "PEAKED DEC 17", "accent": true }
+      ],
+      "dek": "32 of 46 tracked brands have promised Christmas delivery through Dec 19. Daily delivery volume eased after Dec 17 as standard cutoffs closed and fallbacks appeared.",
+      "stats": [
+        {
+          "value": "32",
+          "suffix": " / 46",
+          "label": "BRANDS PROMISING DELIVERY (69.6%)"
+        },
+        {
+          "value": "22",
+          "suffix": " / 46",
+          "label": "BRANDS POSTING ORDER-BY DATES (47.8%)"
+        },
+        {
+          "value": "32",
+          "suffix": " SENDS",
+          "label": "DAILY PEAK ON DEC 17 (53.3% SHARE)"
+        }
+      ],
+      "rubricNote": "Tracker updated Dec 20, 2026. Scores use Rubric v1.0, pre-calibration.",
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-20/2026-12-20-true-classic-1.webp",
+        "barLeft": "TRUE CLASSIC",
+        "barRight": "DEC 19 · E-GIFT",
+        "cropTopPx": 0,
+        "sourceWidth": 375,
+        "alt": "True Classic Dec 19 email promoting an e-gift card fallback"
+      }
+    },
+    {
+      "type": "tracker-pulse",
+      "role": "tracker-pulse",
+      "kicker": "DAILY VOLUME · DEC 1 TO DEC 19",
+      "headline": "DELIVERY VOLUME CRESTED DEC 17",
+      "dek": "Daily delivery sends hit 32 on Dec 17 (53.3% of 60 sends), then eased to 27 on Dec 18 and 22 on Dec 19.",
+      "kpis": [
+        {
+          "label": "PROMISED THROUGH DEC 19",
+          "value": "32 / 46",
+          "note": "69.6% of cohort; up from 23 on Dec 13",
+          "accent": true
+        },
+        {
+          "label": "ORDER-BY POSTED",
+          "value": "22 / 46",
+          "note": "47.8% of cohort; up from 16 on Dec 13"
+        },
+        {
+          "label": "DELIVERY SENDS (DEC 1-19)",
+          "value": "349",
+          "note": "30.3% of 1,151 cohort sends in window"
+        },
+        {
+          "label": "FALLBACK BRANDS",
+          "value": "8 / 32",
+          "note": "25.0% of promising brands; 2 e-gift",
+          "accent": true
+        }
+      ],
+      "chartTitle": "DAILY DELIVERY SENDS (SHARE OF DAY'S SENDS)",
+      "chartRange": "DEC 13 TO DEC 19",
+      "barMax": 34,
+      "bars": [
+        { "label": "DEC 13", "value": 21, "display": "21", "sub": "34%" },
+        { "label": "DEC 14", "value": 21, "display": "21", "sub": "34%" },
+        { "label": "DEC 15", "value": 22, "display": "22", "sub": "39%" },
+        { "label": "DEC 16", "value": 26, "display": "26", "sub": "46%" },
+        { "label": "DEC 17", "value": 32, "display": "32", "sub": "53%", "accent": true },
+        { "label": "DEC 18", "value": 27, "display": "27", "sub": "46%" },
+        { "label": "DEC 19", "value": 22, "display": "22", "sub": "38%" }
+      ],
+      "footnote": "46-brand cohort frozen Dec 4, 2026. Daily send volume ran +59% to +73% over baseline from Dec 13 to Dec 19.",
+      "footerRight": "DEC 20 TRACKER SNAPSHOT"
+    },
+    {
+      "type": "tracker-table",
+      "role": "tracker-table",
+      "kicker": "CATEGORY SPLIT & ACTIVE LEDGER",
+      "headline": "HOME LEADS THE 3 CATEGORIES",
+      "badge": "22 OF 46 ORDER-BY",
+      "band": "solid",
+      "categories": [
+        {
+          "label": "HOME (n=11)",
+          "value": "7 / 11",
+          "note": "63.6% order-by · 8 promised",
+          "accent": true
+        },
+        {
+          "label": "FASHION (n=24)",
+          "value": "11 / 24",
+          "note": "45.8% order-by · 15 promised"
+        },
+        {
+          "label": "ECOMMERCE (n=11)",
+          "value": "4 / 11",
+          "note": "36.4% order-by · 9 promised"
+        }
+      ],
+      "columns": ["Brand", "Latest Cutoff / Move", "Sends", "Avg Score"],
+      "rows": [
+        { "col1": "Columbia", "col2": "Dec 22 (Fast)", "col3": "47", "col4": "27.1/40" },
+        { "col1": "DICK'S Sporting Goods", "col2": "Dec 18 · Same-day", "col3": "45", "col4": "24.7/40" },
+        { "col1": "Williams Sonoma", "col2": "Dec 22 (Fast)", "col3": "36", "col4": "24.8/40" },
+        { "col1": "ZALES", "col2": "Dec 23 · Pickup", "col3": "19", "col4": "26.4/40" },
+        { "col1": "Bath & Body Works", "col2": "Dec 18 · Pickup", "col3": "10", "col4": "27.0/40" },
+        { "col1": "L.L.Bean", "col2": "Dec 21", "col3": "8", "col4": "25.6/40" },
+        { "col1": "True Classic", "col2": "Dec 15 · E-gift", "col3": "5", "col4": "26.6/40", "accent": true }
+      ],
+      "footnote": "7 of 32 promising brands (ordered by delivery sends since Nov 1). Avg scores use Rubric v1.0, pre-calibration."
+    },
+    {
+      "type": "callout-single",
+      "role": "callout-single",
+      "index": "01",
+      "dimension": "DEC 19 FALLBACK PROOF",
+      "headline": "TRUE CLASSIC PIVOTS TO E-GIFT",
+      "paragraphs": [
+        "Posted a Dec 15 cutoff on Dec 11. On Dec 19, it became 1 of 2 cohort brands with an e-gift fallback.",
+        "Pairs a $100+ e-gift card with a $25 code for Jan 1 to Jan 31. Offer clarity scored 5/5.",
+        "Hero copy and CTA sit in images (0 live body chars above footer). Design & hierarchy scored 1/5."
+      ],
+      "legend": [
+        { "key": "A", "text": "Headline states post-cutoff pivot." },
+        { "key": "B", "text": "$25 code terms: $75+ min, Jan 1 to Jan 31." },
+        { "key": "C", "text": "Image CTA; button position unverified." }
+      ],
+      "evidence": {
+        "label": "DEC 20 · RUBRIC V1.0, PRE-CALIBRATION",
+        "value": "26/40 Solid · Hygiene 5/5 (96KB, 0/21 missing alt) · Clarity 5/5 · Design 1/5"
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-20/2026-12-20-true-classic-1.webp",
+        "barLeft": "TRUE CLASSIC",
+        "barRight": "DEC 19 · 26/40",
+        "cropTopPx": 0,
+        "sourceWidth": 375,
+        "alt": "True Classic Dec 19 email pivoting to e-gift cards",
+        "annotations": [
+          { "top": 11.5, "left": 4, "width": 92, "height": 14.5, "label": "A" },
+          { "top": 54.5, "left": 3, "width": 94, "height": 17, "label": "B", "light": true },
+          { "top": 72, "left": 3, "width": 94, "height": 7, "label": "C", "light": true, "tagSide": "right" }
+        ]
+      }
+    },
+    {
+      "type": "closing",
+      "role": "closing",
+      "kicker": "PRACTITIONER TAKEAWAYS · DEC 20",
+      "headline": "PLAN THE POST-CUTOFF PIVOT",
+      "dek": "As of Dec 20, only 8 of 32 promising brands have deployed a local fulfillment or e-gift fallback.",
+      "takeaways": [
+        {
+          "tag": "01 · FALLBACK GAP",
+          "title": "SHIP A FALLBACK ONCE GROUND CLOSES",
+          "body": "24 of 32 promising brands still rely on shipping promises through Dec 19 without a local fulfillment or e-gift fallback."
+        },
+        {
+          "tag": "02 · LIVE HTML PROOF",
+          "title": "KEEP FALLBACK CTAS IN LIVE HTML",
+          "body": "True Classic set its hero copy and button in images. Live text lets phone checks verify button position (<= 667px) and body text (>= 13px)."
+        }
+      ],
+      "links": [
+        {
+          "label": "LIVE SEASONAL TRACKER",
+          "url": "inboxteardown.com/tracker/christmas-delivery-2026/",
+          "tag": "LIVE"
+        }
+      ],
+      "cta": {
+        "kicker": "READ THE FULL TRACKER",
+        "text": "Open the Christmas Delivery 2026 tracker and True Classic's Dec 20 scorecard via the link in bio."
+      },
+      "meta": "Updated Dec 20, 2026 · 46-brand cohort · Rubric v1.0, pre-calibration"
+    }
+  ]
+}

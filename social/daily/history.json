@@ -81,6 +81,16 @@
       ],
       "slides": 8,
       "episode_dir": "social/episodes/daily/2026-12-19-purple-live-html-pivot"
+    },
+    {
+      "date": "2026-12-20",
+      "format": "Tracker Snapshot",
+      "slug": "2026-12-20-christmas-delivery-tracker-snapshot",
+      "brands": [
+        "true-classic"
+      ],
+      "slides": 5,
+      "episode_dir": "social/episodes/daily/2026-12-20-christmas-delivery-tracker-snapshot"
     }
   ]
 }
