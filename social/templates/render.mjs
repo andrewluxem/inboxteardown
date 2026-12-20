@@ -885,6 +885,20 @@ function lintPublicCopy(ep, captionText) {
   }
 }
 
+async function loadPage(page, file) {
+  const url = pathToFileURL(file).href;
+  try {
+    await page.goto(url, { waitUntil: 'load' });
+  } catch (err) {
+    console.warn('Navigation failed, retrying once:', err);
+    await page.goto(url, { waitUntil: 'load' });
+  }
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.images, (image) => image.decode()));
+  });
+}
+
 async function main() {
   const args = process.argv.slice(2);
   let inputArg = null;
@@ -926,14 +940,7 @@ async function main() {
       const html = buildSlideHtml(slide, slideNum, total, ep, episodeDir);
       const tmpHtml = path.join(episodeDir, `.slide-${pad2(slideNum)}.tmp.html`);
       await fs.writeFile(tmpHtml, html, 'utf8');
-      await page.goto(pathToFileURL(tmpHtml).href, { waitUntil: 'networkidle' });
-      await page.evaluate(async () => {
-        await document.fonts.ready;
-        const imgs = Array.from(document.images);
-        await Promise.all(imgs.map((img) => (
-          img.complete ? Promise.resolve() : new Promise((r) => { img.onload = r; img.onerror = r; })
-        )));
-      });
+      await loadPage(page, tmpHtml);
       await page.screenshot({ path: outPng });
       await fs.unlink(tmpHtml);
       console.log(`rendered ${path.relative(process.cwd(), outPng)}`);
@@ -963,7 +970,7 @@ async function main() {
   const pdfPage = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
   const tmpPdf = path.join(episodeDir, '.carousel.tmp.html');
   await fs.writeFile(tmpPdf, pdfHtml, 'utf8');
-  await pdfPage.goto(pathToFileURL(tmpPdf).href, { waitUntil: 'networkidle' });
+  await loadPage(pdfPage, tmpPdf);
   const outPdf = path.join(episodeDir, 'carousel.pdf');
   await pdfPage.pdf({
     path: outPdf,
@@ -983,8 +990,7 @@ async function main() {
   });
   const tmpSheet = path.join(episodeDir, '.contact-sheet.tmp.html');
   await fs.writeFile(tmpSheet, sheet.html, 'utf8');
-  await sheetPage.goto(pathToFileURL(tmpSheet).href, { waitUntil: 'networkidle' });
-  await sheetPage.evaluate(() => document.fonts.ready);
+  await loadPage(sheetPage, tmpSheet);
   const outSheet = path.join(episodeDir, 'contact-sheet.png');
   await sheetPage.screenshot({ path: outSheet });
   await fs.unlink(tmpSheet);

@@ -360,11 +360,15 @@ def main() -> int:
         "--shot-cache",
         str(trusted_shots),
     ]
-    proc = subprocess.run(render_cmd, cwd=str(daily_dir), capture_output=True, text=True, timeout=180)
-    shutil.rmtree(trusted_shots, ignore_errors=True)
+    try:
+        proc = subprocess.run(render_cmd, cwd=str(daily_dir), capture_output=True, text=True, timeout=180)
+    except subprocess.TimeoutExpired as exc:
+        details = (exc.stderr or exc.stdout or b"").decode(errors="replace").strip()
+        return fail("render-lint", f"{exc}\n{details}".strip())
+    finally:
+        shutil.rmtree(trusted_shots, ignore_errors=True)
     if proc.returncode != 0:
-        err = (proc.stderr or proc.stdout or "render failed").strip().splitlines()
-        return fail("render-lint", " | ".join(err[-4:]))
+        return fail("render-lint", (proc.stderr or proc.stdout or "render failed").strip())
 
     for i in range(1, len(slides) + 1):
         png = render_out / f"slide-{i:02d}.png"
