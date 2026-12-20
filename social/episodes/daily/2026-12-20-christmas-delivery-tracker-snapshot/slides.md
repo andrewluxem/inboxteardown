@@ -10,7 +10,7 @@ Featured proof brand: True Classic (`true-classic`) · Email ID `2026-12-20-true
 - **Kicker:** TRACKER SNAPSHOT · DEC 20, 2026
 - **Badge:** 46-BRAND COHORT
 - **Headline:** CHRISTMAS DELIVERY PEAKED DEC 17
-- **Dek:** 32 of 46 tracked brands have promised Christmas delivery through Dec 19. Daily delivery volume eased after Dec 17 as standard cutoffs closed and fallbacks appeared.
+- **Dek:** 32 of 46 tracked brands have promised Christmas delivery through Dec 19. Daily delivery sends fell from 32 on Dec 17 to 22 on Dec 19.
 - **Stats:**
   - `32 / 46` — BRANDS PROMISING DELIVERY (69.6%)
   - `22 / 46` — BRANDS POSTING ORDER-BY DATES (47.8%)
