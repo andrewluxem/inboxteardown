@@ -14,6 +14,7 @@ import { boardSiblings, ordinal, sendOrdinal, sendTime } from '../../../lib/send
 import { cappingDimension, lowestDimension, score } from '../../../lib/scoring';
 import type { CheckResult } from '../../../lib/schemas';
 import { screenshotSize, shotCaption } from '../../../lib/shots';
+import { emailThemes } from '../../../lib/themes';
 
 const emails = await getAllEmails();
 const found = emails.find((e) => e.id === Astro.params.id);
@@ -34,6 +35,7 @@ const verdictWord = s.capped ? 'Capped' : BANDS[s.band].label;
 const reason = cap
   ? `${DIMENSIONS[cap]} scored 1, which caps the email regardless of its total.`
   : `Weakest dimension: ${DIMENSIONS[low]} (${email.dimensions[low].score}/5).`;
+const themes = emailThemes(email);
 ---
 <DashLayout title={`${email.brand}: "${email.subject}"`} area="app">
   <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -71,7 +73,7 @@ const reason = cap
         )}
         <div><dt class="eyebrow">Type · Industry</dt><dd>{kindLabel[email.kind]} · {industryLabel(email.industry)}</dd></div>
         <div><dt class="eyebrow">Themes</dt><dd>
-          {email.themes.length ? <ul class="chips">{email.themes.map((t) => <li class="chip">{t}</li>)}</ul> : <span class="muted">None tagged</span>}
+          {themes.length ? <ul class="chips">{themes.map((t) => <li class="chip">{t.label}</li>)}</ul> : <span class="muted">None tagged</span>}
         </dd></div>
       </dl>
 
