@@ -5,6 +5,7 @@ import type { IndustryKey } from '../config/industries';
 import { addDays, dateRange, mtDate } from './dates';
 import type { Email, ScoreboardDay } from './schemas';
 import { average, score, type Scored } from './scoring';
+import { themeView, type ThemeView } from './themes';
 
 export const FREE_WINDOW_DAYS = 30;
 const MIN_PEER_BRANDS = 3;
@@ -94,7 +95,7 @@ export interface BrandSummary {
   industryDimAvgs?: DimAverages;
   rank: number;
   rankOf: number;
-  themes: [string, number][];
+  themes: ThemeView;
 }
 
 export function brandSlugs(emails: FlatEmail[]): string[] {
@@ -157,9 +158,6 @@ export function summarizeBrand(
     ? dimAverages(windowed.filter((e) => peers.has(e.brand_slug)))
     : undefined;
 
-  const themeCounts = new Map<string, number>();
-  for (const e of mine) for (const t of e.themes) themeCounts.set(t, (themeCounts.get(t) ?? 0) + 1);
-
   return {
     slug,
     name: latest.brand,
@@ -179,6 +177,6 @@ export function summarizeBrand(
     industryDimAvgs,
     rank: ranking.findIndex((r) => r.slug === slug) + 1,
     rankOf: ranking.length,
-    themes: [...themeCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+    themes: themeView(sends.map((s) => s.email), windowed.filter((e) => peers.has(e.brand_slug))),
   };
 }
