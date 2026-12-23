@@ -1,0 +1,171 @@
+{
+  "slug": "2026-12-23-blue-nile-mobile-layout",
+  "title": "Blue Nile: 5/5 Hygiene, Three Mobile Fails",
+  "series_label": "ONE SEND",
+  "series_sublabel": "DEC 23, 2026",
+  "footer_left": "@INBOXTEARDOWN · INBOXTEARDOWN.COM",
+  "footer_right": "RUBRIC V1.0, PRE-CALIBRATION",
+  "slides": [
+    {
+      "type": "cover",
+      "role": "cover",
+      "kicker": "ONE SEND · DEC 23, 2026 BOARD",
+      "badge": "27 / 40 · SOLID",
+      "headlineParts": [
+        { "text": "5/5 HYGIENE. " },
+        { "text": "THREE ", "accent": true },
+        { "text": "MOBILE FAILS." }
+      ],
+      "dek": "Blue Nile passed every technical hygiene check on Dec 22, 2026. On a 375px phone screen, three mobile layout checks failed.",
+      "stats": [
+        { "value": "27", "suffix": "/40", "label": "TOTAL SCORE (SOLID BAND)" },
+        { "value": "600", "suffix": "PX", "label": "EMAIL WIDTH (375PX LIMIT)" },
+        { "value": "3,518", "suffix": "PX", "label": "MAIN BUTTON START (667PX LIMIT)" }
+      ],
+      "rubricNote": "Rubric v1.0, pre-calibration. Sent Dec 22, 2026; published on the Dec 23, 2026 board.",
+      "specimen": {
+        "barLeft": "BLUE NILE",
+        "barRight": "DEC 22 · 600PX",
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-23/2026-12-23-blue-nile-1.webp",
+        "cropTopPx": 0,
+        "sourceWidth": 600,
+        "alt": "Top of Blue Nile Dec 22, 2026 Fast-Ship Jewelry email captured at 600px width"
+      }
+    },
+    {
+      "type": "annotated-send",
+      "role": "annotated-send",
+      "kicker": "DEC 23, 2026 BOARD · FULL SEND AUDIT",
+      "headline": "BLUE NILE: FAST-SHIP JEWELRY",
+      "badge": "27/40 · SOLID",
+      "band": "solid",
+      "specimen": {
+        "barLeft": "BLUE NILE · 600X4469",
+        "barRight": "TOP VIEW",
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-23/2026-12-23-blue-nile-1.webp",
+        "cropTopPx": 0,
+        "sourceWidth": 600,
+        "alt": "Annotated top view of Blue Nile Dec 22, 2026 email",
+        "annotations": [
+          { "label": "01", "top": 0.9, "left": 21, "width": 58, "height": 3.5, "tagSide": "left" },
+          { "label": "02", "top": 57.2, "left": 13.5, "width": 66.0, "height": 6.4, "tagSide": "left" }
+        ]
+      },
+      "subjectLabel": "SUBJECT & PREHEADER (3/5)",
+      "subject": "Up To 50% Off* Fast-Ship Jewelry",
+      "preheader": "A little luxury, right on time. If this e-mail is not displayed properly, click here. Discount Autom",
+      "checksHeading": "NAMED CHECKS",
+      "checksSub": "20 PASS · 3 FAIL",
+      "checks": [
+        { "name": "Technical hygiene", "detail": "47KB · 0/16 alt missing · DMARC reject", "status": "pass", "badge": "5/5" },
+        { "name": "Phone width", "detail": "600px wide (375px limit)", "status": "fail", "badge": "FAIL" },
+        { "name": "Main button position", "detail": "3,518px down (667px limit)", "status": "fail", "badge": "FAIL" },
+        { "name": "Body text size", "detail": "12px median · 92% under 14px", "status": "fail", "badge": "FAIL" }
+      ],
+      "legend": [
+        { "key": "01", "text": "Top browser link leaks into inbox preheader text." },
+        { "key": "02", "text": "Hero CTA sits inside a fixed 600px graphic banner." }
+      ],
+      "footnote": "Rubric v1.0, pre-calibration. 20 of 23 checks passed; 0 unverified."
+    },
+    {
+      "type": "callout-single",
+      "role": "callout-01",
+      "index": "01",
+      "dimension": "PHONE WIDTH · FAIL",
+      "headline": "600PX WIDE WITH A PREHEADER LEAK",
+      "paragraphs": [
+        "The email renders at 600px wide, 225px wider than a 375px phone screen. Phone width failed (ceiling 2 on Design & hierarchy). Design & hierarchy scored 2/5.",
+        "Without preheader padding, the top browser link and \"Discount Autom\" from 3,000px down leak into the inbox preview. Subject & preheader scored 3/5."
+      ],
+      "legend": [
+        { "key": "01", "text": "\"If this e-mail is not displayed properly, click here.\" shows inside the preheader." },
+        { "key": "02", "text": "Hero headline and \"SHOP FAST-SHIP JEWELRY\" sit inside fixed 600px graphics." }
+      ],
+      "evidence": {
+        "label": "EVIDENCE · RUBRIC V1.0, PRE-CALIBRATION",
+        "value": "Phone width: 600px vs 375px (FAIL). HTML: 47KB (PASS). Alt text: 0 of 16 missing (PASS)."
+      },
+      "specimen": {
+        "barLeft": "TOP VIEW",
+        "barRight": "600PX WIDE",
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-23/2026-12-23-blue-nile-1.webp",
+        "cropTopPx": 0,
+        "sourceWidth": 600,
+        "alt": "Top of Blue Nile Dec 22, 2026 email showing browser link and fixed 600px hero banner",
+        "annotations": [
+          { "label": "01", "top": 0.9, "left": 21, "width": 58, "height": 3.2, "tagSide": "left" },
+          { "label": "02", "top": 50.8, "left": 13.5, "width": 66.0, "height": 5.7, "tagSide": "left" }
+        ]
+      }
+    },
+    {
+      "type": "callout-single",
+      "role": "callout-02",
+      "index": "02",
+      "dimension": "CTA DEPTH & TYPE · FAIL",
+      "headline": "LIVE CTA AT 3,518PX AND 12PX BODY COPY",
+      "paragraphs": [
+        "Main button position failed. The detected live button \"BOOK A VIRTUAL APPOINTMENT\" starts 3,518px down, below the 667px first screen. Call to action scored 3/5.",
+        "Body text size failed at 12px median (9px smallest, 92% under 14px, footer excluded), below the 13px minimum. Most of the 460 live words sit below."
+      ],
+      "legend": [
+        { "key": "01", "text": "Live copy resumes at \"Discount Automatically Applied at Checkout.\"" },
+        { "key": "02", "text": "Detected button \"BOOK A VIRTUAL APPOINTMENT\" starts at 3,518px." },
+        { "key": "03", "text": "Legal block measures 12px median (9px smallest) on a phone." }
+      ],
+      "evidence": {
+        "label": "EVIDENCE · RUBRIC V1.0, PRE-CALIBRATION",
+        "value": "Main button: 3,518px vs 667px (FAIL). Body text: 12px vs 13px min (FAIL). Design & hierarchy: 2/5."
+      },
+      "specimen": {
+        "barLeft": "LOWER VIEW · 3,005PX+",
+        "barRight": "LIVE HTML",
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2026-12-23/2026-12-23-blue-nile-1.webp",
+        "cropTopPx": 3005,
+        "sourceWidth": 600,
+        "alt": "Lower section of Blue Nile Dec 22, 2026 email showing first live text, virtual appointment link at 3,518px, and 12px disclaimer copy",
+        "annotations": [
+          { "label": "01", "top": 2.0, "left": 8, "width": 84, "height": 3.4, "tagSide": "left" },
+          { "label": "02", "top": 38.4, "left": 7, "width": 77, "height": 4.3, "tagSide": "right" },
+          { "label": "03", "top": 65.4, "left": 3, "width": 94, "height": 32.8, "tagSide": "right", "tagVertical": "bottom" }
+        ]
+      }
+    },
+    {
+      "type": "closing",
+      "role": "closing",
+      "kicker": "PRACTITIONER TAKEAWAYS · ONE SEND",
+      "headline": "KEEP THE 5/5 HYGIENE. FIX THREE MOBILE CHECKS.",
+      "takeaways": [
+        {
+          "tag": "01 / PHONE WIDTH",
+          "title": "Build responsive to 375px or less",
+          "body": "Fitting inside a 375px screen clears Phone width (currently 600px)."
+        },
+        {
+          "tag": "02 / MAIN BUTTON POSITION",
+          "title": "Place a live HTML CTA at 667px or higher",
+          "body": "A live button by 667px clears Main button position (now 3,518px)."
+        },
+        {
+          "tag": "03 / BODY TEXT & PREHEADER",
+          "title": "Raise body copy to 13px median and pad preheader",
+          "body": "13px+ median clears Body text size (now 12px); padding stops leaks."
+        }
+      ],
+      "links": [
+        {
+          "label": "FULL DEC 23 SCORECARD & AUTOMATED CHECKS",
+          "url": "inboxteardown.com/email/2026-12-23-blue-nile-1/",
+          "tag": "LIVE"
+        }
+      ],
+      "cta": {
+        "kicker": "LINK IN BIO",
+        "text": "Full Blue Nile file: inboxteardown.com/brand/blue-nile/."
+      },
+      "meta": "Sent Dec 22, 2026 · Dec 23 board · 27/40 Solid · 20/23 passed · Rubric v1.0, pre-calibration."
+    }
+  ]
+}

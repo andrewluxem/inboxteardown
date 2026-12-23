@@ -1,0 +1,17 @@
+Blue Nile passed every technical hygiene check on its Dec 22, 2026 Fast-Ship Jewelry send: 47KB HTML (under Gmail's 102KB limit), plain-text included, 0 of 16 content images missing alt text, DMARC reject alignment, and one-click unsubscribe. Technical hygiene scored 5/5. Total score: 27/40 (Solid band, Rubric v1.0, pre-calibration) on the Dec 23, 2026 board.
+
+On a 375px phone screen, three mobile layout checks failed:
+
+1. Phone width (FAIL): Renders 600px wide, 225px wider than a 375px phone screen (ceiling 2 on Design & hierarchy). Design & hierarchy scored 2/5.
+
+2. Main button position (FAIL): The hero CTAs sit inside 600px graphics. The detected live button "BOOK A VIRTUAL APPOINTMENT" starts 3,518px down, below the 667px first phone screen. Call to action scored 3/5. Without preheader padding, the top browser link and "Discount Autom" from 3,000px down also leaked into the inbox preview. Subject & preheader scored 3/5.
+
+3. Body text size (FAIL): Live body copy measures 12px median on a phone (9px smallest, 92% under 14px, footer excluded), below the 13px minimum, with most of the 460 live words in the legal block.
+
+Three fixes clear those checks: fit within 375px, move a live HTML button to 667px or higher, and set median live body text to at least 13px while padding the preheader.
+
+Full scorecard via link in bio:
+inboxteardown.com/email/2026-12-23-blue-nile-1/
+inboxteardown.com/brand/blue-nile/
+
+#EmailMarketing #EmailDesign #MobileEmail

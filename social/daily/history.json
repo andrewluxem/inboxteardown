@@ -91,6 +91,16 @@
       ],
       "slides": 5,
       "episode_dir": "social/episodes/daily/2026-12-20-christmas-delivery-tracker-snapshot"
+    },
+    {
+      "date": "2026-12-23",
+      "format": "One Send",
+      "slug": "2026-12-23-blue-nile-mobile-layout",
+      "brands": [
+        "blue-nile"
+      ],
+      "slides": 5,
+      "episode_dir": "social/episodes/daily/2026-12-23-blue-nile-mobile-layout"
     }
   ]
 }
