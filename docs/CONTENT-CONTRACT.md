@@ -28,7 +28,7 @@ emails:                             # at least one
     sent_at_local: "2026-10-06T18:42:00-06:00"  # optional; the send time in MT, quoted, with its offset
     subject: "LAST CHANCE!!! Ends tonight"
     preheader: "View this email in your browser"   # optional, defaults to ""
-    themes: [last chance, "% off", countdown]      # optional, defaults to []
+    themes: [last chance, "% off", countdown]      # optional, defaults to [] (not shown; see Themes)
     dimensions:                        # all 8 required, no extras
       subject_preheader: { score: 2, note: "...", source: judgment }
       offer_clarity:     { score: 4, note: "...", source: judgment }
@@ -38,7 +38,7 @@ emails:                             # at least one
       personalization:   { score: 3, note: "...", source: judgment }
       trust:             { score: 4, note: "...", source: both }
       technical_hygiene: { score: 1, note: "...", source: check }
-    checks:                            # optional, defaults to []
+    checks:                            # optional, defaults to [] (not shown; see Themes)
       - { name: Other links, result: fail, detail: "1 of 9 links returns 404" }
       - { name: Unsubscribe link, result: pass }
     screenshot: null                   # or https://<store>.public.blob.vercel-storage.com/... (or "/shots/<file>" for fixtures)
@@ -65,6 +65,9 @@ Rules:
   empty path). Any other URL fails the build. Real screenshots live in the
   public Blob store and are referenced by URL, never committed. The scorer's
   `site_schema_check.py` applies the same rule before handing a board over.
+- Themes on scorecards and brand pages are derived at build time from `subject`
+  and `preheader` (`src/config/themes.ts`, `src/lib/themes.ts`), so every board
+  has them, old ones included. The `themes` field is accepted but not shown.
 - Subjects are rendered as text. Merge tags such as `{{FirstName}}` show
   literally, which is intended. Quote any subject that starts with `{`, `[`,
   `*`, `!`, or contains `: `.
@@ -159,6 +162,7 @@ dek: "One-sentence summary."
 read_minutes: 6               # positive integer
 featured_email_ids:           # optional; every id must exist in a scoreboard file
   - 2026-10-05-ledgerly-1
+playbook: crm-offer-cost-stack-test  # optional; a slug from src/config/playbooks.ts. Unset, the site picks one from the title and dek
 draft: false                  # optional, default false; drafts are excluded from production builds
 ---
 Markdown body.

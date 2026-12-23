@@ -3,6 +3,7 @@
 // Kept free of astro:content imports so Vitest can validate fixtures directly.
 import { z } from 'astro/zod';
 import { INDUSTRY_KEYS } from '../config/industries';
+import { PLAYBOOK_SLUGS } from '../config/playbooks';
 import { SCORE_MAX, SCORE_MIN } from '../config/rubric';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -192,6 +193,8 @@ export const teardownSchema = z.strictObject({
   dek: z.string().min(1),
   read_minutes: z.number().int().positive(),
   featured_email_ids: z.array(z.string().regex(SLUG)).default([]),
+  /** The playbook the post ends with; unset picks one (src/config/playbooks.ts). */
+  playbook: z.enum(PLAYBOOK_SLUGS).optional(),
   draft: z.boolean().default(false),
 });
 

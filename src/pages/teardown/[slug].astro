@@ -3,7 +3,9 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import EmailMiniCard from '../../components/EmailMiniCard.astro';
+import PlaybookCard from '../../components/PlaybookCard.astro';
 import SignupCard from '../../components/SignupCard.astro';
+import { playbookFor } from '../../config/playbooks';
 import { getAllEmails, getTeardowns, teardownSlug, type TeardownEntry } from '../../lib/content';
 import { formatMedium } from '../../lib/dates';
 import { ogPath } from '../../lib/og';
@@ -37,6 +39,10 @@ const featured = teardown.data.featured_email_ids.map((id) => emails.find((e) =>
       </section>
     )}
 
+    <div class="end-playbook">
+      <PlaybookCard playbook={playbookFor(teardown.data)} placement={`teardown-${teardownSlug(teardown)}`} />
+    </div>
+
     <div class="end-signup">
       <SignupCard heading="Get the next one" />
     </div>
@@ -50,5 +56,6 @@ const featured = teardown.data.featured_email_ids.map((id) => emails.find((e) =>
   .featured { margin-top: 44px; max-width: var(--measure); }
   .featured h2 { margin-bottom: 12px; }
   .featured-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-  .end-signup { margin-top: 48px; max-width: var(--measure); }
+  .end-playbook { margin-top: 48px; max-width: var(--measure); }
+  .end-signup { margin-top: 24px; max-width: var(--measure); }
 </style>

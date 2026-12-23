@@ -1,0 +1,268 @@
+---
+// What a brand's emails talk about, three ways: a map of its themes, a 30-day
+// calendar and the words it repeats. All of it is rendered at build time and
+// reads without JavaScript; src/scripts/brand-themes.ts turns the three into
+// one view at a time and makes every theme and word selectable.
+import type { BrandSummary } from '../lib/brands';
+import { formatShort } from '../lib/dates';
+import { MIN_SENDS_FOR_MAP, type ThemeStat } from '../lib/themes';
+
+interface Props { brand: BrandSummary; industry: string }
+const { brand, industry } = Astro.props;
+const { themes, groups, calendar, depth, words, standout } = brand.themes;
+const total = brand.sends.length;
+const top = themes[0];
+const pct = (n: number) => `${Math.round(n * 100)}%`;
+const ids = (t: { sends: number[] }) => t.sends.join(' ');
+const peerAttr = (t: ThemeStat) => (t.peerShare === undefined ? undefined : pct(t.peerShare));
+
+// Map geometry. Offer and Occasion sit left of the brand, Message and Product
+// right. x is a percent of the map's width, y is in pixels.
+const ROW = 40;
+const GROUP_GAP = 22;
+const LEAF_X = { left: 25, right: 75 };
+const BRANCH_X = { left: 36, right: 64 };
+const maxCount = Math.max(1, ...groups.flatMap((g) => g.themes.map((t) => t.sends.length)));
+const dot = (n: number) => Math.round(8 + 18 * Math.sqrt(n / maxCount));
+const sideOf = (group: string): 'left' | 'right' => (group === 'offer' || group === 'occasion' ? 'left' : 'right');
+const sideHeight = (side: 'left' | 'right') => {
+  const mine = groups.filter((g) => sideOf(g.group) === side);
+  return mine.reduce((h, g) => h + g.themes.length * ROW, 0) + Math.max(0, mine.length - 1) * GROUP_GAP;
+};
+const height = Math.max(sideHeight('left'), sideHeight('right'), 200);
+const cursor = { left: (height - sideHeight('left')) / 2, right: (height - sideHeight('right')) / 2 };
+const branches = groups.map((g) => {
+  const side = sideOf(g.group);
+  const start = cursor[side];
+  cursor[side] += g.themes.length * ROW + GROUP_GAP;
+  return {
+    ...g, side,
+    y: start + (g.themes.length * ROW) / 2,
+    leaves: g.themes.map((t, i) => ({ ...t, x: LEAF_X[side], y: start + i * ROW + ROW / 2 })),
+  };
+});
+const curve = (x1: number, y1: number, x2: number, y2: number) => `M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`;
+
+const days = brand.strip.map((d) => ({ date: d.date, sends: d.sends.map((s) => brand.sends.indexOf(s)) }));
+const depthOn = (sends: number[]) => {
+  const named = sends.map((i) => depth[i]).filter((n): n is number => n !== undefined);
+  return named.length ? Math.max(...named) : undefined;
+};
+const depthStep = (n: number) => (n >= 50 ? 4 : n >= 35 ? 3 : n >= 20 ? 2 : 1);
+
+const maxWord = Math.max(1, ...words.map((w) => w.sends.length));
+const minWord = Math.min(maxWord, ...words.map((w) => w.sends.length));
+const wordSize = (n: number) => (1.05 + 2.2 * Math.sqrt((n - minWord) / Math.max(1, maxWord - minWord))).toFixed(2);
+const hasDistinctive = words.some((w) => w.distinctive);
+---
+<section class="section" aria-labelledby="themes-heading">
+  <div class="section-head">
+    <h2 id="themes-heading" class="display">Themes, 30 days</h2>
+    <p class="eyebrow">From {total} {total === 1 ? 'subject line' : 'subject lines'} and preheaders</p>
+  </div>
+
+  {groups.length === 0 ? (
+    <div class="card">
+      {themes.length > 0 && <ul class="chips">{themes.map((t) => <li class="chip">{t.label}<span class="count num">{t.sends.length}</span></li>)}</ul>}
+      <p class="muted few">
+        {themes.length ? '' : 'No recurring themes yet. '}
+        {total < MIN_SENDS_FOR_MAP && `The theme map appears once we have ${MIN_SENDS_FOR_MAP} sends in 30 days.`}
+      </p>
+    </div>
+  ) : (
+    <div class="card themes" data-themes data-total={total} data-category={industry}>
+      <p class="lede">
+        {top && <>Most common theme: <strong>{top.label.toLowerCase()}</strong>, in {top.sends.length} of {total} sends.</>}
+        {standout && standout.label !== top?.label && standout.peerShare !== undefined && (
+          <> What sets it apart is <strong>{standout.label.toLowerCase()}</strong>: {pct(standout.sends.length / total)} of its sends, against {pct(standout.peerShare)} across the rest of {industry}.</>
+        )}
+      </p>
+
+      <div class="chips views" data-views hidden role="group" aria-label="Theme view">
+        <button type="button" class="chip" data-view="map" aria-pressed="true">Map</button>
+        <button type="button" class="chip" data-view="calendar" aria-pressed="false">Calendar</button>
+        {words.length > 0 && <button type="button" class="chip" data-view="words" aria-pressed="false">Words</button>}
+      </div>
+
+      <div class="view" data-panel="map">
+        <h3 class="eyebrow">Theme map</h3>
+        <p class="muted hint">Bigger dots mean more sends. <span data-js hidden>Pick a theme to see what it gets paired with.</span></p>
+        <div class="map" style={`--h: ${height}px`}>
+          <svg class="wires" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden="true">
+            {branches.map((b) => (
+              <>
+                <path d={curve(50, height / 2, BRANCH_X[b.side], b.y)} />
+                {b.leaves.map((l) => <path d={curve(BRANCH_X[b.side], b.y, l.x, l.y)} />)}
+              </>
+            ))}
+            <g class="pairs" data-pairs></g>
+          </svg>
+          <p class="hub display" aria-hidden="true">{brand.name}</p>
+          <ul class="branches">
+            {branches.map((b) => (
+              <li class={`branch branch--${b.side}`}>
+                <span class="branch-name eyebrow" style={`--x: ${BRANCH_X[b.side]}%; --y: ${b.y}px`}>{b.label}</span>
+                <ul>
+                  {b.leaves.map((l) => (
+                    <li>
+                      <button type="button" class="leaf" style={`--x: ${l.x}%; --y: ${l.y}px; --d: ${dot(l.sends.length)}px`}
+                        data-pick={l.label} data-sends={ids(l)} data-peer={peerAttr(l)} data-x={l.x} data-y={l.y} aria-pressed="false">
+                        <span class="leaf-dot" aria-hidden="true"><span></span></span>
+                        <span class="leaf-label">{l.label}</span>
+                        <span class="leaf-count num" data-count>{l.sends.length}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="view" data-panel="calendar">
+        <h3 class="eyebrow">Theme calendar</h3>
+        <p class="muted hint">Each filled square is a day the theme went out. The top row is the deepest percent off named that day.</p>
+        <div class="cal-scroll" tabindex="0" role="region" aria-label="Theme calendar, scrolls sideways">
+          <table class="cal">
+            <thead>
+              <tr>
+                <th scope="col"><span class="sr-only">Theme</span></th>
+                {days.map((d, i) => <th scope="col" class="eyebrow"><span class="sr-only">{formatShort(d.date)}</span>{i % 7 === 0 && <span class="cal-date" aria-hidden="true">{formatShort(d.date)}</span>}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {depth.some((n) => n !== undefined) && (
+                <tr class="cal-depth">
+                  <th scope="row"><span class="cal-name">Deepest % off</span></th>
+                  {days.map((d) => {
+                    const n = depthOn(d.sends);
+                    return <td>{n === undefined ? <span class="cell"></span> : <span class={`cell cell--d${depthStep(n)}`} title={`${formatShort(d.date)}: up to ${n}% off`}>{n}</span>}</td>;
+                  })}
+                </tr>
+              )}
+              {calendar.map((t) => (
+                <tr>
+                  <th scope="row">
+                    <button type="button" class="cal-name" data-pick={t.label} data-sends={ids(t)} data-peer={peerAttr(t)} aria-pressed="false">{t.label}</button>
+                  </th>
+                  {days.map((d) => {
+                    const hits = d.sends.filter((i) => t.sends.includes(i)).length;
+                    return <td>{hits ? <span class="cell cell--on" title={`${formatShort(d.date)}: ${t.label}${hits > 1 ? `, ${hits} sends` : ''}`}>{hits > 1 ? hits : <span class="sr-only">1</span>}</span> : <span class="cell"></span>}</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {words.length > 0 && (
+        <div class="view" data-panel="words">
+          <h3 class="eyebrow">Repeated words</h3>
+          <p class="muted hint">Bigger means more sends. {hasDistinctive && <><span class="word-key">Blue</span> words show up at least twice as often here as in the rest of {industry}.</>}</p>
+          <ul class="cloud">
+            {words.map((w) => (
+              <li><button type="button" class:list={['word', 'display', { 'word--own': w.distinctive }]} style={`--s: ${wordSize(w.sends.length)}rem`} data-pick={w.word} data-word data-sends={ids(w)} aria-pressed="false">{w.word}<span class="sr-only">, {w.sends.length} sends</span></button></li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div class="picked" data-picked hidden>
+        <div class="picked-head">
+          <h3 data-picked-title aria-live="polite"></h3>
+          <button type="button" class="chip" data-clear>Clear</button>
+        </div>
+        <p class="muted" data-picked-note></p>
+        <ol class="picked-list" data-picked-list></ol>
+        <button type="button" class="chip" data-more hidden></button>
+      </div>
+    </div>
+  )}
+  <p class="muted source">Themes are read from the subject and preheader, not the email body, and don't affect scores.</p>
+</section>
+
+<script>
+  import { initBrandThemes } from '../scripts/brand-themes';
+  initBrandThemes();
+</script>
+
+<style>
+  .few { font-size: var(--text-sm); }
+  .chips + .few { margin-top: 12px; }
+  .few:empty { display: none; }
+  .source { margin-top: 10px; font-size: var(--text-sm); }
+  .lede strong { color: var(--ink); font-weight: 600; }
+  .views { margin-top: 20px; }
+  .view { margin-top: 24px; }
+  .hint { font-size: var(--text-sm); }
+  .word-key { color: var(--strong-fg); font-weight: 600; }
+  button:not(.chip) { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+
+  /* Map: a nested list on small screens, a two-sided map from 900px. */
+  .wires, .hub { display: none; }
+  .branches, .branches ul { list-style: none; padding: 0; }
+  .branches { margin-top: 16px; display: grid; gap: 20px; }
+  .branch > ul { margin: 4px 0 0 4px; border-left: 1px solid var(--rule); }
+  .leaf { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--touch); text-align: left; font-size: var(--text-sm); }
+  .leaf-dot { flex: 0 0 34px; display: grid; place-items: center; }
+  .leaf-dot span { width: var(--d); height: var(--d); border-radius: 50%; background: var(--strong-fg); }
+  .leaf-count { color: var(--muted); }
+  .leaf:hover .leaf-label { text-decoration: underline; }
+  .leaf[aria-pressed='true'] .leaf-label { font-weight: 600; }
+  .leaf[aria-pressed='true'] .leaf-dot span { background: var(--accent); }
+  .leaf.is-off .leaf-dot span { background: var(--rule); }
+  .leaf.is-off { color: var(--muted); }
+
+  @media (min-width: 900px) {
+    .map { position: relative; height: var(--h); margin-top: 20px; }
+    .wires { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+    .wires :global(path) { fill: none; stroke: var(--rule); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+    .wires .pairs :global(path) { stroke: var(--accent); stroke-linecap: round; opacity: 0.55; }
+    .hub { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 17%; padding: 12px 14px; background: var(--ink); color: var(--on-dark); font-size: 1.375rem; line-height: 1; text-align: center; overflow-wrap: anywhere; }
+    .branches { display: block; margin: 0; }
+    .branch > ul { margin: 0; border: 0; }
+    .branch-name { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); padding: 2px 8px; background: var(--surface); }
+    .leaf { position: absolute; top: var(--y); width: auto; min-height: 36px; white-space: nowrap; }
+    .branch--right .leaf { left: var(--x); transform: translate(-17px, -50%); }
+    .branch--left .leaf { right: calc(100% - var(--x)); transform: translate(17px, -50%); flex-direction: row-reverse; }
+  }
+
+  .cal-scroll { position: relative; overflow-x: auto; margin-top: 16px; }
+  .cal { border-collapse: separate; border-spacing: 2px; width: 100%; min-width: 860px; table-layout: fixed; }
+  .cal th[scope='row'], .cal thead th:first-child { position: sticky; left: 0; z-index: 1; width: 168px; background: var(--surface); text-align: left; font-weight: 500; }
+  .cal thead th { position: relative; height: 22px; padding: 0; }
+  .cal-date { position: absolute; left: 0; bottom: 4px; white-space: nowrap; text-transform: none; letter-spacing: 0; }
+  .cal td { padding: 0; }
+  .cal-name { display: flex; align-items: center; min-height: 28px; width: 100%; font-size: var(--text-sm); font-weight: 500; line-height: 1.2; text-align: left; }
+  button.cal-name:hover { text-decoration: underline; }
+  .cal button.cal-name[aria-pressed='true'] { color: var(--accent); font-weight: 600; }
+  .cell { display: grid; place-items: center; height: 28px; background: var(--ground); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cell--on { background: var(--strong-fg); color: #fff; }
+  .cell--d1 { background: var(--strong-bg); color: var(--ink); }
+  .cell--d2 { background: #B4C6F5; color: var(--ink); }
+  .cell--d3 { background: #4A69C9; color: #fff; }
+  .cell--d4 { background: var(--strong-fg); color: #fff; }
+  .cal-depth th, .cal-depth td { padding-bottom: 8px; }
+  .cal tr:has([aria-pressed='true']) .cell--on { background: var(--accent); }
+  @media (max-width: 600px) {
+    .cal { min-width: 800px; }
+    .cal th[scope='row'], .cal thead th:first-child { width: 128px; }
+  }
+
+  .cloud { list-style: none; padding: 0; margin-top: 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; }
+  .word { font-size: min(var(--s), 12vw); min-height: 32px; text-align: left; }
+  .cloud .word--own { color: var(--strong-fg); }
+  .word:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .cloud .word[aria-pressed='true'] { background: var(--accent); color: #fff; box-shadow: 0 0 0 5px var(--accent); }
+
+  .picked { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); }
+  .picked-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .picked-head h3 { margin: 0; font-size: 1.125rem; }
+  .picked-list { list-style: none; padding: 0; margin-block: 12px; }
+  .picked-list :global(li) { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 8px; border-top: 1px solid var(--rule-2); }
+  .picked-list :global(a) { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: var(--touch); text-decoration: none; }
+  .picked-list :global(.recent-subject) { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .picked-list :global(a:hover .recent-subject) { text-decoration: underline; }
+</style>
