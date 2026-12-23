@@ -1,0 +1,23 @@
+---
+// End-of-teardown card: the email playbooks, under the free signup.
+import { PLAYBOOKS, playbookUrl } from '../config/playbooks';
+---
+<section class="card" aria-labelledby="playbooks-heading">
+  <p class="eyebrow">Our playbooks, sold on Gumroad</p>
+  <h2 id="playbooks-heading" class="display pc-title">Fix it on your own program</h2>
+  <ul class="pc-list">
+    {PLAYBOOKS.map((p) => (
+      <li><a href={playbookUrl(p.slug, 'teardown-post')}>{p.name}</a><span class="num">{p.price}</span></li>
+    ))}
+  </ul>
+  <p class="pc-all"><a href="/playbooks/">What's in each one</a></p>
+</section>
+<style>
+  .pc-title { font-size: 1.75rem; margin-top: 6px; }
+  .pc-list { list-style: none; padding: 0; }
+  .pc-list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid var(--rule-2); }
+  .pc-list li:first-child { border-top: 0; }
+  .pc-list a, .pc-all a { display: inline-block; padding-block: 12px; }
+  .pc-list a { font-weight: 600; }
+  .pc-all { font-size: var(--text-sm); }
+</style>

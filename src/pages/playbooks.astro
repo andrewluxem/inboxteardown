@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import { PLAYBOOKS, playbookUrl } from '../config/playbooks';
+import { SITE } from '../config/site';
+---
+<Base title="Playbooks" description="Working documents for email and lifecycle teams: deliverability runbooks, an ESP migration run sheet and a library of team playbooks.">
+  <div class="pb">
+    <p class="eyebrow">From the team behind Inbox Teardown</p>
+    <h1 class="display pb-h1">Playbooks</h1>
+    <p class="lede pb-lede">Working documents for the people who send the email. Each one is a one-time purchase and a download.</p>
+    <ul class="pb-list">
+      {PLAYBOOKS.map((p) => (
+        <li class="pb-item">
+          <div>
+            <h2 class="display pb-name">{p.name}</h2>
+            <p class="pb-hook">{p.hook}</p>
+            <p class="pb-contents">{p.contents}</p>
+            <p class="eyebrow pb-format">{p.format}</p>
+          </div>
+          <div class="pb-buy">
+            <p class="pb-price num">{p.price}</p>
+            <a class="btn" href={playbookUrl(p.slug, 'playbooks-page')} aria-label={`View ${p.name} on Gumroad`}>View on Gumroad</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="muted pb-note">Made and sold by {SITE.operator}, which runs this site. Checkout is on Gumroad. Playbooks are separate from the <a href="/watchlist/">Watchlist</a>, and buying one has no effect on any brand's scores.</p>
+  </div>
+</Base>
+<style>
+  .pb { max-width: 880px; }
+  .pb-h1 { margin-top: 12px; }
+  .pb-lede { margin-top: 16px; }
+  .pb-list { list-style: none; padding: 0; margin-top: 40px; border-top: 2px solid var(--ink); }
+  .pb-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 40px; align-items: center; padding-block: 28px; border-bottom: 1px solid var(--rule); }
+  .pb-name { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
+  .pb-hook { margin-top: 10px; font-weight: 600; }
+  .pb-contents { margin-top: 6px; color: var(--ink-2); max-width: var(--measure); }
+  .pb-format { margin-top: 12px; }
+  .pb-buy { display: grid; gap: 10px; justify-items: end; }
+  .pb-price { font-family: var(--font-mono); font-weight: 600; font-size: 2rem; line-height: 1; }
+  .pb-note { margin-top: 24px; font-size: var(--text-sm); max-width: var(--measure); }
+  @media (max-width: 640px) {
+    .pb-item { grid-template-columns: minmax(0, 1fr); }
+    .pb-buy { display: flex; align-items: center; justify-content: space-between; }
+  }
+</style>

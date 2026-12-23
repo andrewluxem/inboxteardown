@@ -6,6 +6,7 @@ const items = [
   // The trackers index: every seasonal tracker, running now and past seasons. Always public.
   { href: '/tracker/', label: 'Trackers', match: (p: string) => p.startsWith('/tracker/') },
   { href: '/methodology/', label: 'Methodology', match: (p: string) => p.startsWith('/methodology/') },
+  { href: '/playbooks/', label: 'Playbooks', match: (p: string) => p.startsWith('/playbooks/') },
   { href: '/watchlist/', label: 'Watchlist', match: (p: string) => p.startsWith('/watchlist/') },
 ];
 const path = Astro.url.pathname;
