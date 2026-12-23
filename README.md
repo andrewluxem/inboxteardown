@@ -35,6 +35,14 @@ images built the same way (`src/lib/share.ts`): six cards at 1080x1350 and 1200x
 them rebuild with each morning's board, so they always match the page they link back to. The display face is Archivo Narrow 700,
 because satori cannot read WOFF2 or apply the variable font's width axis.
 
+## Playbooks
+
+`src/config/playbooks.ts` lists the operator's own paid playbooks (sold on Gumroad). `/playbooks/`
+shows them all, and each weekly teardown ends with one: its optional `playbook` field, or a default
+picked from its title and dek. Links carry UTM tags naming the page, which Gumroad reports as visits
+and sales per link. Scorecards, brand pages and the scoreboard never show a playbook, so a product
+can't read as part of a score.
+
 ## Brand redirects
 
 `src/data/brand-redirects.json` (copied from the scorer's `audit/proposals/brand-redirects.json`)
