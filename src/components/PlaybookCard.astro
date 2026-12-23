@@ -1,0 +1,23 @@
+---
+import { SITE } from '../config/site';
+import { playbookUrl, type Playbook } from '../config/playbooks';
+
+interface Props {
+  playbook: Playbook;
+  /** Where the card sits, for the link's utm_content. */
+  placement: string;
+}
+const { playbook, placement } = Astro.props;
+const id = `playbook-${playbook.slug}`;
+---
+<section class="card" aria-labelledby={id}>
+  <p class="eyebrow">Our own product · Paid playbook</p>
+  <h2 id={id} class="display pb-name">{playbook.name}</h2>
+  <p>{playbook.summary}</p>
+  <p class="muted pb-note">Made and sold by {SITE.operator}, which runs this site. Buying it never affects a score. <a href="/playbooks/">See all playbooks</a></p>
+  <a class="btn btn--ghost" href={playbookUrl(playbook.slug, placement)}>View on Gumroad</a>
+</section>
+<style>
+  .pb-name { font-size: 1.75rem; margin-top: 6px; }
+  .pb-note { font-size: var(--text-sm); }
+</style>

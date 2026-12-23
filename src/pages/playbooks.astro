@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { PLAYBOOKS, playbookUrl } from '../config/playbooks';
+import { SITE } from '../config/site';
+---
+<Base title="Playbooks" description="Working documents for email and lifecycle teams, made and sold by the company behind Inbox Teardown.">
+  <div class="playbooks">
+    <p class="eyebrow">Our own products · Paid</p>
+    <h1 class="display">Playbooks</h1>
+    <p class="lede intro">Working documents for the team that sends the email: what to check, who signs off, and what to do when something is wrong.</p>
+    <p class="disclosure">{SITE.operator} runs Inbox Teardown and makes and sells these on Gumroad. Buying one never affects a score. Every email is scored on the same <a href="/methodology/">public rubric</a>.</p>
+
+    <ul class="pb-list">
+      {PLAYBOOKS.map((p) => (
+        <li class="pb">
+          <div>
+            <p class="eyebrow">{p.useWhen}</p>
+            <h2 class="display pb-name">{p.name}</h2>
+            <p class="pb-summary">{p.summary}</p>
+          </div>
+          <a class="btn btn--ghost" href={playbookUrl(p.slug, 'playbooks-page')} aria-label={`View ${p.name} on Gumroad`}>View on Gumroad</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
+<style>
+  .playbooks { max-width: 880px; }
+  .playbooks h1 { margin-top: 12px; }
+  .intro { margin-top: 18px; }
+  .disclosure { margin-top: 16px; max-width: var(--measure); color: var(--ink-2); }
+  .pb-list { list-style: none; padding: 0; margin-top: 40px; border-top: 2px solid var(--ink); }
+  .pb { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; padding-block: 24px; border-bottom: 1px solid var(--rule); }
+  .pb > div { flex: 1 1 420px; min-width: 0; }
+  .pb-name { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); margin-top: 8px; }
+  .pb-summary { margin-top: 10px; color: var(--ink-2); max-width: var(--measure); }
+</style>

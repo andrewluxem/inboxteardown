@@ -159,6 +159,7 @@ dek: "One-sentence summary."
 read_minutes: 6               # positive integer
 featured_email_ids:           # optional; every id must exist in a scoreboard file
   - 2026-10-05-ledgerly-1
+playbook: crm-offer-cost-stack-test  # optional; a slug from src/config/playbooks.ts. Unset, the site picks one from the title and dek
 draft: false                  # optional, default false; drafts are excluded from production builds
 ---
 Markdown body.
