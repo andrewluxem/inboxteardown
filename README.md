@@ -35,6 +35,13 @@ images built the same way (`src/lib/share.ts`): six cards at 1080x1350 and 1200x
 them rebuild with each morning's board, so they always match the page they link back to. The display face is Archivo Narrow 700,
 because satori cannot read WOFF2 or apply the variable font's width axis.
 
+## Reader's guide
+
+`/how-to-read/` explains how to read the scoreboard, a scorecard and a brand page. Its score
+distribution, averages and worked example are computed from the boards (`src/lib/guide.ts`). If the
+example scorecard is ever taken down, the page picks another one. How scores are made stays on
+`/methodology/`.
+
 ## Playbooks
 
 `src/config/playbooks.ts` lists the operator's own paid playbooks (sold on Gumroad). `/playbooks/`

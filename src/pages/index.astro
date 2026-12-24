@@ -58,6 +58,7 @@ const sendsDay = addDays(day.date, -1);
 
       <section class="section" aria-labelledby="board-heading">
         <h2 id="board-heading" class="sr-only">All emails, ranked</h2>
+        <p class="new-here">New here? <a href="/how-to-read/">How to read the scoreboard</a></p>
         <Scoreboard ranked={ranked} />
       </section>
     </div>
@@ -95,5 +96,7 @@ const sendsDay = addDays(day.date, -1);
   }
   .hero-stats .stat { display: flex; flex-direction: column-reverse; }
   .late-notice { margin-top: 28px; padding: 14px 18px; border: 1px solid var(--rule); border-left: 6px solid var(--ink); background: var(--surface); font-size: var(--text-sm); color: var(--ink-2); }
+  .new-here { margin-bottom: 12px; font-size: var(--text-sm); color: var(--ink-2); }
+  .new-here a { display: inline-block; padding-block: 12px; margin-block: -12px; }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 36px; }
 </style>

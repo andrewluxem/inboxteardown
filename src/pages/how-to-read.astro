@@ -1,0 +1,301 @@
+---
+// The reader's guide: what to look at on the board, a scorecard and a brand
+// page, and what a score can't tell you. How scores are made is on
+// /methodology/; this page links there and doesn't repeat it. Figures and the
+// worked example are computed from the boards (src/lib/guide.ts).
+import Base from '../layouts/Base.astro';
+import Legend from '../components/Legend.astro';
+import Pips from '../components/Pips.astro';
+import ScoreBadge from '../components/ScoreBadge.astro';
+import { BANDS, DIMENSIONS, SCORE_MAX, TOTAL_MAX } from '../config/rubric';
+import { industryLabel } from '../config/industries';
+import { SITE } from '../config/site';
+import { FREE_WINDOW_DAYS, inWindow } from '../lib/brands';
+import { getAllEmails, getWindowEnd } from '../lib/content';
+import { formatMedium } from '../lib/dates';
+import { guideExample, scoreSpread } from '../lib/guide';
+import { REPORT_ONLY, lowestDimension, rank } from '../lib/scoring';
+
+const EXAMPLE_ID = '2026-11-29-lululemon-2';
+
+const all = await getAllEmails();
+const spread = scoreSpread(inWindow(all, await getWindowEnd()));
+const ex = guideExample(all, EXAMPLE_ID);
+// The board opens on campaigns only, so rank the example the way a reader sees it.
+const exRank = ex && rank(all.filter((e) => e.boardDate === ex.email.boardDate && e.kind === ex.email.kind)).find((r) => r.email.id === ex.email.id)!.rank;
+const exLow = ex && lowestDimension(ex.email);
+
+const count = (n: number) => n.toLocaleString('en-US');
+const share = (n: number) => {
+  const p = (n / spread.count) * 100;
+  return n === 0 ? 'none' : p < 1 ? 'under 1%' : `${Math.round(p)}%`;
+};
+const peak = Math.max(...spread.bars.map((b) => b.count));
+const chartBands = (['weak', 'solid', 'strong'] as const)
+  .map((b) => ({ band: b, label: BANDS[b].label, bars: spread.bars.filter((x) => x.band === b).length }))
+  .filter((b) => b.bars > 0);
+const byAverage = [...spread.dims].sort((a, b) => a.average - b.average);
+const hardest = byAverage[0]!;
+const easiest = byAverage.at(-1)!;
+const reportOnly = new Intl.ListFormat('en-US').format(REPORT_ONLY);
+---
+<Base title="How to read the Inbox Teardown" description={`What the score out of ${TOTAL_MAX} means, what counts as a good one, and how to read the scoreboard, a scorecard and a brand page.`}>
+  <div class="guide">
+    <p class="eyebrow">Reader's guide</p>
+    <h1 class="display">How to read the Inbox Teardown</h1>
+    <p class="lede intro">Every morning we score the marketing email that reached our inbox the day before. Here is how to get something useful out of it.</p>
+
+    <section class="section" aria-labelledby="short-h">
+      <h2 id="short-h" class="eyebrow">The short version</h2>
+      <ol class="short">
+        <li><strong>Start with the total.</strong> Eight dimensions, 1 to {SCORE_MAX} each, added up to a score out of {TOTAL_MAX}.</li>
+        <li><strong>Judge it against other email, not against {TOTAL_MAX}.</strong> The average over the last {FREE_WINDOW_DAYS} days is {spread.average.toFixed(1)}.</li>
+        <li><strong>Then open the scorecard.</strong> The weakest dimension and the failed checks tell you more than the total does.</li>
+      </ol>
+      <nav class="jump" aria-label="On this page">
+        <ul class="chips">
+          <li><a class="chip" href="#good-score">A good score</a></li>
+          <li><a class="chip" href="#scoreboard">The scoreboard</a></li>
+          <li><a class="chip" href="#scorecard">A scorecard</a></li>
+          <li><a class="chip" href="#brand-page">A brand page</a></li>
+          <li><a class="chip" href="#limits">What it can't tell you</a></li>
+          <li><a class="chip" href="#where">Where to go</a></li>
+        </ul>
+      </nav>
+    </section>
+
+    <section class="section" aria-labelledby="good-score">
+      <h2 id="good-score" class="display">What counts as a good score</h2>
+      <p class="copy">We scored {count(spread.count)} emails in the last {FREE_WINDOW_DAYS} days. The middle half landed between <strong>{spread.middle[0]}</strong> and <strong>{spread.middle[1]}</strong>, so a point or two either way is not much of a difference. By band: Strong {share(spread.bands.strong)}, Solid {share(spread.bands.solid)}, Weak {share(spread.bands.weak)}, Capped {share(spread.bands.capped)}.</p>
+
+      <figure class="spread" style={`--n: ${spread.bars.length}`}>
+        <ol class="bars" aria-label={`Emails at each total, last ${FREE_WINDOW_DAYS} days`}>
+          {spread.bars.map((b) => (
+            <li title={`${b.total} of ${TOTAL_MAX}: ${count(b.count)} ${b.count === 1 ? 'email' : 'emails'}`}>
+              <span class="sr-only">{b.total} of {TOTAL_MAX}: {b.count} {b.count === 1 ? 'email' : 'emails'}</span>
+              <span class="bar-count num" aria-hidden="true">{count(b.count)}</span>
+              <span class="bar" style={`--h: ${(b.count / peak).toFixed(4)}`} aria-hidden="true"></span>
+              <span class="bar-total num" aria-hidden="true">{b.total}</span>
+            </li>
+          ))}
+        </ol>
+        <div class="band-axis" aria-hidden="true">
+          {chartBands.map((b) => <span class="eyebrow" style={`grid-column: span ${b.bars}`}><span>{b.label}</span></span>)}
+        </div>
+        <figcaption class="muted">Emails at each total, last {FREE_WINDOW_DAYS} days.</figcaption>
+      </figure>
+
+      <h3 class="sub">Compare each dimension with its own average</h3>
+      <p class="copy">Some dimensions run lower than others. {DIMENSIONS[hardest.key]} averages {hardest.average.toFixed(1)} and {DIMENSIONS[easiest.key]} averages {easiest.average.toFixed(1)}, so the same number can be good on one and poor on the other.</p>
+      <ul class="dim-avgs card">
+        {spread.dims.map((d) => (
+          <li>
+            <span>{DIMENSIONS[d.key]}</span>
+            <span class="track" aria-hidden="true"><span style={`width: ${((d.average / SCORE_MAX) * 100).toFixed(1)}%`}></span></span>
+            <span class="num">{d.average.toFixed(1)}<span class="sr-only"> out of {SCORE_MAX}</span></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="scoreboard">
+      <h2 id="scoreboard" class="display">The scoreboard</h2>
+      <p class="copy">The <a href="/">home page</a> ranks one day of email, highest total first. It covers the previous day, midnight to midnight Mountain Time.</p>
+      {ex && (
+        <div class="specimen row" role="group" aria-label="Example scoreboard row">
+          <span class="num muted">{exRank}</span>
+          <span class="row-main">
+            <span class="row-brand">{ex.email.brand} <span class="muted">· {industryLabel(ex.email.industry)}</span></span>
+            <span>{ex.email.subject}</span>
+            <span class="row-flag">Failed check: {ex.failed.name}</span>
+          </span>
+          <ScoreBadge total={ex.total} band={ex.band} />
+        </div>
+      )}
+      <dl class="terms">
+        <div><dt>Rank</dt><dd>Equal totals share a rank. With so many emails a point or two apart, a few places up or down mean little. Phones leave the number out and keep the order.</dd></div>
+        <div><dt>Subject line</dt><dd>Links to the scorecard. If a brand sent more than once that day, a tag such as "2nd of 3" shows which send this is.</dd></div>
+        <div><dt>Red line</dt><dd>Names any automated check the email failed.</dd></div>
+        <div><dt>Badge</dt><dd>The total, colored by band.<Legend /></dd></div>
+        <div><dt>Capped</dt><dd>A 1 on Trust or Technical hygiene, such as a broken main button. Capped emails rank last whatever their total, and the board counts them as hard fails.</dd></div>
+        <div><dt>Filters</dt><dd>The board opens on campaigns only. Turn that off to see welcome and transactional email. Ranks and the average update as you filter.</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" aria-labelledby="scorecard">
+      <h2 id="scorecard" class="display">A scorecard</h2>
+      {ex && exLow ? (
+        <>
+          <p class="copy">Each email has one. This example is <a href={`/email/${ex.email.id}/`}>a {ex.email.brand} email from {formatMedium(ex.email.sendDate)}</a>. Read it in this order.</p>
+          <ol class="steps">
+            <li>
+              <div class="specimen dark verdict" role="group" aria-label="Example verdict">
+                <p class="eyebrow">Verdict</p>
+                <p class="verdict-row"><span class="display">{BANDS[ex.band].label}</span> <span class="num">{ex.total}/{TOTAL_MAX}</span></p>
+                <p class="verdict-why">Weakest dimension: {DIMENSIONS[exLow]} ({ex.email.dimensions[exLow].score}/{SCORE_MAX}).</p>
+              </div>
+              <div>
+                <h3>Go to the weakest dimension</h3>
+                <p>The verdict names it for you. Often that is {DIMENSIONS[hardest.key]}, which runs low for most email, so also look for any dimension that falls below <a href="#good-score">its own average</a>.</p>
+              </div>
+            </li>
+            <li>
+              <div class="specimen" role="group" aria-label="Example dimension">
+                <p class="dim-head"><strong>{DIMENSIONS[ex.both]}</strong><Pips score={ex.email.dimensions[ex.both].score} /><span class="eyebrow">{ex.email.dimensions[ex.both].source}</span></p>
+                <p class="spec-note">{ex.email.dimensions[ex.both].note}</p>
+              </div>
+              <div>
+                <h3>Read the note, then the label</h3>
+                <p>The note gives the reason and, where there is one, quotes the email. The label says who decided: <strong>Judgment</strong> is an AI model, <strong>Check</strong> is an automated test, and <strong>Both</strong> means a failed check limited the model's score.</p>
+              </div>
+            </li>
+            <li>
+              <div class="specimen check check--fail" role="group" aria-label="Example failed check">
+                <p class="mono check-result">FAIL</p>
+                <p><strong>{ex.failed.name}</strong></p>
+                <p class="spec-note">{ex.failed.detail}</p>
+              </div>
+              <div>
+                <h3>Use the failed checks as a fix list</h3>
+                <p>These are the concrete ones: something measurable to change before the next send. A failed check limits how high a dimension can score. It doesn't subtract points, so a dimension already under the limit doesn't move.</p>
+              </div>
+            </li>
+            <li>
+              <div class="specimen check check--unverified" role="group" aria-label="Example check that was not verified">
+                <p class="mono check-result">NOT VERIFIED</p>
+                <p><strong>{ex.unverified.name}</strong></p>
+                <p class="spec-note">{ex.unverified.detail}</p>
+              </div>
+              <div>
+                <h3>Skip "not verified"</h3>
+                <p>We couldn't tell, often because a website blocked the test. It is not a fail and never lowers a score.</p>
+              </div>
+            </li>
+          </ol>
+        </>
+      ) : (
+        <p class="copy">Each email has one. Go to the weakest dimension first, read its note, then use the failed checks as a fix list. "Not verified" means we couldn't tell, and it never lowers a score.</p>
+      )}
+      <p class="copy muted small">{reportOnly} are shown for information and never limit a score. The <a href="/methodology/#check-ceilings">methodology</a> lists the limit each of the other checks sets.</p>
+    </section>
+
+    <section class="section" aria-labelledby="brand-page">
+      <h2 id="brand-page" class="display">A brand page</h2>
+      <p class="copy">Select the brand name on any scorecard to see its last {FREE_WINDOW_DAYS} days. One email can be a good or bad day. A month of them shows a habit.</p>
+      <dl class="terms">
+        <div><dt>Rank</dt><dd>The brand's average total against others in its industry, not against every brand.</dd></div>
+        <div><dt>Daily bars</dt><dd>One bar per email. Height is the total and color is the type of email, so you see how often a brand sends as well as how it scores.</dd></div>
+        <div><dt>Rubric averages</dt><dd>The bar is the brand and the black tick is its industry. A wide gap on one dimension is the thing to look into.</dd></div>
+        <div><dt>Themes</dt><dd>What the subject lines and preheaders talk about. Themes never affect a score.</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" aria-labelledby="limits">
+      <h2 id="limits" class="display">What a score can't tell you</h2>
+      <ul class="limits">
+        <li><strong>Whether the email worked.</strong> We don't see opens, clicks or sales. A low score can sit on an email that sold plenty.</li>
+        <li><strong>What other subscribers got.</strong> We score what reaches one subscribed inbox. Segmented, regional and loyalty sends may never arrive there.</li>
+        <li><strong>What a panel of people would say.</strong> An AI model makes the judgment calls against a public rubric, and those scores have not been checked against human ratings yet.</li>
+        <li><strong>How good the brand is.</strong> A score is about one email on one day.</li>
+      </ul>
+      <p class="copy">The <a href="/methodology/">methodology</a> has every scoring level, every check and the reasons an email is held back. If a score looks wrong, each scorecard has a link to request a rescore.</p>
+    </section>
+
+    <section class="section" aria-labelledby="where">
+      <h2 id="where" class="display">Where to go</h2>
+      <ul class="where">
+        <li><a href="/">Scoreboard</a><span>See how yesterday's email scored.</span></li>
+        <li><a href="/teardown/">Teardown</a><span>Get the week in one short read.</span></li>
+        <li><a href="/pile/">The Pile</a><span>Find out who sends the most, and how often.</span></li>
+        <li><a href="/tracker/">Trackers</a><span>Follow one retail moment across a fixed set of brands.</span></li>
+        <li><a href="/watchlist/">Watchlist</a><span>Paid, {SITE.founding.monthlyPrice} for founding members. Follow the brands you pick, with full score history.</span></li>
+      </ul>
+    </section>
+  </div>
+</Base>
+<style>
+  .guide { max-width: 880px; }
+  .guide h1 { margin-top: 12px; }
+  .intro { margin-top: 18px; }
+  .section { margin-top: 64px; }
+  h2, h3 { scroll-margin-top: 24px; }
+  .copy { margin-top: 14px; max-width: var(--measure); color: var(--ink-2); }
+  .copy strong, .limits strong { color: var(--ink); }
+  .small { font-size: var(--text-sm); margin-top: 24px; }
+  .sub { margin-top: 40px; font-size: 1.125rem; }
+
+  .short { margin-top: 12px; padding: 0 0 0 1.4em; max-width: var(--measure); font-size: var(--text-lg); color: var(--ink-2); }
+  .short li + li { margin-top: 10px; }
+  .short li::marker { font-family: var(--font-mono); font-size: 0.9em; color: var(--muted); }
+  .short strong { color: var(--ink); }
+  .jump { margin-top: 24px; }
+  .jump .chip { min-height: var(--touch); text-decoration: none; }
+  .jump .chip:hover { text-decoration: underline; }
+
+  .spread { margin-top: 32px; }
+  .bars, .band-axis { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 2px; }
+  .bars { list-style: none; padding: 0; }
+  .bars li { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 240px; }
+  .bar { width: 100%; max-width: 40px; height: calc((100% - 52px) * var(--h)); min-height: 1px; background: var(--ink-2); }
+  .bars li:hover .bar { background: var(--strong-fg); }
+  .bar-count { margin-bottom: 4px; font-size: 0.75rem; line-height: 1.2; color: var(--ink-2); }
+  .bar-total { height: 24px; padding-top: 5px; font-size: 0.75rem; line-height: 1.2; color: var(--muted); }
+  .band-axis > span { min-width: 0; padding-top: 6px; border-top: 2px solid var(--ink); white-space: nowrap; }
+  .spread figcaption { margin-top: 10px; font-size: var(--text-sm); }
+
+  .dim-avgs { list-style: none; padding: 8px 20px; margin-top: 16px; }
+  .dim-avgs li { display: grid; grid-template-columns: minmax(120px, 170px) minmax(0, 1fr) 32px; gap: 14px; align-items: center; padding-block: 10px; border-top: 1px solid var(--rule-2); font-size: var(--text-sm); font-weight: 500; }
+  .dim-avgs li:first-child { border-top: 0; }
+  .dim-avgs .num { text-align: right; }
+  .track { height: 14px; background: var(--header-bg-2); }
+  .track span { display: block; height: 100%; background: var(--strong-fg); }
+
+  .specimen { background: var(--surface); border: 1px solid var(--rule); padding: 16px 18px; }
+  .specimen.dark { background: var(--ink); border-color: var(--ink); }
+  .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; margin-top: 24px; }
+  .row-main { display: grid; gap: 2px; overflow-wrap: anywhere; }
+  .row-brand { font-weight: 600; }
+  .row-brand .muted { font-weight: 400; }
+  .row-flag { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); }
+
+  .terms { margin-top: 24px; border-top: 2px solid var(--ink); }
+  .terms > div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 4px 24px; padding-block: 14px; border-bottom: 1px solid var(--rule); }
+  .terms dt { font-weight: 600; }
+  .terms dd { color: var(--ink-2); max-width: var(--measure); }
+
+  .steps { list-style: none; padding: 0; margin-top: 28px; display: grid; gap: 32px; }
+  .steps > li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; align-items: start; }
+  .steps h3 { font-size: 1.125rem; line-height: 1.3; }
+  .steps h3 + p { margin-top: 6px; color: var(--ink-2); }
+  .steps h3 + p strong { color: var(--ink); }
+  .verdict-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 16px; margin-top: 8px; font-weight: 600; font-size: 1.75rem; line-height: 1; }
+  .verdict-row .display { font-size: 2.75rem; }
+  .verdict-why { margin-top: 12px; color: var(--on-dark-muted); font-size: var(--text-sm); }
+  .dim-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .dim-head strong { flex: 1 1 auto; }
+  .spec-note { margin-top: 6px; font-size: var(--text-sm); color: var(--ink-2); overflow-wrap: anywhere; }
+  .check-result { font-weight: 700; font-size: 0.8125rem; letter-spacing: var(--tracking); }
+  .check--fail { border-color: var(--accent); }
+  .check--fail .check-result { color: var(--accent); }
+  .check--unverified { border-style: dashed; }
+  .check--unverified .check-result { color: var(--muted); }
+
+  .limits { margin-top: 16px; padding-left: 1.25em; max-width: var(--measure); color: var(--ink-2); }
+  .limits li + li { margin-top: 10px; }
+
+  .where { list-style: none; padding: 0; margin-top: 16px; border-top: 2px solid var(--ink); }
+  .where li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 0 24px; align-items: center; padding-block: 8px; border-bottom: 1px solid var(--rule); color: var(--ink-2); }
+  .where a { display: inline-flex; align-items: center; min-height: var(--touch); font-weight: 600; color: var(--ink); }
+
+  @media (max-width: 640px) {
+    .bars li { height: 190px; }
+    .bar-count { display: none; }
+    .bar { height: calc((100% - 28px) * var(--h)); }
+    .bar-total { font-size: 0.6875rem; }
+    .steps > li { grid-template-columns: minmax(0, 1fr); }
+    .terms > div, .where li { grid-template-columns: minmax(0, 1fr); }
+    .where li { padding-bottom: 14px; }
+    .dim-avgs li { grid-template-columns: minmax(0, 1fr) 32px; gap: 6px 12px; }
+    .dim-avgs .track { grid-row: 2; grid-column: 1 / -1; }
+  }
+</style>
