@@ -55,7 +55,7 @@ type Rankable = Pick<Email, 'brand' | 'id' | 'dimensions' | 'checks'>;
 export type Ranked<T> = Scored<T> & { rank: number };
 
 // These public checks only report findings and never set a ceiling.
-const REPORT_ONLY = new Set(['Icon link labels', 'Link domains', 'Tracking parameters']);
+export const REPORT_ONLY: ReadonlySet<string> = new Set(['Icon link labels', 'Link domains', 'Tracking parameters']);
 
 /** Equal totals share the first visible position within the same cap group. */
 export function competitionRanks() {
