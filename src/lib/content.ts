@@ -1,6 +1,7 @@
 // Build-time access to content. Cross-file rules that a per-file Zod schema
 // cannot express are enforced here and throw, which fails the build.
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { mergeBrand, mergeBrandVariants } from './brand-variants';
 import { brandPages, brandSlugs, flatten, windowEnd, type FlatEmail } from './brands';
 import { fillSiteTokens } from './site-tokens';
 import { trackerKind, unknownTrackerBrands, type TrackerKind } from './tracker';
@@ -9,7 +10,7 @@ import { volumeStats, type VolumeStats } from './volume';
 
 let cachedDays: ScoreboardDay[] | undefined;
 
-/** All scoreboard days, oldest first. */
+/** All scoreboard days, oldest first, with each brand's sender names merged. */
 export async function getScoreboardDays(): Promise<ScoreboardDay[]> {
   if (cachedDays) return cachedDays;
   const entries = await getCollection('scoreboard');
@@ -26,7 +27,7 @@ export async function getScoreboardDays(): Promise<ScoreboardDay[]> {
       ids.set(e.id, entry.id);
     }
   }
-  cachedDays = entries.map((e) => e.data).sort((a, b) => a.date.localeCompare(b.date));
+  cachedDays = entries.map((e) => mergeBrandVariants(e.data)).sort((a, b) => a.date.localeCompare(b.date));
   return cachedDays;
 }
 
@@ -88,7 +89,10 @@ let cachedTrackers: CollectionEntry<'tracker'>[] | undefined;
 
 export async function getTrackers(): Promise<CollectionEntry<'tracker'>[]> {
   if (cachedTrackers) return cachedTrackers;
-  const entries = await getCollection('tracker');
+  // Trackers name brands by the same slugs as the boards, so they merge the same way.
+  const entries = (await getCollection('tracker')).map(
+    (t) => ({ ...t, data: { ...t.data, brands: t.data.brands.map((b) => mergeBrand(b)) } }) as CollectionEntry<'tracker'>,
+  );
   const boardSlugs = brandSlugs(await getAllEmails());
   for (const t of entries) {
     const unknown = unknownTrackerBrands(t.data, boardSlugs);
