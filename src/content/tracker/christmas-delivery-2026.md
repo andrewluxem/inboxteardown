@@ -8,7 +8,7 @@ cohort_frozen: 2026-12-04
 published: true
 cohort_size: 46
 recorded_since: 2026-11-01
-updated_at: 2026-12-25T08:27:24Z
+updated_at: 2026-12-26T08:08:46Z
 days:
   - { date: 2026-12-01, promised_cumulative: 4, order_by_cumulative: 3, sends: 78, delivery_sends: 5, sends_vs_baseline: 117 }
   - { date: 2026-12-02, promised_cumulative: 7, order_by_cumulative: 5, sends: 60, delivery_sends: 8, sends_vs_baseline: 67 }
@@ -34,6 +34,7 @@ days:
   - { date: 2026-12-22, promised_cumulative: 32, order_by_cumulative: 25, sends: 46, delivery_sends: 11, sends_vs_baseline: 28 }
   - { date: 2026-12-23, promised_cumulative: 32, order_by_cumulative: 25, sends: 46, delivery_sends: 8, sends_vs_baseline: 28 }
   - { date: 2026-12-24, promised_cumulative: 32, order_by_cumulative: 26, sends: 39, delivery_sends: 4, sends_vs_baseline: 9 }
+  - { date: 2026-12-25, promised_cumulative: 32, order_by_cumulative: 26, sends: 26, delivery_sends: 0, sends_vs_baseline: -28 }
 brands:
   - { brand: "Purple", brand_slug: "purple", industry: "home", first_promise: 2026-11-21, pre_start: true, first_order_by: 2026-12-03, order_by: [{ date: 2026-12-15, tier: "unknown", first_seen: 2026-12-03, time: null }], countdown_sends: 0, fallbacks: [], delivery_sends: 14, avg_score: 27.9 }
   - { brand: "Columbia", brand_slug: "columbia", industry: "fashion", first_promise: 2026-11-26, pre_start: true, first_order_by: 2026-11-26, order_by: [{ date: 2026-12-15, tier: "standard", first_seen: 2026-11-26, time: "1pm PST" }, { date: 2026-12-21, tier: "fast", first_seen: 2026-11-26, time: "1pm PST" }, { date: 2026-12-22, tier: "fast", first_seen: 2026-11-26, time: "1pm PST" }], countdown_sends: 1, fallbacks: [], delivery_sends: 49, avg_score: 27.2 }
@@ -58,7 +59,7 @@ brands:
   - { brand: "True Classic", brand_slug: "true-classic", industry: "fashion", first_promise: 2026-12-11, first_order_by: 2026-12-11, order_by: [{ date: 2026-12-15, tier: "standard", first_seen: 2026-12-11, time: null }], countdown_sends: 1, fallbacks: ["egift"], delivery_sends: 5, avg_score: 26.6 }
   - { brand: "Mack Weldon", brand_slug: "mack-weldon", industry: "fashion", first_promise: 2026-12-12, first_order_by: 2026-12-13, order_by: [{ date: 2026-12-16, tier: "standard", first_seen: 2026-12-13, time: null }, { date: 2026-12-20, tier: "unknown", first_seen: 2026-12-17, time: null }], countdown_sends: 0, fallbacks: [], delivery_sends: 5, avg_score: 24.8 }
   - { brand: "Walmart", brand_slug: "walmart", industry: "ecommerce", first_promise: 2026-12-12, first_order_by: 2026-12-24, order_by: [{ date: 2026-12-24, tier: "unknown", first_seen: 2026-12-24, time: "4pm" }], countdown_sends: 0, fallbacks: [], delivery_sends: 11, avg_score: 27.4 }
-  - { brand: "Kohl’s", brand_slug: "kohls", industry: "ecommerce", first_promise: 2026-12-14, first_order_by: null, order_by: [], countdown_sends: 0, fallbacks: [], delivery_sends: 16, avg_score: 28.4 }
+  - { brand: "Kohl’s", brand_slug: "kohls", industry: "ecommerce", first_promise: 2026-12-14, first_order_by: null, order_by: [], countdown_sends: 0, fallbacks: ["egift"], delivery_sends: 16, avg_score: 28.4 }
   - { brand: "Patagonia", brand_slug: "patagonia", industry: "fashion", first_promise: 2026-12-14, first_order_by: null, order_by: [], countdown_sends: 0, fallbacks: ["egift"], delivery_sends: 7, avg_score: 28.3 }
   - { brand: "Bath & Body Works", brand_slug: "bath-body-works", industry: "fashion", first_promise: 2026-12-15, first_order_by: 2026-12-15, order_by: [{ date: 2026-12-17, tier: "unknown", first_seen: 2026-12-16, time: "11:59PM ET" }, { date: 2026-12-17, tier: "unknown", first_seen: 2026-12-16, time: "11:59PM ET", personalized: true }, { date: 2026-12-18, tier: "unknown", first_seen: 2026-12-15, time: "11:59PM ET" }], countdown_sends: 0, fallbacks: ["pickup", "same_day", "egift"], delivery_sends: 17, avg_score: 27.4 }
   - { brand: "CB2", brand_slug: "cb2", industry: "home", first_promise: 2026-12-16, first_order_by: null, order_by: [], countdown_sends: 0, fallbacks: [], delivery_sends: 2, avg_score: 26.5 }
