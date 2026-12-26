@@ -4,9 +4,9 @@
 // src/pages/, so nothing routes to them unless this integration runs.
 //
 // Every dashboard page renders on demand behind src/middleware.ts: /app/
-// needs a member (a live subscription or a comp) and /admin/ needs an admin.
-// Sign-in uses the inboxteardown-members Supabase project. The watchlist is
-// still one fixed sample until watchlists are stored. Every page is noindex,
+// needs a member (a live subscription or a comp that includes Inbox) and /admin/ needs an admin.
+// Sign-in and saved watchlists use the inboxteardown-members Supabase
+// project. Every page is noindex,
 // and the sitemap filter in astro.config.mjs drops /app/ and /admin/.
 import type { AstroIntegration } from 'astro';
 
