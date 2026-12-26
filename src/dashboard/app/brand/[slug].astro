@@ -3,15 +3,17 @@ import DashLayout from '../../DashLayout.astro';
 import EmailRow from '../../EmailRow.astro';
 import { TOTAL_MAX } from '../../../config/rubric';
 import { industryLabel } from '../../../config/industries';
-import { getAllEmails, getWindowEnd } from '../../../lib/content';
+import { getAllEmails, getTrackedBrands, getWindowEnd } from '../../../lib/content';
 import { formatMedium, formatShort } from '../../../lib/dates';
-import { brandHistory, sampleWatchlist, trendGeometry, type BrandHistory } from '../../lib';
+import { brandHistory, trendGeometry, type BrandHistory } from '../../lib';
+import { loadWatchlist } from '../../watchlist';
 
 const all = await getAllEmails();
 const history = brandHistory(all, Astro.params.slug ?? '', await getWindowEnd());
 if (!history) return new Response('Not found', { status: 404 });
 const b: BrandHistory = history;
-const watched = sampleWatchlist(all).includes(b.slug);
+const watched = (await loadWatchlist(Astro.locals.supabase!, Astro.locals.member!.id)).includes(b.slug);
+const canWatch = watched || (await getTrackedBrands()).some((t) => t.slug === b.slug);
 const g = trendGeometry(b.trend);
 const grid = [10, 20, 30, 40];
 ---
@@ -19,7 +21,14 @@ const grid = [10, 20, 30, 40];
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/app/brands/">Brands</a> / {industryLabel(b.industry)}</nav>
   <div class="title-row">
     <h1 class="display">{b.name}</h1>
-    {watched ? <span class="chip">On your watchlist</span> : <a class="btn btn--ghost" href="/app/watchlist/">Add to watchlist</a>}
+    {watched && <span class="chip">On your watchlist</span>}
+    {canWatch && (
+      <form method="post" action="/app/watchlist/">
+        <input type="hidden" name="brand" value={b.slug} />
+        <input type="hidden" name="from" value="brand" />
+        <button class="btn btn--ghost" type="submit" name="action" value={watched ? 'remove' : 'add'}>{watched ? 'Remove' : 'Add to watchlist'}</button>
+      </form>
+    )}
   </div>
   <p class="sub mono">{industryLabel(b.industry)} · tracked since {formatMedium(b.trackedSince)}</p>
 
@@ -50,7 +59,7 @@ const grid = [10, 20, 30, 40];
 
 <style>
   .title-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .title-row h1 { margin: 0; }
+  .title-row h1, .title-row form { margin: 0; }
   .sub { color: var(--muted); font-size: var(--text-sm); margin: 6px 0 24px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
   .tiles .value { font-size: 1.75rem; font-weight: 600; margin: 4px 0 0; }

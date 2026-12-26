@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planFor, priceIdOf, sessionEmail, subscriptionIdFrom, toRow } from '../supabase-members/functions/inboxteardown-stripe-webhook/lib';
+import { planFor, priceList, sessionEmail, subscriptionIdFrom, toRow } from '../supabase-members/functions/inboxteardown-stripe-webhook/lib';
 import { companyFrom, money, ownerAlertFor, sourceBrand, when } from '../supabase-members/functions/inboxteardown-stripe-webhook/alerts';
 
 const prices = { foundingMonthly: 'price_fm', foundingAnnual: 'price_fa', standardMonthly: 'price_sm' };
@@ -13,16 +13,14 @@ describe('stripe webhook helpers', () => {
     expect(planFor(null, prices)).toBe('unknown');
   });
 
-  it('maps other prices through price_plans, after the Inbox prices', () => {
-    const mapped = { ...prices, mapped: { price_social: 'social', price_all: 'all_access', price_fm: 'social' } };
-    expect(planFor('price_social', mapped)).toBe('social');
-    expect(planFor('price_all', mapped)).toBe('all_access');
-    expect(planFor('price_fm', mapped)).toBe('founding_monthly');
-    expect(planFor('constructor', mapped)).toBe('unknown');
-    const sub = { id: 'sub_3', customer: 'cus_3', status: 'active', items: { data: [{ price: { id: 'price_all' } }] } };
-    expect(priceIdOf(sub)).toBe('price_all');
-    expect(priceIdOf({})).toBeNull();
-    expect(toRow(sub, null, mapped).plan).toBe('all_access');
+  it('maps any number of Social and all-sites prices', () => {
+    const all = { ...prices, social: priceList(' price_s1, price_s2 ,'), teardown: priceList('price_t1') };
+    expect(planFor('price_s1', all)).toBe('social');
+    expect(planFor('price_s2', all)).toBe('social');
+    expect(planFor('price_t1', all)).toBe('teardown_monthly');
+    expect(planFor('price_fm', all)).toBe('founding_monthly');
+    expect(planFor('price_other', all)).toBe('unknown');
+    expect(priceList(undefined)).toEqual([]);
   });
 
   it('finds the subscription for each handled event shape', () => {
@@ -79,11 +77,11 @@ describe('owner alerts', () => {
     expect(ownerAlertFor('checkout.session.completed', { mode: 'payment' }, ctx)).toBeNull();
   });
 
-  it('keeps the Inbox brief out of alerts for other plans, and explains an unmapped price', () => {
+  it('keeps the Inbox brief out of alerts for other plans, and explains an unknown price', () => {
     const session = { mode: 'subscription', amount_total: 100, currency: 'usd', created: 1797670800 };
     const social = ownerAlertFor('checkout.session.completed', session, { ...ctx, plan: 'social' })!;
     expect(social.subject).toBe('New member: buyer@acme.com');
-    expect(social.text).toContain('Plan: Social Teardown');
+    expect(social.text).toContain('Plan: Social Watchlist');
     expect(social.text).not.toContain('48-hour');
     const unknown = ownerAlertFor('checkout.session.completed', session, { ...ctx, plan: 'unknown' })!;
     expect(unknown.text).toContain('opens no site');

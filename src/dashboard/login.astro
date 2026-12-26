@@ -3,7 +3,7 @@
 // origin check rejects cross-site posts. Accounts are created by us (paid or
 // comped), so there is no sign-up form here.
 import Base from '../layouts/Base.astro';
-import { safeNext } from '../lib/members';
+import { isAuthOutage, safeNext } from '../lib/members';
 
 const supabase = Astro.locals.supabase!;
 const next = safeNext(Astro.url.searchParams.get('next'));
@@ -20,7 +20,9 @@ if (Astro.request.method === 'POST') {
   } else {
     const { error: err } = await supabase.auth.signInWithPassword({ email, password });
     if (!err) return Astro.redirect(to, 303);
-    // One message for every failure, so the form doesn't reveal which emails have accounts.
+    // Sign-in being down is not a wrong password: let the middleware report it and show an error.
+    if (isAuthOutage(err)) throw err;
+    // One message for every other failure, so the form doesn't reveal which emails have accounts.
     error = 'That email and password didn’t match an account.';
     Astro.response.status = 401;
   }
@@ -36,7 +38,7 @@ const noAccess = Astro.url.searchParams.get('reason') === 'no-access' && Astro.l
     <h1 class="display">Sign in</h1>
     {noAccess ? (
       <div class="card notice" role="status">
-        <p>You're signed in as <strong>{Astro.locals.member!.email}</strong>, but this account has no active Inbox Teardown membership.</p>
+        <p>You're signed in as <strong>{Astro.locals.member!.email}</strong>, but this account has no active membership.</p>
         <p class="small">If you paid with a different email, write to <a href="mailto:support@inboxteardown.com">support@inboxteardown.com</a> and we'll link it.</p>
         <form method="post" action="/logout/"><button class="btn btn--ghost" type="submit">Sign out</button></form>
       </div>

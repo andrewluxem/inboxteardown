@@ -12,9 +12,8 @@
 // STRIPE_WEBHOOK_SECRET, and the price ids STRIPE_PRICE_FOUNDING_MONTHLY,
 // STRIPE_PRICE_FOUNDING_ANNUAL, STRIPE_PRICE_STANDARD_MONTHLY (optional),
 // and SENTRY_DSN (optional: when set, failures are reported to Sentry).
-// Any other price (Page, Social, all-access) is looked up in
-// public.price_plans; one that isn't there is recorded as plan 'unknown',
-// which opens no site.
+// STRIPE_PRICES_SOCIAL and STRIPE_PRICES_TEARDOWN (optional) hold the price ids,
+// comma separated, of the Social Watchlist and the all-sites membership.
 //
 // Owner alerts (optional): with RESEND_API_KEY and OWNER_ALERT_EMAIL set, the
 // owner gets one plain-text email per new founding member, failed payment,
@@ -28,7 +27,7 @@
 import * as Sentry from 'npm:@sentry/deno@11';
 import Stripe from 'npm:stripe@17';
 import { ownerAlertFor, type AlertContext } from './alerts.ts';
-import { HANDLED, lower, planFor, priceIdOf, sessionEmail, subscriptionIdFrom, toRow, type PriceIds } from './lib.ts';
+import { HANDLED, lower, priceList, sessionEmail, subscriptionIdFrom, toRow, type PriceIds } from './lib.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -37,6 +36,8 @@ const PRICES: PriceIds = {
   foundingMonthly: Deno.env.get('STRIPE_PRICE_FOUNDING_MONTHLY') ?? undefined,
   foundingAnnual: Deno.env.get('STRIPE_PRICE_FOUNDING_ANNUAL') ?? undefined,
   standardMonthly: Deno.env.get('STRIPE_PRICE_STANDARD_MONTHLY') ?? undefined,
+  teardown: priceList(Deno.env.get('STRIPE_PRICES_TEARDOWN')),
+  social: priceList(Deno.env.get('STRIPE_PRICES_SOCIAL')),
 };
 
 // Edge functions share one isolate across requests, so Sentry's automatic
@@ -105,19 +106,6 @@ const restHeaders = (prefer: string) => ({
   'Content-Type': 'application/json',
   Prefer: prefer,
 });
-
-// The price ids to match this subscription against. Inbox's own prices come
-// from the secrets and need no lookup, so a problem with the table can't hold
-// up an Inbox sale. A failed lookup throws: Stripe retries the event.
-async function pricesFor(priceId: string | null): Promise<PriceIds> {
-  if (!priceId || planFor(priceId, PRICES) !== 'unknown') return PRICES;
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/price_plans?select=plan&price_id=eq.${encodeURIComponent(priceId)}`, {
-    headers: { apikey: SERVICE_ROLE_KEY, Authorization: `Bearer ${SERVICE_ROLE_KEY}` },
-  });
-  if (!res.ok) throw new Error(`price_plans lookup ${res.status}: ${await res.text()}`);
-  const [found] = (await res.json()) as { plan: string }[];
-  return found ? { ...PRICES, mapped: { [priceId]: found.plan } } : PRICES;
-}
 
 // Claims an event for alerting. True only for the first caller: a retry or a
 // concurrent duplicate delivery finds the row already there and gets false.
@@ -222,8 +210,7 @@ Deno.serve(async (req) => {
       const customer = sub.customer as Stripe.Customer | Stripe.DeletedCustomer;
       let email = 'deleted' in customer && customer.deleted ? null : lower((customer as Stripe.Customer).email);
       if (!email && event.type === 'checkout.session.completed') email = sessionEmail(object);
-      const raw = sub as unknown as Record<string, unknown>;
-      const row = toRow(raw, email, await pricesFor(priceIdOf(raw)));
+      const row = toRow(sub as unknown as Record<string, unknown>, email, PRICES);
       await upsert('subscriptions', 'stripe_subscription_id', { ...row });
       console.log(`recorded ${event.type} ${subId} status=${row.status} plan=${row.plan}`);
       await upsert('stripe_events', 'id', { id: event.id, type: event.type, stripe_subscription_id: subId });

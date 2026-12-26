@@ -1,18 +1,24 @@
 // Pure helpers for the Stripe webhook: no Deno or network APIs, so vitest can
 // import them (tests/stripe-webhook.test.ts).
 
-/** A plan name from public.plans. Inbox's three and 'unknown' are named in this file. */
-export type Plan = string;
+export type Plan = 'founding_monthly' | 'founding_annual' | 'standard_monthly' | 'teardown_monthly' | 'social' | 'unknown';
 
 /** The plans sold on inboxteardown.com; they come with the hand-built brief. */
-export const INBOX_PLANS: ReadonlySet<Plan> = new Set(['founding_monthly', 'founding_annual', 'standard_monthly']);
+export const INBOX_PLANS: ReadonlySet<string> = new Set<Plan>(['founding_monthly', 'founding_annual', 'standard_monthly']);
 
 export interface PriceIds {
   foundingMonthly?: string;
   foundingAnnual?: string;
   standardMonthly?: string;
-  /** Other prices, from public.price_plans: price id to plan. */
-  mapped?: Record<string, Plan>;
+  /** All-sites membership prices. */
+  teardown?: string[];
+  /** Social Teardown Watchlist prices. */
+  social?: string[];
+}
+
+/** The price ids in a comma-separated secret. */
+export function priceList(value: string | undefined): string[] {
+  return (value ?? '').split(',').map((id) => id.trim()).filter(Boolean);
 }
 
 /** The plan a Stripe price id stands for; unknown prices are kept, not dropped. */
@@ -21,7 +27,9 @@ export function planFor(priceId: string | null | undefined, prices: PriceIds): P
   if (priceId === prices.foundingMonthly) return 'founding_monthly';
   if (priceId === prices.foundingAnnual) return 'founding_annual';
   if (priceId === prices.standardMonthly) return 'standard_monthly';
-  return prices.mapped && Object.hasOwn(prices.mapped, priceId) ? prices.mapped[priceId]! : 'unknown';
+  if (prices.teardown?.includes(priceId)) return 'teardown_monthly';
+  if (prices.social?.includes(priceId)) return 'social';
+  return 'unknown';
 }
 
 // Only the fields read here, loose enough for both the pre- and post-2025
@@ -61,12 +69,6 @@ export function subscriptionIdFrom(event: { type: string; data: { object: Obj } 
   }
 }
 
-/** The subscription's price id. Every Teardown plan is one price on one item. */
-export function priceIdOf(sub: Obj): string | null {
-  const items = ((sub.items as Obj | undefined)?.data as Obj[] | undefined) ?? [];
-  return idOf(items[0]?.price);
-}
-
 /** A buyer email from a checkout session, lowercased. */
 export function sessionEmail(session: Obj): string | null {
   const details = session.customer_details as Obj | undefined;
@@ -96,7 +98,7 @@ export interface SubscriptionRow {
 export function toRow(sub: Obj, email: string | null, prices: PriceIds, now = new Date()): SubscriptionRow {
   const items = ((sub.items as Obj | undefined)?.data as Obj[] | undefined) ?? [];
   const item = items[0];
-  const priceId = priceIdOf(sub);
+  const priceId = idOf(item?.price);
   const end = (sub.current_period_end ?? item?.current_period_end) as number | undefined;
   return {
     stripe_subscription_id: idOf(sub.id)!,

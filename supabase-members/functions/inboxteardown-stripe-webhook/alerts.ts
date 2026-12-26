@@ -31,9 +31,8 @@ const PLAN_LABEL: Record<string, string> = {
   founding_monthly: 'Founding monthly',
   founding_annual: 'Founding annual',
   standard_monthly: 'Standard monthly',
-  page: 'Page Teardown',
-  social: 'Social Teardown',
-  all_access: 'All-access',
+  teardown_monthly: 'Teardown membership',
+  social: 'Social Watchlist',
 };
 const planLabel = (plan: string): string => PLAN_LABEL[plan] ?? `Unknown plan (${plan})`;
 
@@ -107,7 +106,7 @@ export function ownerAlertFor(type: string, object: Obj, ctx: AlertContext, prev
       const brief = created === null
         ? 'Start the 48-hour brief: confirm their 5 brands and send the first hand-built brief.'
         : `Start the 48-hour brief: confirm their 5 brands and send the first hand-built brief by ${when(created + 48 * 3600)}.`;
-      const unmapped = 'This price is not mapped to a plan, so it opens no site. If it is a Teardown membership, add the price to public.price_plans and resend this event from Stripe.';
+      const unmapped = "The webhook doesn't recognize this price, so it opens no site. If it is a Teardown membership, add the price id to the webhook's secrets and resend this event from Stripe.";
       return build('new_member', `New ${inbox ? 'founding ' : ''}member: ${company ?? who}`, ctx, [
         `Email: ${who}`,
         `Name: ${str(details?.name) ?? 'not given'}`,

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { flatten } from '../src/lib/brands';
 import type { ScoreboardDay } from '../src/lib/schemas';
-import { brandHistory, sampleBrandPool, sampleWatchlist, watchlistFeed, weekOf, WATCHLIST_CAP } from '../src/dashboard/lib';
-import { SAMPLE_MEMBERS, hasAccess, overview, watchCounts } from '../src/dashboard/admin-sample';
+import { brandHistory, watchlistFeed, weekOf } from '../src/dashboard/lib';
+import { addBrand, countBySlug, loadWatchlist } from '../src/dashboard/watchlist';
+import { planCard } from '../src/dashboard/account';
 import { DASHBOARD_ROUTES, dashboardPreviewEnabled, isDashboardPath } from '../src/integrations/dashboard-preview';
 import { dims, makeEmail } from './helpers';
 
@@ -16,7 +17,6 @@ function board(date: string, sends: { slug: string; industry: 'food' | 'home'; a
   };
 }
 
-// Food has 6 brands, home has 1, so the sample watchlist comes from food.
 const food = ['a', 'b', 'c', 'd', 'e', 'f'];
 const days = [
   board('2026-11-02', food.map((slug) => ({ slug, industry: 'food' as const, at: '2026-11-01T18:00:00Z', score: 3 }))),
@@ -33,20 +33,6 @@ const all = flatten(days);
 const end = '2026-11-19';
 
 describe('dashboard prototype data', () => {
-  it('picks a full watchlist from the industry with the most brands, busiest first', () => {
-    const w = sampleWatchlist(all);
-    expect(w).toHaveLength(WATCHLIST_CAP);
-    expect(w.slice(0, 2)).toEqual(['a', 'b']);
-    expect(w).not.toContain('z');
-  });
-
-  it('puts the sample watchlist first in the admin brand pool, then the rest by sends', () => {
-    const pool = sampleBrandPool(all);
-    expect(pool.slice(0, 5)).toEqual(sampleWatchlist(all));
-    expect(pool[5]).toBe('z');
-    expect(new Set(pool).size).toBe(pool.length);
-  });
-
   it('groups the feed by send day, newest first, inside the window', () => {
     const feed = watchlistFeed(all, ['a', 'b'], end, 14);
     expect(feed.map((d) => d.date)).toEqual(['2026-11-19']);
@@ -68,26 +54,47 @@ describe('dashboard prototype data', () => {
   });
 });
 
-describe('admin sample', () => {
-  it('counts paying members and MRR without comps or canceled members', () => {
-    const o = overview(SAMPLE_MEMBERS);
-    const paying = SAMPLE_MEMBERS.filter((m) => m.plan !== 'comp' && m.status !== 'canceled');
-    expect(o.paying).toBe(paying.length);
-    expect(o.comps).toBe(1);
-    expect(o.arr).toBeCloseTo(o.mrr * 12);
-    expect(o.foundingUsed).toBeLessThanOrEqual(25);
+describe('saved watchlists', () => {
+  // Just enough of the query builder: every step returns itself, awaiting gives the result.
+  const db = (result: unknown) => {
+    const q: any = new Proxy({}, { get: (_, k) => (k === 'then' ? (ok: (r: unknown) => void) => ok(result) : () => q) });
+    return q;
+  };
+
+  it('reads slugs in order and throws rather than showing an empty list on failure', async () => {
+    await expect(loadWatchlist(db({ data: [{ brand_slug: 'b' }, { brand_slug: 'a' }], error: null }), 'u')).resolves.toEqual(['b', 'a']);
+    await expect(loadWatchlist(db({ data: null, error: { message: 'down' } }), 'u')).rejects.toThrow('down');
   });
 
-  it('only counts watchers who still have access', () => {
-    const total = watchCounts(SAMPLE_MEMBERS).reduce((n, r) => n + r.count, 0);
-    expect(total).toBe(SAMPLE_MEMBERS.filter(hasAccess).reduce((n, m) => n + m.watch.length, 0));
+  it('treats a repeat add as saved, a sixth brand as full, and anything else as an error', async () => {
+    await expect(addBrand(db({ error: null }), 'a')).resolves.toBe('added');
+    await expect(addBrand(db({ error: { code: '23505', message: 'duplicate' } }), 'a')).resolves.toBe('added');
+    await expect(addBrand(db({ error: { code: 'P0001', message: 'watchlist_full' } }), 'a')).resolves.toBe('full');
+    await expect(addBrand(db({ error: { code: '42501', message: 'denied' } }), 'a')).rejects.toThrow('denied');
   });
 
-  it('uses only example.com addresses and caps watchlists at 5', () => {
-    for (const m of SAMPLE_MEMBERS) {
-      expect(m.email.endsWith('@example.com')).toBe(true);
-      expect(m.watch.length).toBeLessThanOrEqual(WATCHLIST_CAP);
-    }
+  it('counts watchers per brand, most watched first', () => {
+    expect(countBySlug(['b', 'a', 'c', 'c'])).toEqual([{ slug: 'c', count: 2 }, { slug: 'a', count: 1 }, { slug: 'b', count: 1 }]);
+  });
+});
+
+describe('account plan card', () => {
+  const sub = { plan: 'founding_monthly', status: 'active', current_period_end: '2027-01-19T18:00:00Z', cancel_at_period_end: false };
+  const canceled = { ...sub, status: 'canceled' };
+  const now = new Date('2026-12-26T00:00:00Z');
+
+  it('shows the live subscription, even behind a newer canceled one', () => {
+    expect(planCard([canceled, sub], [], false, now)).toEqual({ name: 'Founding monthly', status: 'Active', date: { label: 'Renews', value: 'Jan 19, 2027' } });
+    expect(planCard([{ ...sub, cancel_at_period_end: true }], [], false, now).date?.label).toBe('Access ends');
+    expect(planCard([{ ...sub, status: 'past_due' }], [], false, now).status).toBe('Payment past due');
+  });
+
+  it('shows the comp, not the old subscription, for a comped former customer', () => {
+    expect(planCard([canceled], [{ expires_at: null }], false, now)).toEqual({ name: 'Complimentary', status: 'Active', date: { label: 'Ends', value: 'No end date' } });
+  });
+
+  it('never gives an ended plan a renewal date, and ignores expired comps', () => {
+    expect(planCard([canceled], [{ expires_at: '2026-12-01T00:00:00Z' }], false, now)).toEqual({ name: 'Founding monthly', status: 'Ended' });
   });
 });
 
@@ -106,7 +113,8 @@ describe('dashboard preview routes', () => {
   });
 });
 
-import { areaOf, decide, membersConfig, safeNext } from '../src/lib/members';
+import { AuthApiError, AuthRetryableFetchError } from '@supabase/supabase-js';
+import { areaOf, decide, loadMember, membersConfig, safeNext } from '../src/lib/members';
 import { adminOverview, issueOf, memberHasAccess, rowId, type MemberRow } from '../src/dashboard/admin-data';
 
 describe('member gate', () => {
@@ -158,17 +166,40 @@ describe('member gate', () => {
   });
 });
 
+describe('loading the signed-in member', () => {
+  const ok = { data: { user: { id: 'u1', email: 'a@example.com' } }, error: null };
+  const client = (user: unknown, rpc: (name: string, args?: unknown) => unknown = () => ({ data: true, error: null })): any => ({
+    auth: { getUser: async () => user },
+    rpc: async (name: string, args?: unknown) => rpc(name, args),
+  });
+
+  it('asks about Inbox only', async () => {
+    const calls: unknown[] = [];
+    await loadMember(client(ok, (name, args) => (calls.push([name, args]), { data: name === 'has_access', error: null })));
+    expect(calls).toContainEqual(['has_access', { product: 'inbox' }]);
+  });
+
+  it('treats a missing or expired session as signed out', async () => {
+    await expect(loadMember(client({ data: { user: null }, error: new AuthApiError('expired', 403, 'bad_jwt') }))).resolves.toBeNull();
+  });
+
+  it('throws on an outage instead of denying a member', async () => {
+    await expect(loadMember(client({ data: { user: null }, error: new AuthRetryableFetchError('down', 503) }))).rejects.toThrow('down');
+    await expect(loadMember(client(ok, (name) => (name === 'has_access' ? { data: null, error: { message: 'boom' } } : { data: false, error: null })))).rejects.toThrow('has_access: boom');
+  });
+});
+
 describe('admin data', () => {
   const base: MemberRow = {
     user_id: null, email: null, signed_up_at: null, last_sign_in_at: null, stripe_subscription_id: null, stripe_customer_id: null,
-    plan: null, status: null, current_period_end: null, cancel_at_period_end: null, subscribed_at: null, comp_reason: null, comp_expires_at: null, is_admin: false,
+    plan: null, status: null, current_period_end: null, cancel_at_period_end: null, subscribed_at: null, comp_reason: null, comp_expires_at: null, is_admin: false, products: [],
   };
   const rows: MemberRow[] = [
-    { ...base, user_id: 'u1', email: 'a@example.com', stripe_subscription_id: 's1', plan: 'founding_monthly', status: 'active' },
-    { ...base, user_id: 'u2', email: 'b@example.com', stripe_subscription_id: 's2', plan: 'founding_annual', status: 'past_due' },
+    { ...base, user_id: 'u1', email: 'a@example.com', stripe_subscription_id: 's1', plan: 'founding_monthly', status: 'active', products: ['inbox'] },
+    { ...base, user_id: 'u2', email: 'b@example.com', stripe_subscription_id: 's2', plan: 'founding_annual', status: 'past_due', products: ['inbox'] },
     { ...base, email: 'c@example.com', stripe_subscription_id: 's3', plan: 'standard_monthly', status: 'active', cancel_at_period_end: true },
     { ...base, user_id: 'u4', email: 'd@example.com', stripe_subscription_id: 's4', plan: 'founding_monthly', status: 'canceled' },
-    { ...base, user_id: 'u5', email: 'e@example.com', comp_reason: 'press' },
+    { ...base, user_id: 'u5', email: 'e@example.com', comp_reason: 'press', products: ['inbox'] },
     { ...base, user_id: 'u6', email: 'f@example.com', is_admin: true },
   ];
 
@@ -177,15 +208,8 @@ describe('admin data', () => {
     expect(o.paying).toBe(3);
     expect(o.mrr).toBeCloseTo(29 + 290 / 12 + 39);
     expect(o.foundingUsed).toBe(2);
-    expect(o.withAccess).toBe(5);
+    expect(o.withAccess).toBe(4); // the unlinked purchase can't sign in yet
     expect(o.comps).toBe(1);
-  });
-
-  it('counts access to Inbox only for plans that include it', () => {
-    const active = { ...base, user_id: 'u7', status: 'active' };
-    expect(memberHasAccess({ ...active, plan: 'all_access' })).toBe(true);
-    expect(memberHasAccess({ ...active, plan: 'social' })).toBe(false);
-    expect(memberHasAccess({ ...active, plan: 'unknown' })).toBe(false);
   });
 
   it('flags past due first, then unlinked purchases, then cancellations', () => {
@@ -194,6 +218,11 @@ describe('admin data', () => {
     expect(issueOf({ ...rows[2]!, user_id: 'u3' })?.label).toBe('Canceling');
     expect(issueOf(rows[0]!)).toBeNull();
     expect(memberHasAccess(rows[3]!)).toBe(false);
+  });
+
+  it('opens Inbox by product, and flags a live subscription on an unknown price', () => {
+    expect(memberHasAccess({ ...rows[0]!, products: ['page'] })).toBe(false);
+    expect(issueOf({ ...rows[0]!, plan: 'unknown', products: [] })?.label).toBe('Unknown price');
   });
 
   it('identifies unlinked purchases by their subscription', () => {

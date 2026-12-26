@@ -29,7 +29,7 @@ const nav = area === 'app' ? appNav : adminNav;
 <Base title={title} noindex>
   <div slot="banner" class="banner proto-banner">
     <div class="wrap">
-      <span>{area === 'app' ? 'Preview · real scores · the watchlist is a sample until watchlists are saved' : 'Preview · admin · members and Stripe data are live'}</span>
+      <span>{area === 'app' ? 'Preview · real scores · alerts and digests are not sending yet' : 'Preview · admin · members and Stripe data are live'}</span>
       <span class="who">
         {member && <span>Signed in as {member.email}</span>}
         {member?.isAdmin && <a class="proto-switch" href={area === 'app' ? '/admin/' : '/app/'}>{area === 'app' ? 'Admin view' : 'Member view'}</a>}

@@ -14,8 +14,11 @@ one email it does send is an owner alert to Andrew (see below).
 | Path | What |
 | --- | --- |
 | `migrations/20261215010000_subscriptions.sql` | `subscriptions` and `stripe_events`, RLS on, no anon/authenticated access |
+| `migrations/20261216010000_member_access.sql` | `admins`, `comps`, the access functions and member read policies |
+| `migrations/20261226010000_product_access.sql` | Per-product access: `plan_products`, `comps.products`, `has_access(product)` |
+| `migrations/20261226020000_watchlists.sql` | `watchlist_brands`: saved brands, 5 per login, own rows only |
+| `migrations/20261226213000_social_plan.sql` | The `social` plan, which opens Social only |
 | `migrations/20261219010000_owner_alerts.sql` | `owner_alerts`: one row per Stripe event an owner alert was claimed for |
-| `migrations/20261226210000_site_access.sql` | `plans` (the sites each plan opens), `price_plans`, sites on comps, `has_access(site)` |
 | `functions/inboxteardown-stripe-webhook/` | Edge function: verifies the Stripe signature, fetches the subscription, upserts the row |
 
 Pure helpers live in `lib.ts` and `alerts.ts` and are tested by `tests/stripe-webhook.test.ts`.
@@ -40,32 +43,25 @@ backfill. If any sale lands before the endpoint exists, resend its
 `customer.subscription.created` event from the Stripe dashboard and the function
 records it.
 
-## Which sites a member can open
+## Access by product
 
-Page Teardown and Social Teardown members will use this project too. Each row in
-`public.plans` lists the sites a plan opens, and each site asks
-`has_access('inbox')`, `has_access('page')` or `has_access('social')` for the
-signed-in user. `has_access()` with no argument means Inbox. Every membership is
-one Stripe price on one subscription, so moving someone to all-access means
-changing the price on their subscription, and the webhook updates their plan.
+Inbox, Page and Social Teardown share this project. Each site calls
+`has_access('<product>')` with its own product (`inbox`, `page` or `social`).
 
-Inbox's own prices stay in the function's secrets. For any other price, add a row:
+- `plan_products` says what each plan opens. A plan with no row, including
+  `unknown`, opens nothing.
+- Founding plans open Inbox only.
+- A comp opens the products it lists, Inbox by default:
+  `insert into public.comps (user_id, reason, products, expires_at) values ('<user id>', 'Alpha tester', '{inbox}', '2027-02-28');`
+- `social` is the Social Watchlist and opens Social only. `teardown_monthly` is the
+  planned membership for all three sites.
+- The webhook maps prices to those two plans from the optional secrets
+  `STRIPE_PRICES_SOCIAL` and `STRIPE_PRICES_TEARDOWN` (price ids, comma separated). Set
+  the secret before selling a price. If one sells first it is recorded as `unknown`:
+  set the secret, then resend the event from Stripe.
 
-```sql
-insert into public.price_plans (price_id, plan) values ('price_...', 'social');
-```
-
-A price in neither place is recorded as `unknown` and opens nothing. After adding
-a missing one, resend the subscription's event from Stripe. A plan with its own
-name (a founding or annual variant, for example) needs a row in `plans` first.
-
-Rollout order: apply the migration, then deploy the function. `price_plans` is
-only read for prices outside the secrets.
-
-A free membership opens Inbox unless its `comps.sites` says otherwise.
-
-`supabase-members/tests/site-access.sql` checks all of this against a throwaway Postgres; the
-command is at the top of the file. It isn't part of CI.
+Apply new migrations one at a time from this repo. The live migration versions differ
+from these file names, so `supabase db push` would try to run old ones again.
 
 ## Owner alerts
 
