@@ -30,6 +30,9 @@ export const PLAN_NAMES: Record<string, string> = {
   founding_monthly: 'Founding monthly',
   founding_annual: 'Founding annual',
   standard_monthly: 'Standard monthly',
+  page: 'Page Teardown',
+  social: 'Social Teardown',
+  all_access: 'All-access',
   unknown: 'Unknown price',
 };
 
@@ -41,11 +44,14 @@ export const PLAN_MONTHLY: Record<string, number> = {
   unknown: 0,
 };
 
+/** Plans that open this site. The database decides access (public.plans); this only drives what the dashboards show. */
+export const INBOX_ACCESS_PLANS = ['founding_monthly', 'founding_annual', 'standard_monthly', 'all_access'];
+
 const LIVE = new Set(['active', 'trialing', 'past_due']);
 
 export const isPaying = (m: MemberRow) => !!m.status && LIVE.has(m.status);
 export const hasComp = (m: MemberRow) => !!m.comp_reason;
-export const memberHasAccess = (m: MemberRow) => isPaying(m) || hasComp(m) || m.is_admin;
+export const memberHasAccess = (m: MemberRow) => (isPaying(m) && INBOX_ACCESS_PLANS.includes(m.plan ?? '')) || hasComp(m) || m.is_admin;
 
 export function planLabel(m: MemberRow): string {
   if (m.plan) return PLAN_NAMES[m.plan] ?? m.plan;

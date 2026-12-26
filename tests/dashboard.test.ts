@@ -181,6 +181,13 @@ describe('admin data', () => {
     expect(o.comps).toBe(1);
   });
 
+  it('counts access to Inbox only for plans that include it', () => {
+    const active = { ...base, user_id: 'u7', status: 'active' };
+    expect(memberHasAccess({ ...active, plan: 'all_access' })).toBe(true);
+    expect(memberHasAccess({ ...active, plan: 'social' })).toBe(false);
+    expect(memberHasAccess({ ...active, plan: 'unknown' })).toBe(false);
+  });
+
   it('flags past due first, then unlinked purchases, then cancellations', () => {
     expect(issueOf(rows[1]!)?.label).toBe('Past due');
     expect(issueOf(rows[2]!)?.label).toBe('No login yet');

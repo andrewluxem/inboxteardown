@@ -36,7 +36,7 @@ const noAccess = Astro.url.searchParams.get('reason') === 'no-access' && Astro.l
     <h1 class="display">Sign in</h1>
     {noAccess ? (
       <div class="card notice" role="status">
-        <p>You're signed in as <strong>{Astro.locals.member!.email}</strong>, but this account has no active membership.</p>
+        <p>You're signed in as <strong>{Astro.locals.member!.email}</strong>, but this account has no active Inbox Teardown membership.</p>
         <p class="small">If you paid with a different email, write to <a href="mailto:support@inboxteardown.com">support@inboxteardown.com</a> and we'll link it.</p>
         <form method="post" action="/logout/"><button class="btn btn--ghost" type="submit">Sign out</button></form>
       </div>

@@ -15,6 +15,7 @@ one email it does send is an owner alert to Andrew (see below).
 | --- | --- |
 | `migrations/20261215010000_subscriptions.sql` | `subscriptions` and `stripe_events`, RLS on, no anon/authenticated access |
 | `migrations/20261219010000_owner_alerts.sql` | `owner_alerts`: one row per Stripe event an owner alert was claimed for |
+| `migrations/20261226210000_site_access.sql` | `plans` (the sites each plan opens), `price_plans`, sites on comps, `has_access(site)` |
 | `functions/inboxteardown-stripe-webhook/` | Edge function: verifies the Stripe signature, fetches the subscription, upserts the row |
 
 Pure helpers live in `lib.ts` and `alerts.ts` and are tested by `tests/stripe-webhook.test.ts`.
@@ -38,6 +39,33 @@ Backfill: Stripe showed no founding sales as of 2026-12-11, so there is nothing 
 backfill. If any sale lands before the endpoint exists, resend its
 `customer.subscription.created` event from the Stripe dashboard and the function
 records it.
+
+## Which sites a member can open
+
+Page Teardown and Social Teardown members will use this project too. Each row in
+`public.plans` lists the sites a plan opens, and each site asks
+`has_access('inbox')`, `has_access('page')` or `has_access('social')` for the
+signed-in user. `has_access()` with no argument means Inbox. Every membership is
+one Stripe price on one subscription, so moving someone to all-access means
+changing the price on their subscription, and the webhook updates their plan.
+
+Inbox's own prices stay in the function's secrets. For any other price, add a row:
+
+```sql
+insert into public.price_plans (price_id, plan) values ('price_...', 'social');
+```
+
+A price in neither place is recorded as `unknown` and opens nothing. After adding
+a missing one, resend the subscription's event from Stripe. A plan with its own
+name (a founding or annual variant, for example) needs a row in `plans` first.
+
+Rollout order: apply the migration, then deploy the function. `price_plans` is
+only read for prices outside the secrets.
+
+A free membership opens Inbox unless its `comps.sites` says otherwise.
+
+`supabase-members/tests/site-access.sql` checks all of this against a throwaway Postgres; the
+command is at the top of the file. It isn't part of CI.
 
 ## Owner alerts
 

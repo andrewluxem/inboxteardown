@@ -1,11 +1,11 @@
 ---
 import DashLayout from '../DashLayout.astro';
-import { PLAN_NAMES, day } from '../admin-data';
+import { INBOX_ACCESS_PLANS, PLAN_NAMES, day } from '../admin-data';
 
 const member = Astro.locals.member!;
 const supabase = Astro.locals.supabase!;
 const [{ data: subs }, { data: comps }] = await Promise.all([
-  supabase.from('subscriptions').select('plan, status, current_period_end, cancel_at_period_end').eq('user_id', member.id).order('created_at', { ascending: false }).limit(1),
+  supabase.from('subscriptions').select('plan, status, current_period_end, cancel_at_period_end').eq('user_id', member.id).in('plan', INBOX_ACCESS_PLANS).order('created_at', { ascending: false }).limit(1),
   supabase.from('comps').select('reason, expires_at').eq('user_id', member.id).order('created_at', { ascending: false }).limit(1),
 ]);
 const sub = subs?.[0];
