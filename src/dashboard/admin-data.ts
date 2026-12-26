@@ -1,6 +1,7 @@
 // Real admin data from the inboxteardown-members project, read with the
 // signed-in admin's own session through admin_members() and row security.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { PRODUCT } from '../lib/members';
 
 export interface MemberRow {
   user_id: string | null;
@@ -17,6 +18,8 @@ export interface MemberRow {
   comp_reason: string | null;
   comp_expires_at: string | null;
   is_admin: boolean;
+  /** Products this login can open today; empty for a purchase with no login. */
+  products: string[];
 }
 
 export interface EventRow {
@@ -30,6 +33,7 @@ export const PLAN_NAMES: Record<string, string> = {
   founding_monthly: 'Founding monthly',
   founding_annual: 'Founding annual',
   standard_monthly: 'Standard monthly',
+  teardown_monthly: 'Teardown membership',
   unknown: 'Unknown price',
 };
 
@@ -45,7 +49,11 @@ const LIVE = new Set(['active', 'trialing', 'past_due']);
 
 export const isPaying = (m: MemberRow) => !!m.status && LIVE.has(m.status);
 export const hasComp = (m: MemberRow) => !!m.comp_reason;
-export const memberHasAccess = (m: MemberRow) => isPaying(m) || hasComp(m) || m.is_admin;
+/** Can open Inbox Teardown today. */
+export const memberHasAccess = (m: MemberRow) => m.is_admin || m.products.includes(PRODUCT);
+
+const PRODUCT_NAMES: Record<string, string> = { inbox: 'Inbox', page: 'Page', social: 'Social' };
+export const productsLabel = (m: MemberRow) => m.products.map((p) => PRODUCT_NAMES[p] ?? p).join(', ') || 'None';
 
 export function planLabel(m: MemberRow): string {
   if (m.plan) return PLAN_NAMES[m.plan] ?? m.plan;
@@ -63,6 +71,8 @@ export interface Issue {
 export function issueOf(m: MemberRow): Issue | null {
   if (m.status === 'past_due') return { label: 'Past due', tone: 'bad' };
   if (m.status === 'unpaid' || m.status === 'incomplete') return { label: m.status, tone: 'bad' };
+  // A live subscription on a price the webhook doesn't know opens nothing.
+  if (m.plan === 'unknown' && isPaying(m)) return { label: 'Unknown price', tone: 'bad' };
   if (m.stripe_subscription_id && !m.user_id) return { label: 'No login yet', tone: 'warn' };
   if (m.cancel_at_period_end && isPaying(m)) return { label: 'Canceling', tone: 'warn' };
   return null;

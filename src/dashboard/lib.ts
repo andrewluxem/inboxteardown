@@ -1,36 +1,17 @@
-// Pure data for the dashboard prototype (src/dashboard/). Nothing here knows
-// about logins: the prototype uses one fixed sample member and sample admin
-// data, so every screen can be reviewed on a preview deploy before auth exists.
+// Pure data for the dashboards (src/dashboard/). Nothing here knows about
+// logins or the database: saved watchlists are read in watchlist.ts.
 import { TOTAL_MAX } from '../config/rubric';
 import type { IndustryKey } from '../config/industries';
 import type { FlatEmail } from '../lib/brands';
 import { addDays } from '../lib/dates';
 import { average, score, type Scored } from '../lib/scoring';
 
+/** Brands per watchlist. The database enforces it too: watchlist_cap() in supabase-members/migrations/. */
 export const WATCHLIST_CAP = 5;
 
 /** Newest first by send time. */
 export function newestFirst<T extends { sent_at: Date }>(a: T, b: T): number {
   return b.sent_at.getTime() - a.sent_at.getTime();
-}
-
-/**
- * The sample member's watchlist: the 5 brands with the most sends in the
- * industry that has the most brands, so the feed is busy and the brands
- * compete with each other, as a real member's would.
- */
-export function sampleWatchlist(all: FlatEmail[]): string[] {
-  const brandsBy = new Map<IndustryKey, Map<string, number>>();
-  for (const e of all) {
-    const m = brandsBy.get(e.industry) ?? new Map<string, number>();
-    m.set(e.brand_slug, (m.get(e.brand_slug) ?? 0) + 1);
-    brandsBy.set(e.industry, m);
-  }
-  const [, counts] = [...brandsBy.entries()].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]))[0]!;
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, WATCHLIST_CAP)
-    .map(([slug]) => slug);
 }
 
 export interface FeedDay {
@@ -130,20 +111,4 @@ export function trendGeometry(trend: WeekPoint[], width = 640, height = 160, pad
   const points = trend.map((p, i) => ({ ...p, x: trend.length > 1 ? pad + i * step : width / 2, y: yFor(p.avg) }));
   const path = points.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
   return { width, height, points, path, yFor };
-}
-
-/**
- * Brands for the sample admin data: the sample member's watchlist first, then
- * every other brand by number of sends. Sample members' `watch` indexes point
- * into this list, so member m1's watchlist is the one the member view shows.
- */
-export function sampleBrandPool(all: FlatEmail[]): string[] {
-  const first = sampleWatchlist(all);
-  const counts = new Map<string, number>();
-  for (const e of all) counts.set(e.brand_slug, (counts.get(e.brand_slug) ?? 0) + 1);
-  const rest = [...counts.entries()]
-    .filter(([slug]) => !first.includes(slug))
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([slug]) => slug);
-  return [...first, ...rest];
 }

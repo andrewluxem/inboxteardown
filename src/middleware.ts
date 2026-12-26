@@ -4,7 +4,7 @@
 // (src/integrations/dashboard-preview.ts).
 import type { APIContext } from 'astro';
 import { defineMiddleware } from 'astro:middleware';
-import { areaOf, decide, membersClient, membersConfig } from './lib/members';
+import { areaOf, decide, loadMember, membersClient, membersConfig } from './lib/members';
 import { reportError } from './lib/monitoring';
 
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -37,14 +37,7 @@ async function gate(
   const supabase = membersClient(config, context.request, context.cookies);
   context.locals.supabase = supabase;
 
-  // getUser() checks the session with Supabase Auth on every request, so a
-  // revoked or expired session can't be replayed from a cookie.
-  const { data } = await supabase.auth.getUser();
-  let member: App.Locals['member'] = null;
-  if (data.user) {
-    const [admin, access] = await Promise.all([supabase.rpc('is_admin'), supabase.rpc('has_access')]);
-    member = { id: data.user.id, email: data.user.email ?? '', isAdmin: admin.data === true, hasAccess: access.data === true };
-  }
+  const member = await loadMember(supabase);
   context.locals.member = member;
 
   const gate = decide(area, path, member);

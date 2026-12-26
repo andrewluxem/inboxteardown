@@ -3,11 +3,12 @@ import DashLayout from '../DashLayout.astro';
 import { INDUSTRY_KEYS, industryLabel } from '../../config/industries';
 import { getAllEmails, getWindowEnd } from '../../lib/content';
 import { brandSlugs } from '../../lib/brands';
-import { brandHistory, sampleWatchlist } from '../lib';
+import { brandHistory } from '../lib';
+import { loadWatchlist } from '../watchlist';
 
 const all = await getAllEmails();
 const end = await getWindowEnd();
-const watched = new Set(sampleWatchlist(all));
+const watched = new Set(await loadWatchlist(Astro.locals.supabase!, Astro.locals.member!.id));
 const histories = brandSlugs(all).map((slug) => brandHistory(all, slug, end)!);
 const groups = INDUSTRY_KEYS.map((k) => ({ k, brands: histories.filter((b) => b.industry === k).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.brands.length);
 ---

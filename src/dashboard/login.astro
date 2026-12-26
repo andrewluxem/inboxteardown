@@ -3,7 +3,7 @@
 // origin check rejects cross-site posts. Accounts are created by us (paid or
 // comped), so there is no sign-up form here.
 import Base from '../layouts/Base.astro';
-import { safeNext } from '../lib/members';
+import { isAuthOutage, safeNext } from '../lib/members';
 
 const supabase = Astro.locals.supabase!;
 const next = safeNext(Astro.url.searchParams.get('next'));
@@ -20,7 +20,9 @@ if (Astro.request.method === 'POST') {
   } else {
     const { error: err } = await supabase.auth.signInWithPassword({ email, password });
     if (!err) return Astro.redirect(to, 303);
-    // One message for every failure, so the form doesn't reveal which emails have accounts.
+    // Sign-in being down is not a wrong password: let the middleware report it and show an error.
+    if (isAuthOutage(err)) throw err;
+    // One message for every other failure, so the form doesn't reveal which emails have accounts.
     error = 'That email and password didn’t match an account.';
     Astro.response.status = 401;
   }

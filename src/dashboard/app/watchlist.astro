@@ -1,47 +1,90 @@
 ---
+// Manage watchlist: plain form posts, no JavaScript. Astro's origin check
+// rejects cross-site posts, and the database enforces whose list it is and
+// the 5-brand cap. The brand page posts here too (from=brand).
 import DashLayout from '../DashLayout.astro';
-import { getAllEmails, getWindowEnd } from '../../lib/content';
-import { brandSlugs } from '../../lib/brands';
-import { brandHistory, sampleWatchlist, WATCHLIST_CAP } from '../lib';
+import { getAllEmails, getTrackedBrands, getWindowEnd } from '../../lib/content';
+import { brandHistory, WATCHLIST_CAP } from '../lib';
+import { addBrand, loadWatchlist, removeBrand } from '../watchlist';
+
+const supabase = Astro.locals.supabase!;
+const member = Astro.locals.member!;
+const tracked = await getTrackedBrands();
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const slug = String(form.get('brand') ?? '');
+  const action = form.get('action');
+  let result = 'unknown';
+  if (action === 'remove') {
+    await removeBrand(supabase, member.id, slug);
+    result = 'removed';
+  } else if (action === 'add' && tracked.some((b) => b.slug === slug)) {
+    result = await addBrand(supabase, slug);
+  }
+  const done = result === 'added' || result === 'removed';
+  return Astro.redirect(done && form.get('from') === 'brand' && /^[a-z0-9-]+$/.test(slug) ? `/app/brand/${slug}/` : `/app/watchlist/?result=${result}`, 303);
+}
 
 const all = await getAllEmails();
 const end = await getWindowEnd();
-const watched = sampleWatchlist(all);
-const watchedSet = new Set(watched);
-const mine = watched.map((slug) => brandHistory(all, slug, end)!);
-const others = brandSlugs(all).filter((s) => !watchedSet.has(s)).map((slug) => brandHistory(all, slug, end)!).sort((a, b) => a.name.localeCompare(b.name));
+const watched = await loadWatchlist(supabase, member.id);
+const mine = watched.map((slug) => ({ slug, history: brandHistory(all, slug, end) }));
+const others = tracked.filter((b) => !watched.includes(b.slug));
+const full = watched.length >= WATCHLIST_CAP;
+const message = {
+  added: 'Saved. The brand is on your watchlist.',
+  removed: 'Removed from your watchlist.',
+  full: `Your list already has ${WATCHLIST_CAP} brands. Remove one to add another.`,
+  unknown: 'Pick a brand from the list to add it.',
+}[Astro.url.searchParams.get('result') ?? ''];
 ---
 <DashLayout title="Manage watchlist" area="app">
   <p class="eyebrow">Manage watchlist</p>
-  <h1 class="display">{mine.length} of {WATCHLIST_CAP} brands</h1>
-  <p class="lede">Pick up to {WATCHLIST_CAP} of the brands Inbox Teardown scores. Prototype: the buttons show the layout and don't save.</p>
+  <h1 class="display">{watched.length} of {WATCHLIST_CAP} brands</h1>
+  <p class="lede">Pick up to {WATCHLIST_CAP} of the brands Inbox Teardown scores. Changes save right away.</p>
+  {message && <p class="form-status" role="status">{message}</p>}
 
   <section class="section" aria-labelledby="mine-h">
     <h2 id="mine-h" class="eyebrow">Watching</h2>
-    <ul class="card list">
-      {mine.map((b) => (
-        <li><a href={`/app/brand/${b.slug}/`}>{b.name}</a><span class="mono muted">{b.sendsPerWeek.toFixed(1)} sends/wk</span><button class="btn btn--ghost" type="button" disabled>Remove</button></li>
-      ))}
-    </ul>
+    {mine.length ? (
+      <ul class="card list">
+        {mine.map(({ slug, history }) => (
+          <li>
+            {history ? <a href={`/app/brand/${slug}/`}>{history.name}</a> : <span>{slug}</span>}
+            <span class="mono muted">{history ? `${history.sendsPerWeek.toFixed(1)} sends/wk` : 'No longer tracked'}</span>
+            <form method="post" action="/app/watchlist/">
+              <input type="hidden" name="brand" value={slug} />
+              <button class="btn btn--ghost" type="submit" name="action" value="remove" aria-label={`Remove ${history?.name ?? slug}`}>Remove</button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="muted">No brands yet. Add your first one below.</p>}
   </section>
 
   <section class="section" aria-labelledby="add-h">
     <h2 id="add-h" class="eyebrow">Add a brand</h2>
-    <form class="card add" action="#" method="get">
-      <label for="brand">Brand</label>
-      <select id="brand" name="brand" disabled>
-        {others.map((b) => <option value={b.slug}>{b.name}</option>)}
-      </select>
-      <button class="btn btn--accent" type="button" disabled>Add</button>
-      <p class="muted small">Your list is full. Remove a brand to add another. Only brands on the scoreboard can be watched.</p>
-    </form>
+    {full ? (
+      <p class="card">Your list is full. Remove a brand to add another.</p>
+    ) : (
+      <form class="card add" method="post" action="/app/watchlist/">
+        <label for="brand">Brand</label>
+        <select id="brand" name="brand" required>
+          <option value="">Choose a brand</option>
+          {others.map((b) => <option value={b.slug}>{b.name}</option>)}
+        </select>
+        <button class="btn btn--accent" type="submit" name="action" value="add">Add</button>
+        <p class="muted small">Only brands with a scored email in the last 30 days can be added.</p>
+      </form>
+    )}
   </section>
 
   <section class="section" aria-labelledby="alerts-h">
-    <h2 id="alerts-h" class="eyebrow">Emails we send you</h2>
-    <div class="card toggles">
-      <label><input type="checkbox" checked disabled /> <strong>Next-morning alert.</strong> When a watched brand sends, you get one email the next morning listing each send with its score.</label>
-      <label><input type="checkbox" checked disabled /> <strong>Monday digest.</strong> Every email your brands sent in the prior 7 days, with best and worst scores.</label>
+    <h2 id="alerts-h" class="eyebrow">Emails, not sending yet</h2>
+    <div class="card emails">
+      <p><strong>Next-morning alert.</strong> When a watched brand sends, one email the next morning listing each send with its score.</p>
+      <p><strong>Monday digest.</strong> Every email your brands sent in the prior 7 days, with best and worst scores.</p>
     </div>
   </section>
 </DashLayout>
@@ -51,12 +94,12 @@ const others = brandSlugs(all).filter((s) => !watchedSet.has(s)).map((slug) => b
   .list li { display: grid; grid-template-columns: 1fr auto auto; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--rule); }
   .list li:first-child { border-top: 0; }
   .list a { color: var(--ink); font-weight: 600; }
+  .list form { margin: 0; }
   .list .mono { font-size: var(--eyebrow); }
   .add { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .add select { min-height: var(--touch); min-width: 240px; }
   .add p { flex-basis: 100%; margin: 0; }
   .small { font-size: var(--text-sm); }
-  .toggles { display: grid; gap: 16px; }
-  .toggles label { display: flex; gap: 10px; align-items: flex-start; }
-  .toggles input { margin-top: 5px; }
+  .emails p { margin: 0; }
+  .emails p + p { margin-top: 12px; }
 </style>
