@@ -14,6 +14,9 @@ one email it does send is an owner alert to Andrew (see below).
 | Path | What |
 | --- | --- |
 | `migrations/20261215010000_subscriptions.sql` | `subscriptions` and `stripe_events`, RLS on, no anon/authenticated access |
+| `migrations/20261216010000_member_access.sql` | `admins`, `comps`, the access functions and member read policies |
+| `migrations/20261226010000_product_access.sql` | Per-product access: `plan_products`, `comps.products`, `has_access(product)` |
+| `migrations/20261226020000_watchlists.sql` | `watchlist_brands`: saved brands, 5 per login, own rows only |
 | `migrations/20261219010000_owner_alerts.sql` | `owner_alerts`: one row per Stripe event an owner alert was claimed for |
 | `functions/inboxteardown-stripe-webhook/` | Edge function: verifies the Stripe signature, fetches the subscription, upserts the row |
 
@@ -38,6 +41,22 @@ Backfill: Stripe showed no founding sales as of 2026-12-11, so there is nothing 
 backfill. If any sale lands before the endpoint exists, resend its
 `customer.subscription.created` event from the Stripe dashboard and the function
 records it.
+
+## Access by product
+
+Inbox, Page and Social Teardown share this project. Each site calls
+`has_access('<product>')` with its own product (`inbox`, `page` or `social`).
+
+- `plan_products` says what each plan opens. A plan with no row, including
+  `unknown`, opens nothing.
+- Founding plans open Inbox only.
+- A comp opens the products it lists, Inbox by default:
+  `insert into public.comps (user_id, reason, products, expires_at) values ('<user id>', 'Alpha tester', '{inbox}', '2027-02-28');`
+- `teardown_monthly` is reserved for the planned membership. The webhook doesn't map a
+  price to it yet, so don't sell it until that ships.
+
+Apply new migrations one at a time from this repo. The live migration versions differ
+from these file names, so `supabase db push` would try to run old ones again.
 
 ## Owner alerts
 

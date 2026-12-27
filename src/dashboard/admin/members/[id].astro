@@ -1,7 +1,7 @@
 ---
 import DashLayout from '../../DashLayout.astro';
 import { money } from '../../admin-sample';
-import { PLAN_MONTHLY, day, issueOf, loadEvents, loadMembers, memberHasAccess, planLabel, rowId, when } from '../../admin-data';
+import { PLAN_MONTHLY, day, issueOf, loadEvents, loadMembers, memberHasAccess, planLabel, productsLabel, rowId, when } from '../../admin-data';
 
 const supabase = Astro.locals.supabase!;
 const rows = await loadMembers(supabase);
@@ -20,6 +20,7 @@ const stripeUrl = m.stripe_customer_id ? `https://dashboard.stripe.com/customers
   <dl class="dash-tiles">
     <div class="stat card"><dt class="eyebrow">Plan</dt><dd>{planLabel(m)}</dd>{m.plan && <span class="hint">{money(PLAN_MONTHLY[m.plan] ?? 0)}/mo</span>}</div>
     <div class="stat card"><dt class="eyebrow">Status</dt><dd>{m.status ?? '–'}</dd><span class="hint">{memberHasAccess(m) ? 'Has access' : 'No access'}</span></div>
+    <div class="stat card"><dt class="eyebrow">Products</dt><dd>{productsLabel(m)}</dd></div>
     <div class="stat card"><dt class="eyebrow">{m.cancel_at_period_end ? 'Access ends' : 'Renews'}</dt><dd>{day(m.current_period_end)}</dd></div>
     <div class="stat card"><dt class="eyebrow">Comp</dt><dd>{m.comp_reason ?? 'None'}</dd>{m.comp_reason && <span class="hint">{m.comp_expires_at ? `Until ${day(m.comp_expires_at)}` : 'No end date'}</span>}</div>
     <div class="stat card"><dt class="eyebrow">Login</dt><dd>{m.user_id ? 'Linked' : 'Not linked'}</dd><span class="hint">{m.user_id ? `Last sign-in ${when(m.last_sign_in_at)}` : 'Paid, no account yet'}</span></div>

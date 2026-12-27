@@ -5,13 +5,15 @@ import { TOTAL_MAX } from '../../config/rubric';
 import { getAllEmails, getWindowEnd } from '../../lib/content';
 import { formatLong, formatShort } from '../../lib/dates';
 import { average } from '../../lib/scoring';
-import { brandHistory, sampleWatchlist, watchlistFeed } from '../lib';
+import { brandHistory, watchlistFeed, WATCHLIST_CAP, type BrandHistory } from '../lib';
+import { loadWatchlist } from '../watchlist';
 
 const all = await getAllEmails();
 const end = await getWindowEnd();
-const watched = sampleWatchlist(all);
+const watched = await loadWatchlist(Astro.locals.supabase!, Astro.locals.member!.id);
 const feed = watchlistFeed(all, watched, end, 14);
-const brands = watched.map((slug) => brandHistory(all, slug, end)!);
+// A saved brand can leave the scoreboard later; it has no history to show.
+const brands = watched.map((slug) => brandHistory(all, slug, end)).filter((b): b is BrandHistory => !!b);
 const lastWeek = feed.filter((d) => d.date > formatIsoMinus(end, 7)).flatMap((d) => d.sends);
 const latestDay = feed[0];
 
@@ -24,8 +26,16 @@ function formatIsoMinus(iso: string, n: number): string {
 <DashLayout title="Your watchlist" area="app">
   <header class="head">
     <p class="eyebrow">Watchlist feed · through {formatLong(end)}</p>
-    <h1 class="display">Your 5 brands, every send</h1>
+    <h1 class="display">{brands.length === 0 ? 'Pick your brands' : brands.length === 1 ? 'Your brand, every send' : `Your ${brands.length} brands, every send`}</h1>
   </header>
+
+  {brands.length === 0 ? (
+    <div class="card first-run">
+      <p>Choose up to {WATCHLIST_CAP} brands to follow. Every email we've scored from them shows up here, starting with the last 14 days.</p>
+      <p><a class="btn btn--accent" href="/app/watchlist/">Choose brands</a></p>
+      <p class="muted small">Not sure yet? Browse <a href="/app/brands/">every brand we track</a>.</p>
+    </div>
+  ) : (<>
 
   <dl class="stats tiles">
     <div class="stat card"><dt class="eyebrow">Sends, last 7 days</dt><dd class="value num">{lastWeek.length}</dd></div>
@@ -56,10 +66,13 @@ function formatIsoMinus(iso: string, n: number): string {
       </div>
     )) : <p class="muted">None of your brands sent in the last 14 days.</p>}
   </section>
+  </>)}
 </DashLayout>
 
 <style>
   .head h1 { margin: 4px 0 24px; }
+  .first-run { display: grid; gap: 16px; max-width: 60ch; }
+  .first-run p { margin: 0; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
   .tiles .value { font-size: 2rem; font-weight: 600; margin: 4px 0 0; }
   .tiles small { font-size: 1rem; color: var(--muted); }

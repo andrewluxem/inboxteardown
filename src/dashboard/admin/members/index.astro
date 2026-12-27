@@ -1,6 +1,6 @@
 ---
 import DashLayout from '../../DashLayout.astro';
-import { day, issueOf, loadMembers, memberHasAccess, planLabel, rowId } from '../../admin-data';
+import { day, issueOf, loadMembers, memberHasAccess, planLabel, productsLabel, rowId } from '../../admin-data';
 
 const rows = await loadMembers(Astro.locals.supabase!);
 ---
@@ -11,7 +11,7 @@ const rows = await loadMembers(Astro.locals.supabase!);
   {rows.length ? (
     <div class="card dash-tbl-wrap">
       <table class="dash-tbl">
-        <thead><tr><th scope="col">Member</th><th scope="col">Plan</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col">Renews</th><th scope="col">Last sign-in</th></tr></thead>
+        <thead><tr><th scope="col">Member</th><th scope="col">Plan</th><th scope="col">Products</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col">Renews</th><th scope="col">Last sign-in</th></tr></thead>
         <tbody>
           {rows.map((m) => {
             const issue = issueOf(m);
@@ -19,6 +19,7 @@ const rows = await loadMembers(Astro.locals.supabase!);
               <tr>
                 <td><a href={`/admin/members/${rowId(m)}/`}>{m.email ?? rowId(m)}</a>{m.is_admin && <><br /><span class="note">admin</span></>}</td>
                 <td>{planLabel(m)}</td>
+                <td>{productsLabel(m)}</td>
                 <td>{issue ? <span class={`status status-${issue.tone}`}>{issue.label}</span> : <span class="status status-ok">{m.status ?? (memberHasAccess(m) ? 'access' : 'no access')}</span>}</td>
                 <td class="mono">{day(m.subscribed_at ?? m.signed_up_at)}</td>
                 <td class="mono">{m.cancel_at_period_end ? `ends ${day(m.current_period_end)}` : day(m.current_period_end ?? m.comp_expires_at)}</td>

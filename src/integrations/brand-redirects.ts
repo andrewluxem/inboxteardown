@@ -14,6 +14,7 @@ import {
   planRedirects,
   readBoards,
   readRedirectMap,
+  variantRedirects,
   vercelRedirectRoutes,
   type RedirectPlan,
 } from '../lib/redirects';
@@ -28,7 +29,7 @@ export function brandRedirects(): AstroIntegration {
         root = config.root;
         const path = (p: string) => fileURLToPath(new URL(p, root));
         const built = builtPagePaths(readBoards(path('./src/content/scoreboard/')));
-        plan = planRedirects(readRedirectMap(path('./src/data/brand-redirects.json')), built);
+        plan = planRedirects([...readRedirectMap(path('./src/data/brand-redirects.json')), ...variantRedirects()], built);
         for (const line of describePlan(plan)) logger.info(line);
       },
       // Runs after the adapter's build:done (Astro puts the adapter first),
