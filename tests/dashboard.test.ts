@@ -4,7 +4,7 @@ import type { ScoreboardDay } from '../src/lib/schemas';
 import { brandHistory, watchlistFeed, weekOf } from '../src/dashboard/lib';
 import { addBrand, countBySlug, loadWatchlist } from '../src/dashboard/watchlist';
 import { planCard } from '../src/dashboard/account';
-import { DASHBOARD_ROUTES, dashboardPreviewEnabled, isDashboardPath } from '../src/integrations/dashboard-preview';
+import { DASHBOARD_ROUTES, dashboardRoutes, isDashboardPath } from '../src/integrations/dashboard-preview';
 import { dims, makeEmail } from './helpers';
 
 function board(date: string, sends: { slug: string; industry: 'food' | 'home'; at: string; score: number }[]): ScoreboardDay {
@@ -98,12 +98,26 @@ describe('account plan card', () => {
   });
 });
 
-describe('dashboard preview routes', () => {
-  it('turns on only for preview deploys or the explicit flag', () => {
-    expect(dashboardPreviewEnabled({ VERCEL_ENV: 'preview' })).toBe(true);
-    expect(dashboardPreviewEnabled({ DASHBOARD_PREVIEW: '1' })).toBe(true);
-    expect(dashboardPreviewEnabled({ VERCEL_ENV: 'production' })).toBe(false);
-    expect(dashboardPreviewEnabled({})).toBe(false);
+describe('dashboard routes', () => {
+  const members = { PUBLIC_MEMBERS_SUPABASE_URL: 'https://x.supabase.co', PUBLIC_MEMBERS_SUPABASE_KEY: 'k' };
+  const patterns = (env: Record<string, string>) => dashboardRoutes(env).map((r) => r.pattern);
+
+  it('has every page on previews and with the explicit flag', () => {
+    expect(dashboardRoutes({ VERCEL_ENV: 'preview' })).toEqual(DASHBOARD_ROUTES);
+    expect(dashboardRoutes({ DASHBOARD_PREVIEW: '1' })).toEqual(DASHBOARD_ROUTES);
+  });
+  it('has none in CI, or in production until both members settings are there', () => {
+    expect(patterns({})).toEqual([]);
+    expect(patterns(members)).toEqual([]);
+    expect(patterns({ VERCEL_ENV: 'production' })).toEqual([]);
+    expect(patterns({ VERCEL_ENV: 'production', PUBLIC_MEMBERS_SUPABASE_URL: 'https://x.supabase.co' })).toEqual([]);
+    expect(patterns({ VERCEL_ENV: 'production', ...members, PUBLIC_MEMBERS_SUPABASE_KEY: ' ' })).toEqual([]);
+  });
+  it('has the member and sign-in pages in production, never the admin ones', () => {
+    const live = patterns({ VERCEL_ENV: 'production', ...members });
+    expect(live).toEqual(expect.arrayContaining(['/app', '/app/watchlist', '/login', '/logout']));
+    expect(live.filter((p) => p.startsWith('/admin'))).toEqual([]);
+    expect(live).toHaveLength(DASHBOARD_ROUTES.filter((r) => !r.pattern.startsWith('/admin')).length);
   });
 
   it('keeps every route under /app/, /admin/ or sign-in', () => {
@@ -114,7 +128,8 @@ describe('dashboard preview routes', () => {
 });
 
 import { AuthApiError, AuthRetryableFetchError } from '@supabase/supabase-js';
-import { areaOf, decide, loadMember, membersConfig, safeNext } from '../src/lib/members';
+import { areaOf, decide, loadMember, safeNext } from '../src/lib/members';
+import { membersConfig } from '../src/lib/members-config';
 import { adminOverview, issueOf, memberHasAccess, rowId, type MemberRow } from '../src/dashboard/admin-data';
 
 describe('member gate', () => {

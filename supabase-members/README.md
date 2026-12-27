@@ -58,6 +58,27 @@ Inbox, Page and Social Teardown share this project. Each site calls
 Apply new migrations one at a time from this repo. The live migration versions differ
 from these file names, so `supabase db push` would try to run old ones again.
 
+## Member pages on the live site
+
+Vercel previews always have the member pages. Production has `/login/` and `/app/`, never
+`/admin/`, once `PUBLIC_MEMBERS_SUPABASE_URL` and `PUBLIC_MEMBERS_SUPABASE_KEY` are set for
+Production in Vercel (same values as Preview) and the site is redeployed. Before that:
+
+1. In Supabase Auth, turn public sign-ups off.
+2. Check that the updated privacy page is live.
+
+To take the pages down, remove either setting from Production and redeploy.
+
+### Add a tester
+
+1. Supabase > Authentication > Users > Add user, with their email, a strong password and
+   Auto Confirm on.
+2. Give them access with an end date:
+   `insert into public.comps (user_id, reason, products, expires_at) select id, 'Alpha tester', '{inbox}', '2027-02-28' from auth.users where email = 'tester@example.com';`
+3. Send them the address and password separately. They can't change the password themselves yet.
+
+To end access early, delete their `comps` row. To delete the account and its watchlist, delete the user.
+
 ## Owner alerts
 
 The webhook emails the owner, through Resend, for four events:
