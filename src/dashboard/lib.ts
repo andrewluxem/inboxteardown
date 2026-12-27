@@ -2,7 +2,7 @@
 // logins or the database: saved watchlists are read in watchlist.ts.
 import { TOTAL_MAX } from '../config/rubric';
 import type { IndustryKey } from '../config/industries';
-import type { FlatEmail } from '../lib/brands';
+import { FREE_WINDOW_DAYS, type FlatEmail } from '../lib/brands';
 import { addDays } from '../lib/dates';
 import { average, score, type Scored } from '../lib/scoring';
 
@@ -63,7 +63,10 @@ export interface BrandHistory {
   avgAll: number;
   avg30: number | null;
   avg90: number | null;
+  /** Sends per 7 days, over trackedDays. */
   sendsPerWeek: number;
+  /** Days from the first tracked send to the end of the window. */
+  trackedDays: number;
   capped: number;
   trend: WeekPoint[];
 }
@@ -79,7 +82,7 @@ export function brandHistory(all: FlatEmail[], slug: string, end: string): Brand
     const totals = sends.filter((s) => s.email.sendDate >= start).map((s) => s.total);
     return totals.length ? average(totals) : null;
   };
-  const spanDays = Math.max(1, Math.round((Date.parse(`${end}T12:00:00Z`) - Date.parse(`${since}T12:00:00Z`)) / 86_400_000) + 1);
+  const trackedDays = Math.max(1, Math.round((Date.parse(`${end}T12:00:00Z`) - Date.parse(`${since}T12:00:00Z`)) / 86_400_000) + 1);
   return {
     slug,
     name: mine[0]!.brand,
@@ -89,10 +92,17 @@ export function brandHistory(all: FlatEmail[], slug: string, end: string): Brand
     avgAll: average(sends.map((s) => s.total)),
     avg30: windowAvg(30),
     avg90: windowAvg(90),
-    sendsPerWeek: (sends.length / spanDays) * 7,
+    sendsPerWeek: (sends.length / trackedDays) * 7,
+    trackedDays,
     capped: sends.filter((s) => s.capped).length,
     trend: weeklyTrend(mine),
   };
+}
+
+/** "over 11 days" for a brand tracked too briefly for its weekly rate to stand alone, as on the public brand pages. */
+export function rateSpan(h: Pick<BrandHistory, 'trackedDays'>): string {
+  if (h.trackedDays >= FREE_WINDOW_DAYS) return '';
+  return `over ${h.trackedDays} ${h.trackedDays === 1 ? 'day' : 'days'}`;
 }
 
 export interface TrendGeometry {

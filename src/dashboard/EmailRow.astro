@@ -1,6 +1,6 @@
 ---
 import ScoreBadge from '../components/ScoreBadge.astro';
-import { DIMENSIONS } from '../config/rubric';
+import { BANDS, DIMENSIONS } from '../config/rubric';
 import type { FlatEmail } from '../lib/brands';
 import { formatShort, formatTimeMT } from '../lib/dates';
 import { cappingDimension, lowestDimension, type Scored } from '../lib/scoring';
@@ -17,7 +17,10 @@ const low = lowestDimension(e);
 const kind = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Transactional' }[e.kind];
 ---
 <li class="erow">
-  <ScoreBadge total={s.total} band={s.band} />
+  <div class="erow-score">
+    <ScoreBadge total={s.total} band={s.band} />
+    <span class="erow-band mono" aria-hidden="true">{BANDS[s.band].label}</span>
+  </div>
   <div class="erow-main">
     <p class="erow-meta mono">
       {showBrand && <a class="erow-brand" href={`/app/brand/${e.brand_slug}/`}>{e.brand}</a>}
@@ -31,6 +34,8 @@ const kind = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Transac
 <style>
   .erow { display: flex; gap: 16px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--rule); }
   .erow:first-child { border-top: 0; }
+  .erow-score { display: grid; gap: 4px; justify-items: center; min-width: 72px; }
+  .erow-band { font-size: var(--text-sm); color: var(--ink-2); }
   .erow-main { min-width: 0; }
   .erow-meta { margin: 0 0 2px; font-size: var(--eyebrow); text-transform: uppercase; letter-spacing: var(--tracking); color: var(--muted); }
   .erow-brand { color: var(--ink); font-weight: 600; text-decoration: none; }

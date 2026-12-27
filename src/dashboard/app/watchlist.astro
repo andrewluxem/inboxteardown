@@ -4,7 +4,7 @@
 // the 5-brand cap. The brand page posts here too (from=brand).
 import DashLayout from '../DashLayout.astro';
 import { getAllEmails, getTrackedBrands, getWindowEnd } from '../../lib/content';
-import { brandHistory, WATCHLIST_CAP } from '../lib';
+import { brandHistory, rateSpan, WATCHLIST_CAP } from '../lib';
 import { addBrand, loadWatchlist, removeBrand } from '../watchlist';
 
 const supabase = Astro.locals.supabase!;
@@ -52,7 +52,7 @@ const message = {
         {mine.map(({ slug, history }) => (
           <li>
             {history ? <a href={`/app/brand/${slug}/`}>{history.name}</a> : <span>{slug}</span>}
-            <span class="mono muted">{history ? `${history.sendsPerWeek.toFixed(1)} sends/wk` : 'No longer tracked'}</span>
+            <span class="mono muted">{history ? `${history.sendsPerWeek.toFixed(1)} sends/wk ${rateSpan(history)}`.trim() : 'No longer tracked'}</span>
             <form method="post" action="/app/watchlist/">
               <input type="hidden" name="brand" value={slug} />
               <button class="btn btn--ghost" type="submit" name="action" value="remove" aria-label={`Remove ${history?.name ?? slug}`}>Remove</button>
