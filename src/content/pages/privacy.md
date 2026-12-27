@@ -63,4 +63,4 @@ Questions about this page: {contactEmail}.
 
 ## Effective date
 
-This policy takes effect on December 30, 2026.
+This policy takes effect on December 27, 2026.
