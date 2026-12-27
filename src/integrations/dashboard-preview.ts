@@ -1,14 +1,19 @@
-// Adds the member (/app/) and admin (/admin/) dashboard prototype pages, but
-// only on Vercel preview deploys or when DASHBOARD_PREVIEW=1. Production and
-// CI builds never contain them. The pages live in src/dashboard/, outside
-// src/pages/, so nothing routes to them unless this integration runs.
+// Adds the member (/app/), admin (/admin/) and sign-in pages. The pages live
+// in src/dashboard/, outside src/pages/, so nothing routes to them unless this
+// integration runs:
+//
+// - Vercel previews and DASHBOARD_PREVIEW=1 get every page.
+// - Production gets the member and sign-in pages only, and only while the
+//   members project's URL and key are set for Production in Vercel. Removing
+//   either one and redeploying takes the pages down. Admin stays on previews.
+// - CI builds never contain them.
 //
 // Every dashboard page renders on demand behind src/middleware.ts: /app/
-// needs a member (a live subscription or a comp that includes Inbox) and /admin/ needs an admin.
-// Sign-in and saved watchlists use the inboxteardown-members Supabase
-// project. Every page is noindex,
-// and the sitemap filter in astro.config.mjs drops /app/ and /admin/.
+// needs a member (a live subscription or a comp that includes Inbox) and
+// /admin/ needs an admin. Every page is noindex, no public page links to them,
+// and the sitemap filter in astro.config.mjs drops them.
 import type { AstroIntegration } from 'astro';
+import { membersConfig } from '../lib/members-config';
 
 export const DASHBOARD_ROUTES: { pattern: string; entrypoint: string }[] = [
   { pattern: '/app', entrypoint: './src/dashboard/app/index.astro' },
@@ -28,9 +33,14 @@ export const DASHBOARD_ROUTES: { pattern: string; entrypoint: string }[] = [
   { pattern: '/logout', entrypoint: './src/dashboard/logout.astro' },
 ];
 
-export function dashboardPreviewEnabled(env: Record<string, string | undefined> = process.env): boolean {
-  return env.VERCEL_ENV === 'preview' || env.DASHBOARD_PREVIEW === '1';
+/** The dashboard routes a build with this environment contains. */
+export function dashboardRoutes(env: Record<string, string | undefined> = process.env): typeof DASHBOARD_ROUTES {
+  if (env.VERCEL_ENV === 'preview' || env.DASHBOARD_PREVIEW === '1') return DASHBOARD_ROUTES;
+  if (env.VERCEL_ENV === 'production' && membersConfig(env)) return DASHBOARD_ROUTES.filter((r) => !isAdminPath(r.pattern));
+  return [];
 }
+
+const isAdminPath = (path: string) => /^\/admin(\/|$)/.test(path);
 
 export const isDashboardPath = (path: string) => /^\/(app|admin|login|logout)(\/|$)/.test(path);
 
@@ -38,10 +48,14 @@ export function dashboardPreview(): AstroIntegration {
   return {
     name: 'dashboard-preview',
     hooks: {
-      'astro:config:setup': ({ injectRoute, logger }) => {
-        if (!dashboardPreviewEnabled()) return;
-        for (const r of DASHBOARD_ROUTES) injectRoute({ ...r, prerender: false });
-        logger.info(`Dashboard prototype on: ${DASHBOARD_ROUTES.length} routes under /app/, /admin/, /login/ and /logout/, rendered on demand`);
+      'astro:config:setup': ({ injectRoute, updateConfig, logger }) => {
+        const routes = dashboardRoutes();
+        const admin = routes.some((r) => isAdminPath(r.pattern));
+        // DashLayout links to the admin pages only in builds that have them.
+        updateConfig({ vite: { define: { 'import.meta.env.DASHBOARD_ADMIN': JSON.stringify(admin) } } });
+        if (!routes.length) return;
+        for (const r of routes) injectRoute({ ...r, prerender: false });
+        logger.info(`Member dashboard on: ${routes.length} routes rendered on demand, admin pages ${admin ? 'included' : 'left out'}`);
       },
     },
   };

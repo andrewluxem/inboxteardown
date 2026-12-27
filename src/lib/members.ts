@@ -6,18 +6,7 @@
 import { createServerClient, parseCookieHeader } from '@supabase/ssr';
 import { isAuthRetryableFetchError, type AuthError, type SupabaseClient } from '@supabase/supabase-js';
 import type { AstroCookies } from 'astro';
-
-export interface MembersConfig {
-  url: string;
-  key: string;
-}
-
-/** The members project's URL and publishable key, or null when unset. */
-export function membersConfig(env: Record<string, string | undefined> = import.meta.env): MembersConfig | null {
-  const url = env.PUBLIC_MEMBERS_SUPABASE_URL;
-  const key = env.PUBLIC_MEMBERS_SUPABASE_KEY;
-  return url && key ? { url, key } : null;
-}
+import type { MembersConfig } from './members-config';
 
 /** A server client that reads and refreshes the session cookies for one request. */
 export function membersClient(config: MembersConfig, request: Request, cookies: AstroCookies): SupabaseClient {
