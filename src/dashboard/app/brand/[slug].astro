@@ -5,7 +5,7 @@ import { TOTAL_MAX } from '../../../config/rubric';
 import { industryLabel } from '../../../config/industries';
 import { getAllEmails, getTrackedBrands, getWindowEnd } from '../../../lib/content';
 import { formatMedium, formatShort } from '../../../lib/dates';
-import { brandHistory, trendGeometry, type BrandHistory } from '../../lib';
+import { brandHistory, rateSpan, trendGeometry, type BrandHistory } from '../../lib';
 import { loadWatchlist } from '../../watchlist';
 
 const all = await getAllEmails();
@@ -37,7 +37,7 @@ const grid = [10, 20, 30, 40];
     <div class="stat card"><dt class="eyebrow">Average, all time</dt><dd class="value num">{b.avgAll.toFixed(1)}<small>/{TOTAL_MAX}</small></dd></div>
     <div class="stat card"><dt class="eyebrow">Average, 30 days</dt><dd class="value num">{b.avg30 === null ? '–' : b.avg30.toFixed(1)}</dd></div>
     <div class="stat card"><dt class="eyebrow">Average, 90 days</dt><dd class="value num">{b.avg90 === null ? '–' : b.avg90.toFixed(1)}</dd></div>
-    <div class="stat card"><dt class="eyebrow">Sends per week</dt><dd class="value num">{b.sendsPerWeek.toFixed(1)}</dd></div>
+    <div class="stat card"><dt class="eyebrow">Sends per week</dt><dd class="value num">{b.sendsPerWeek.toFixed(1)}{rateSpan(b) && <small> {rateSpan(b)}</small>}</dd></div>
     <div class="stat card"><dt class="eyebrow">Capped</dt><dd class:list={['value', 'num', { accent: b.capped > 0 }]}>{b.capped}</dd></div>
   </dl>
 

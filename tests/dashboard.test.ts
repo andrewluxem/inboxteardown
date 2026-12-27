@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { flatten } from '../src/lib/brands';
 import type { ScoreboardDay } from '../src/lib/schemas';
-import { brandHistory, watchlistFeed, weekOf } from '../src/dashboard/lib';
+import { brandHistory, rateSpan, watchlistFeed, weekOf } from '../src/dashboard/lib';
 import { addBrand, countBySlug, loadWatchlist } from '../src/dashboard/watchlist';
 import { planCard } from '../src/dashboard/account';
 import { DASHBOARD_ROUTES, dashboardRoutes, isDashboardPath } from '../src/integrations/dashboard-preview';
@@ -46,6 +46,12 @@ describe('dashboard prototype data', () => {
     expect(h.trackedSince).toBe('2026-11-01');
     expect(h.avg30).not.toBeNull();
     expect(brandHistory(all, 'missing', end)).toBeUndefined();
+  });
+
+  it('says how many days a short weekly rate covers', () => {
+    expect(rateSpan({ trackedDays: 11 })).toBe('over 11 days');
+    expect(rateSpan({ trackedDays: 1 })).toBe('over 1 day');
+    expect(rateSpan({ trackedDays: 30 })).toBe('');
   });
 
   it('starts weeks on Monday', () => {
