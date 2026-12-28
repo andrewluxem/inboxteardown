@@ -2,12 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Scoreboard from '../components/Scoreboard.astro';
 import EmailMiniCard from '../components/EmailMiniCard.astro';
+import WatchlistRailCard from '../components/WatchlistRailCard.astro';
 import TeardownRailCard from '../components/TeardownRailCard.astro';
 import SignupCard from '../components/SignupCard.astro';
 import TrackerRailCard from '../components/TrackerRailCard.astro';
 import PileRailCard from '../components/PileRailCard.astro';
 import HowScoresCard from '../components/HowScoresCard.astro';
 import { TOTAL_MAX } from '../config/rubric';
+import { SITE } from '../config/site';
 import { getLatestDay, getTeardowns } from '../lib/content';
 import { addDays, formatLong, formatShort, formatTimeMT } from '../lib/dates';
 import { average, bestAndWorst, rank } from '../lib/scoring';
@@ -24,18 +26,19 @@ const teardown = (await getTeardowns())[0];
 const avg = average(ranked.map((s) => s.total));
 const fails = ranked.filter((s) => s.capped).length;
 
-// Board D scores the sends of D-1. When the next board is overdue (see
-// src/lib/freshness.ts), the script below swaps "yesterday" wording for
-// the day this board covers and shows the late notice.
+// Board D scores the sends of D-1. The page names that day instead of saying
+// "yesterday", so it stays right when the next board is late, with or without
+// JavaScript. The script below only shows the late notice (src/lib/freshness.ts).
 const sendsDay = addDays(day.date, -1);
+const selling = Boolean(SITE.founding.monthlyLink || SITE.founding.annualLink);
 ---
-<Base description={`Every marketing email we received yesterday, scored out of ${TOTAL_MAX}. Updated each morning at 7:00 am MT.`} ogImage={ogPath.home}>
+<Base description={`Every marketing email we received on ${formatShort(sendsDay)}, scored out of ${TOTAL_MAX}. Updated each morning at 7:00 am MT.`} ogImage={ogPath.home}>
   <div class="with-rail">
     <div class="main" data-board-date={day.date}>
       <header class="hero">
         <div>
           <p class="eyebrow">Daily Scoreboard · {formatLong(day.date)} · {formatTimeMT(day.generated_at)}</p>
-          <h1 class="display" data-late-text={`Sends from ${formatShort(sendsDay)}, scored`}>Yesterday's sends, scored</h1>
+          <h1 class="display">Sends from {formatShort(sendsDay)}, scored</h1>
         </div>
         <dl class="stats hero-stats" aria-live="polite">
           <div class="stat"><dt class="eyebrow label">Emails shown</dt><dd class="value" data-stat="count">{ranked.length}</dd></div>
@@ -50,11 +53,13 @@ const sendsDay = addDays(day.date, -1);
 
       <div class="pair">
         {best && <EmailMiniCard email={best.email}
-          label={`Highest score yesterday${tie(best.tiedWith)}`} lateLabel={`Highest score${tie(best.tiedWith)}`} tone="best" />}
+          label={`Highest score${tie(best.tiedWith)}`} tone="best" />}
         {worst && <EmailMiniCard email={worst.email}
-          label={worstIsCap ? 'Hard fail yesterday' : `Lowest score yesterday${tie(worst.tiedWith)}`}
-          lateLabel={worstIsCap ? 'Hard fail' : `Lowest score${tie(worst.tiedWith)}`} tone="fail" />}
+          label={worstIsCap ? 'Hard fail' : `Lowest score${tie(worst.tiedWith)}`} tone="fail" />}
       </div>
+
+      {/* The rail drops below all the rows on narrow screens, so the offer also gets a line here. */}
+      <p class="watch-line"><a href="/watchlist/">Watch up to 5 brands with a paid Watchlist</a>{selling && `, ${SITE.founding.monthlyPrice} for founding members`}.</p>
 
       <section class="section" aria-labelledby="board-heading">
         <h2 id="board-heading" class="sr-only">All emails, ranked</h2>
@@ -64,6 +69,7 @@ const sendsDay = addDays(day.date, -1);
     </div>
 
     <aside class="rail" aria-label="More from Inbox Teardown">
+      <WatchlistRailCard />
       <TeardownRailCard teardown={teardown} />
       <PileRailCard />
       <TrackerRailCard />
@@ -78,9 +84,6 @@ const sendsDay = addDays(day.date, -1);
 
   const main = document.querySelector<HTMLElement>('[data-board-date]');
   if (main?.dataset.boardDate && isBoardLate(main.dataset.boardDate, new Date())) {
-    for (const el of main.querySelectorAll<HTMLElement>('[data-late-text]')) {
-      el.textContent = el.dataset.lateText ?? el.textContent;
-    }
     main.querySelector('[data-late-notice]')?.removeAttribute('hidden');
   }
 </script>
@@ -98,5 +101,9 @@ const sendsDay = addDays(day.date, -1);
   .late-notice { margin-top: 28px; padding: 14px 18px; border: 1px solid var(--rule); border-left: 6px solid var(--ink); background: var(--surface); font-size: var(--text-sm); color: var(--ink-2); }
   .new-here { margin-bottom: 12px; font-size: var(--text-sm); color: var(--ink-2); }
   .new-here a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+  .watch-line { margin-top: 24px; font-size: var(--text-sm); color: var(--ink-2); }
+  .watch-line a { display: inline-block; padding-block: 12px; margin-block: -12px; font-weight: 600; color: var(--ink); }
+  /* The rail sits beside the board from about 955px. */
+  @media (min-width: 960px) { .watch-line { display: none; } }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 36px; }
 </style>

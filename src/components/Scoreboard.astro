@@ -25,7 +25,8 @@ function flagFor(s: Scored<Email>): string | undefined {
   if (failed.length) parts.push(`Failed check: ${failed.join(', ')}`);
   return parts.length ? parts.join(' · ') : undefined;
 }
-const kindLabel = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Transactional' } as const;
+// Campaigns are the norm, so only the other kinds are labelled on a row.
+const kindLabel = { welcome: 'Welcome', transactional: 'Transactional' } as const;
 ---
 <div class="board-wrap" data-board>
   <div class="filters" data-filters hidden>
@@ -46,7 +47,7 @@ const kindLabel = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Tr
   <div class="board-scroll">
     <div class="board">
       <div class="board-head" aria-hidden="true">
-        <span>#</span><span>Brand</span><span>Industry</span><span>Subject</span><span>Type</span><span class="c-score">Score</span>
+        <span>#</span><span>Brand</span><span>Subject</span><span class="c-score">Score</span>
       </div>
       <ol class="board-rows" aria-label="Emails ranked by score">
         {ranked.map((s) => {
@@ -55,15 +56,13 @@ const kindLabel = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Tr
             <li class="row" data-industry={s.email.industry} data-kind={s.email.kind} data-total={s.total} data-capped={String(s.capped)}>
               <span class="c-rank num" data-rank>{s.rank}</span>
               <span class="c-brand">
-                {s.email.brand}<span class="c-industry-inline"> · {industryLabel(s.email.industry)}</span>
+                {s.email.brand}<span class="c-meta"><span class="c-meta-sep"> · </span>{industryLabel(s.email.industry)}{s.email.kind !== 'campaign' && ` · ${kindLabel[s.email.kind]}`}</span>
                 {sendOrdinal(s.email) && <span class="c-ordinal"><span class="c-ordinal-sep"> · </span><SendOrdinal email={s.email} /></span>}
               </span>
-              <span class="c-industry">{industryLabel(s.email.industry)}</span>
               <span class="c-subject">
                 <a class="row-link" href={`/email/${s.email.id}/`}>{s.email.subject}</a>
                 {flag && <span class="flag">{flag}</span>}
               </span>
-              <span class="c-type">{kindLabel[s.email.kind]}</span>
               <span class="c-score"><ScoreBadge total={s.total} band={s.band} /></span>
             </li>
           );
@@ -92,13 +91,12 @@ const kindLabel = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Tr
   .toggle[aria-pressed='true'] .toggle-box { background: var(--ink); }
   .toggle[aria-pressed='true'] .toggle-box::after { left: 18px; background: var(--surface); }
 
-  .board-scroll { overflow-x: auto; border: 1px solid var(--rule); background: var(--surface); }
-  /* Spec said 860px; the main column is ~820px at 1280 beside the rail, so 860
-     clipped the score column at desktop. 800px fits and still scrolls on tablets. */
-  .board { min-width: 800px; }
+  .board-scroll { border: 1px solid var(--rule); background: var(--surface); }
+  /* No min-width: the main column is as narrow as ~560px beside the rail, and
+     the score column has to stay in view at every width. */
   .board-head, .row {
     display: grid;
-    grid-template-columns: 32px minmax(124px, 1.1fr) 96px minmax(0, 3fr) 104px 84px;
+    grid-template-columns: 32px minmax(140px, 1.2fr) minmax(0, 3fr) 84px;
     gap: 0 16px; align-items: center; padding: 0 16px;
   }
   .board-head {
@@ -116,8 +114,8 @@ const kindLabel = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Tr
   .c-subject { min-width: 0; }
   .c-rank { color: var(--muted); }
   .c-brand { font-weight: 600; }
-  .c-industry, .c-type { font-size: var(--text-sm); color: var(--ink-2); }
-  .c-industry-inline { display: none; }
+  .c-meta { display: block; margin-top: 2px; font-size: var(--text-sm); font-weight: 400; color: var(--ink-2); }
+  .c-meta-sep { display: none; }
   .c-ordinal { display: block; margin-top: 2px; font-weight: 400; }
   .c-ordinal-sep { display: none; }
   .c-score { justify-self: end; }
@@ -128,7 +126,6 @@ const kindLabel = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Tr
     .chips-scroll { flex-basis: 100%; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
     .chips-scroll .chips { flex-wrap: nowrap; width: max-content; }
     .board-scroll { overflow: visible; border: 0; background: none; }
-    .board { min-width: 0; }
     .board-head { display: none; }
     .board-rows { display: flex; flex-direction: column; gap: 8px; }
     .row {
@@ -136,8 +133,9 @@ const kindLabel = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Tr
       grid-template-areas: 'score brand' 'score subject';
       gap: 2px 14px; padding: 12px; border: 1px solid var(--rule); background: var(--surface);
     }
-    .c-rank, .c-industry, .c-type { display: none; }
-    .c-industry-inline { display: inline; font-weight: 400; color: var(--muted); }
+    .c-rank { display: none; }
+    .c-meta { display: inline; margin-top: 0; color: var(--muted); }
+    .c-meta-sep { display: inline; }
     .c-ordinal { display: inline; margin-top: 0; }
     .c-ordinal-sep { display: inline; color: var(--muted); }
     .c-brand { grid-area: brand; font-size: var(--text-sm); }
