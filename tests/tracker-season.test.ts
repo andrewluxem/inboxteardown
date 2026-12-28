@@ -129,7 +129,7 @@ describe('seasonTrackerSchema', () => {
 describe('tracker-season helpers', () => {
   it('computes progress, headline, cards, rows, themes, and grid', () => {
     expect(trackerProgress(FIXTURE)).toMatchObject({ launched: 2, dayN: 2, totalDays: 36 });
-    expect(trackerHeadline(FIXTURE)).toEqual({ count: '2 of 4', rest: 'brands have started this season' });
+    expect(trackerHeadline(FIXTURE)).toEqual({ count: '2 of 4', rest: 'brands have started end-of-year or winter clearance' });
 
     const cards = seasonCards(FIXTURE);
     expect(cards.earliest).toEqual({ brand: 'Everlane', label: 'Before Dec 26' });

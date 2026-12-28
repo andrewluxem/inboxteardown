@@ -72,18 +72,18 @@ export async function getTeardowns(): Promise<TeardownEntry[]> {
   return entries.sort((a, b) => b.data.date.localeCompare(a.data.date) || b.data.number - a.data.number);
 }
 
-export const CURRENT_TRACKER = 'christmas-delivery-2026';
+export const CURRENT_TRACKER = 'eoy-winter-clearance-2026-27';
 /**
  * First day of the current tracker, and the single source for it: the page
  * shows a "First update" state before this date or until a content file exists, and
  * the current tracker's content file must use the same `start`.
  */
-export const CURRENT_TRACKER_START = '2026-12-01';
+export const CURRENT_TRACKER_START = '2026-12-26';
 /**
  * The current tracker's kind, for the words every surface uses while it has
  * no content file (its file's own kind wins once there is one).
  */
-export const CURRENT_TRACKER_KIND: TrackerKind = 'delivery';
+export const CURRENT_TRACKER_KIND: TrackerKind = 'season';
 
 let cachedTrackers: CollectionEntry<'tracker'>[] | undefined;
 

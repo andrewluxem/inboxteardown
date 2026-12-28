@@ -21,7 +21,7 @@ export const getStaticPaths = (async () => {
 export async function GET({ props }: APIContext<{ tracker?: AnyTracker }>) {
   const t = props.tracker;
   const start = t?.start ?? CURRENT_TRACKER_START;
-  const copy = trackerCopy(t ? trackerKind(t) : CURRENT_TRACKER_KIND, start);
+  const copy = trackerCopy(t ? trackerKind(t) : CURRENT_TRACKER_KIND, start, undefined, t?.slug ?? CURRENT_TRACKER);
   const title = t?.title ?? copy.title;
   if (!t || !showsData(t)) {
     return pngResponse(
