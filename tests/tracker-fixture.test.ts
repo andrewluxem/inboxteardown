@@ -1,8 +1,11 @@
 // End to end with the tracker fixtures, in one build of a throwaway repo copy:
+//   the current tracker (End-of-Year & Winter Clearance) with no content
+//     file, as on the day it becomes current: its pre-start page and card;
+//   tests/fixtures/tracker/eoy-winter-clearance-preview.md (kind: season,
+//     published: true, its own slug): the TrackerSeason page;
 //   tests/fixtures/tracker/christmas-delivery-2026.md (kind: delivery,
-//     published: false, with data) at the current tracker's real path: it
-//     passes the schema, the board check and the auto-pr-scope step, and the
-//     page stays public (no noindex, in the sitemap and nav, linked from the
+//     published: false, with data) at its real path: it passes the schema
+//     and the board check, and the page stays public (no noindex, in the sitemap and nav, linked from the
 //     home page) in the pre-start state with none of the file's data, no
 //     Black Friday words and no signup form;
 //   tests/fixtures/tracker/christmas-delivery-preview.md (kind: delivery,
@@ -27,6 +30,11 @@ const PREVIEW = join(ROOT, 'tests/fixtures/tracker/christmas-delivery-preview.md
 const BF_FIXTURE = join(ROOT, 'tests/fixtures/tracker/black-friday-2026.md');
 const TARGET = 'src/content/tracker/christmas-delivery-2026.md';
 const PREVIEW_TARGET = 'src/content/tracker/christmas-delivery-preview.md';
+
+const SEASON = join(ROOT, 'tests/fixtures/tracker/eoy-winter-clearance-preview.md');
+const SEASON_TARGET = 'src/content/tracker/eoy-winter-clearance-preview.md';
+/** The file the nightly publisher writes now. */
+const CURRENT_TARGET = 'src/content/tracker/eoy-winter-clearance-2026-27.md';
 
 const boardSlugs = readdirSync(join(ROOT, 'src/content/scoreboard'))
   .filter((f) => f.endsWith('.md'))
@@ -60,10 +68,10 @@ describe('tracker fixtures', () => {
     expect(anyTrackerSchema.parse(frontmatter(BF_FIXTURE))).toEqual(bf);
   });
 
-  it('passes the auto-pr-scope step at its real path', () => {
+  it('the current tracker\'s file passes the auto-pr-scope step', () => {
     const step = parse(readFileSync(join(ROOT, '.github/workflows/auto-pr-scope.yml'), 'utf8')).jobs['auto-pr-scope'].steps[0];
     const dir = mkdtempSync(join(tmpdir(), 'scope-'));
-    writeFileSync(join(dir, 'gh'), `#!/bin/sh\necho ${TARGET}\n`);
+    writeFileSync(join(dir, 'gh'), `#!/bin/sh\necho ${CURRENT_TARGET}\n`);
     chmodSync(join(dir, 'gh'), 0o755);
     const out = execFileSync('bash', ['-c', step.run], {
       env: { PATH: `${dir}:${process.env.PATH}`, HEAD_REF: 'auto/2026-12-04', PR_NUMBER: '1', REPO: 'x/y', GH_TOKEN: 'x' },
@@ -89,6 +97,8 @@ describe('build with the fixtures in place', () => {
     }
     cpSync(FIXTURE, join(copy, TARGET));
     cpSync(PREVIEW, join(copy, PREVIEW_TARGET));
+    cpSync(SEASON, join(copy, SEASON_TARGET));
+    rmSync(join(copy, CURRENT_TARGET), { force: true });
     // SHOT_SIZES=offline: this build checks tracker pages, the nav and the
     // sitemap, none of which depend on screenshot sizes. Without it the build
     // makes one Range request to Vercel Blob per screenshot (thousands), and
@@ -139,18 +149,21 @@ describe('build with the fixtures in place', () => {
 
   it('the home card shows the current tracker with its own words', () => {
     const card = read('index.html').match(/<section class="card" aria-labelledby="rail-tracker"[\s\S]*?<\/section>/)?.[0] ?? '';
-    expect(card).toContain('Get It In Time for Christmas 2026');
-    expect(card).toContain('Tracking since Dec 1');
+    expect(card).toContain('End-of-Year &amp; Winter Clearance 2026\u201327');
+    expect(card).toContain('Tracking since Dec 26');
     expect(card).not.toContain('First update');
-    expect(card).toContain('promised Christmas delivery and named an order-by date');
+    expect(card).toContain('have started end-of-year or winter clearance, updated daily');
     expect(card).not.toContain('Black Friday');
   });
 
-  it('lists the current tracker first and the Black Friday 2026 record below it, Final', () => {
+  it('lists the current tracker first, then Christmas delivery, and the Black Friday 2026 record below it, Final', () => {
     const html = read('tracker/index.html');
+    const now = html.indexOf('href="/tracker/eoy-winter-clearance-2026-27/"');
+    expect(now).toBeGreaterThan(-1);
+    expect(html.slice(now, html.indexOf('</li>', now))).toContain('Tracking since Dec 26. The first update is coming soon.');
     const xmas = html.indexOf('href="/tracker/christmas-delivery-2026/"');
     const bf = html.indexOf('href="/tracker/black-friday-2026/"');
-    expect(xmas).toBeGreaterThan(-1);
+    expect(xmas).toBeGreaterThan(now);
     expect(bf).toBeGreaterThan(xmas);
     expect(html).toContain('Tracking since Dec 1');
     expect(html).toContain('44 of 46 brands participated in Black Friday.');
@@ -190,7 +203,29 @@ describe('build with the fixtures in place', () => {
     expect(html).not.toContain('name="list"');
   });
 
+  it('gives the current tracker its own pre-start page before its first file', () => {
+    const html = read('tracker/eoy-winter-clearance-2026-27/index.html');
+    expect(html).toContain('End-of-Year &amp; Winter Clearance 2026\u201327');
+    expect(html).toContain('Tracking since Dec 26. The first update is coming soon.');
+    expect(html).toContain('that mentions an after-Christmas, end-of-year');
+    expect(html).not.toMatch(/<meta name="robots"[^>]*noindex/);
+    expect(html).not.toContain('name="list"');
+    expect(read('sitemap-0.xml')).toContain('/tracker/eoy-winter-clearance-2026-27/</loc>');
+  });
+
+  it('renders a published season tracker with TrackerSeason', () => {
+    const html = read('tracker/eoy-winter-clearance-preview/index.html');
+    expect(html).toContain('2 of 4</span> brands have started end-of-year or winter clearance');
+    expect(html).toContain('Day 2 of 36');
+    for (const text of ['Earliest mention', 'Median headline discount', 'Before Dec 26', 'Up to 60%', 'Brands launched, cumulative', 'Volume vs. baseline by category']) {
+      expect(html, text).toContain(text);
+    }
+    expect(html).not.toContain('\u2014');
+  });
+
   it('builds the OG images', () => {
+    expect(existsSync(join(dist, 'og/tracker/eoy-winter-clearance-2026-27.png'))).toBe(true);
+    expect(existsSync(join(dist, 'og/tracker/eoy-winter-clearance-preview.png'))).toBe(true);
     expect(existsSync(join(dist, 'og/tracker/christmas-delivery-2026.png'))).toBe(true);
     expect(existsSync(join(dist, 'og/tracker/christmas-delivery-preview.png'))).toBe(true);
     expect(existsSync(join(dist, 'og/tracker/black-friday-2026.png'))).toBe(true);

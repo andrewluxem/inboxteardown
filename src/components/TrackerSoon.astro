@@ -20,7 +20,7 @@ interface Props {
   tracker?: AnyTracker;
 }
 const { start, tracker } = Astro.props;
-const copy = trackerCopy(tracker ? trackerKind(tracker) : Astro.props.kind, start);
+const copy = trackerCopy(tracker ? trackerKind(tracker) : Astro.props.kind, start, undefined, tracker?.slug ?? CURRENT_TRACKER);
 const title = tracker?.title ?? copy.title;
 const brands = await getTrackedBrands();
 const first = formatShort(firstUpdate(start));
