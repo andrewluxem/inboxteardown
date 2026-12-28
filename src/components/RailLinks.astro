@@ -1,0 +1,38 @@
+---
+// Home page: the latest teardown, The Pile and the current tracker as one
+// plain list of links, so the rail's two offers stay the only cards.
+import { CURRENT_TRACKER, CURRENT_TRACKER_KIND, CURRENT_TRACKER_START, getTeardowns, getTracker, getVolume, teardownSlug } from '../lib/content';
+import { formatMedium, formatShort } from '../lib/dates';
+import { dayLabel, trackerCopy, trackerKind } from '../lib/tracker';
+
+const teardown = (await getTeardowns())[0];
+const v = await getVolume();
+const t = (await getTracker())?.data;
+const copy = trackerCopy(t ? trackerKind(t) : CURRENT_TRACKER_KIND, t?.start ?? CURRENT_TRACKER_START, undefined, t?.slug ?? CURRENT_TRACKER);
+---
+<section aria-labelledby="rail-links">
+  <h2 id="rail-links" class="eyebrow">Also worth a look</h2>
+  <ul class="rail-links">
+    {teardown && (
+      <li>
+        <a href={`/teardown/${teardownSlug(teardown)}/`}>{teardown.data.title}</a>
+        <span>Latest teardown, {formatMedium(teardown.data.date)}</span>
+      </li>
+    )}
+    <li>
+      <a href="/pile/">Who sends the most email</a>
+      <span>{v.latest.sends!.toLocaleString('en-US')} emails on {v.latest.label ?? formatShort(v.latest.date)}</span>
+    </li>
+    <li data-rail-tracker>
+      <a href="/tracker/">{t?.title ?? copy.title}</a>
+      <span>{dayLabel(CURRENT_TRACKER_START, t)}</span>
+    </li>
+  </ul>
+</section>
+<style>
+  .rail-links { list-style: none; margin-top: 8px; padding: 0; border-top: 2px solid var(--ink); }
+  .rail-links li { position: relative; padding-block: 12px; border-bottom: 1px solid var(--rule); }
+  .rail-links a { display: block; font-weight: 600; }
+  .rail-links a::after { content: ''; position: absolute; inset: 0; }
+  .rail-links span { display: block; margin-top: 2px; font-size: var(--text-sm); color: var(--muted); }
+</style>

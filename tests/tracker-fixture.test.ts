@@ -121,12 +121,12 @@ describe('build with the fixtures in place', () => {
   it('is in the sitemap and linked from the nav and the home page', () => {
     expect(read('sitemap-0.xml')).toContain('<loc>https://www.inboxteardown.com/tracker/christmas-delivery-2026/</loc>');
     const nav = (path: string) => read(path).match(/<nav class="nav-desktop"[\s\S]*?<\/nav>/)?.[0] ?? '';
-    // The nav and the home card go to the tracker index, which links each tracker.
+    // The nav and the home page link go to the tracker index, which links each tracker.
     for (const page of ['tracker/christmas-delivery-2026/index.html', 'tracker/index.html', 'methodology/index.html', 'index.html']) {
       expect(nav(page), page).toContain('href="/tracker/"');
       expect(nav(page), page).not.toContain('href="/tracker/christmas-delivery-2026/"');
     }
-    expect(read('index.html')).toMatch(/<a class="btn btn--ghost" href="\/tracker\/"[^>]*>See the tracker<\/a>/);
+    expect(read('index.html')).toMatch(/<li data-rail-tracker[^>]*>\s*<a href="\/tracker\/"/);
   });
 
   it('renders the pre-start state, none of the unpublished data, no Black Friday words and no signup form', () => {
@@ -147,12 +147,11 @@ describe('build with the fixtures in place', () => {
     }
   });
 
-  it('the home card shows the current tracker with its own words', () => {
-    const card = read('index.html').match(/<section class="card" aria-labelledby="rail-tracker"[\s\S]*?<\/section>/)?.[0] ?? '';
+  it('the home page link shows the current tracker with its own words', () => {
+    const card = read('index.html').match(/<li data-rail-tracker[\s\S]*?<\/li>/)?.[0] ?? '';
     expect(card).toContain('End-of-Year &amp; Winter Clearance 2026\u201327');
     expect(card).toContain('Tracking since Dec 26');
     expect(card).not.toContain('First update');
-    expect(card).toContain('have started end-of-year or winter clearance, updated daily');
     expect(card).not.toContain('Black Friday');
   });
 
