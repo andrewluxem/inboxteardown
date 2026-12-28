@@ -9,8 +9,10 @@
 #                    (the finished Black Friday and Christmas delivery 2026
 #                    files are not writable)
 # Any other changed path (including the old path of a rename) fails this
-# check; every other PR passes. Runs no PR code: the file list comes from the
-# GitHub API.
+# check. On every other PR the job is skipped, which costs no runner time and
+# which GitHub counts as a pass for a required check. Keep the condition on the
+# job: a branch or path filter under "on" would leave the check pending and
+# block the merge. Runs no PR code: the file list comes from the GitHub API.
 name: auto-pr-scope
 
 on:
@@ -22,7 +24,9 @@ permissions:
 
 jobs:
   auto-pr-scope:
+    if: startsWith(github.head_ref, 'auto/')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: auto/ PRs change only their own content
         env:
