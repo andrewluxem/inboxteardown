@@ -10,15 +10,20 @@ import type { Email } from '../lib/schemas';
 interface Props {
   email: Email;
   label?: string;
-  /** 'best' draws a blue top rule, 'fail' a near-black one. */
-  tone?: 'best' | 'fail' | 'plain';
+  /** Show only the first clause of the note. The scorecard has all of it. */
+  shortNote?: boolean;
   headingLevel?: 'h2' | 'h3';
 }
-const { email, label, tone = 'plain', headingLevel: H = 'h3' } = Astro.props;
+const { email, label, shortNote = false, headingLevel: H = 'h3' } = Astro.props;
 const s = score(email);
 const low = lowestDimension(email);
+const { note } = email.dimensions[low];
+// Notes read "What we saw: evidence". Notes on a limited score start with
+// "capped at N/5 by: reason", where the reason is the useful half.
+const colon = note.indexOf(': ');
+const shown = shortNote && colon > 0 && !note.startsWith('capped at') ? note.slice(0, colon) : note;
 ---
-<article class:list={['mini', `mini--${tone}`]}>
+<article class="mini">
   {label && <p class="eyebrow">{label}</p>}
   <div class="mini-top">
     <H class="mini-brand"><a href={`/email/${email.id}/`}>{email.brand}</a></H>
@@ -26,12 +31,10 @@ const low = lowestDimension(email);
   </div>
   <p class="mini-subject">"{email.subject}"</p>
   <p class="mini-meta"><span class="eyebrow">{industryLabel(email.industry)} · {email.kind}</span> <SendOrdinal email={email} /></p>
-  <p class="mini-note"><span class="mono mini-dim">{DIMENSIONS[low]} {email.dimensions[low].score}/5:</span> {email.dimensions[low].note}</p>
+  <p class="mini-note"><span class="mono mini-dim">{shortNote && 'Weakest: '}{DIMENSIONS[low]} {email.dimensions[low].score}/5:</span> {shown}</p>
 </article>
 <style>
   .mini { background: var(--surface); border: 1px solid var(--rule); padding: 20px 22px 22px; min-width: 0; }
-  .mini--best { border-top: 6px solid var(--strong-fg); }
-  .mini--fail { border-top: 6px solid var(--ink); }
   .mini-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
   .mini-brand { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: var(--display-weight); text-transform: uppercase; font-size: 1.75rem; line-height: 1; }
   .mini-brand a { text-decoration: none; display: inline-block; padding-block: 8px; margin-block: -8px; }
@@ -40,4 +43,10 @@ const low = lowestDimension(email);
   .mini-meta { margin-top: 6px; }
   .mini-note { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule-2); font-size: var(--text-sm); color: var(--ink-2); }
   .mini-dim { font-size: 0.8125rem; font-weight: 600; color: var(--ink); }
+  @media (max-width: 640px) {
+    .mini { padding: 14px 16px 16px; }
+    .mini-top { margin-top: 4px; }
+    .mini-subject { margin-top: 8px; }
+    .mini-note { margin-top: 6px; padding-top: 0; border-top: 0; }
+  }
 </style>

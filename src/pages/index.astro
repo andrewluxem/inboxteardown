@@ -3,14 +3,11 @@ import Base from '../layouts/Base.astro';
 import Scoreboard from '../components/Scoreboard.astro';
 import EmailMiniCard from '../components/EmailMiniCard.astro';
 import WatchlistRailCard from '../components/WatchlistRailCard.astro';
-import TeardownRailCard from '../components/TeardownRailCard.astro';
+import RailLinks from '../components/RailLinks.astro';
 import SignupCard from '../components/SignupCard.astro';
-import TrackerRailCard from '../components/TrackerRailCard.astro';
-import PileRailCard from '../components/PileRailCard.astro';
-import HowScoresCard from '../components/HowScoresCard.astro';
 import { TOTAL_MAX } from '../config/rubric';
 import { SITE } from '../config/site';
-import { getLatestDay, getTeardowns } from '../lib/content';
+import { getLatestDay } from '../lib/content';
 import { addDays, formatLong, formatShort, formatTimeMT } from '../lib/dates';
 import { average, bestAndWorst, rank } from '../lib/scoring';
 import { ogPath } from '../lib/og';
@@ -19,7 +16,6 @@ const day = await getLatestDay();
 const ranked = rank(day.emails);
 const { best, worst, worstIsCap } = bestAndWorst(day.emails);
 const tie = (n: number) => n ? ` (tied with ${n} ${n === 1 ? 'other' : 'others'})` : '';
-const teardown = (await getTeardowns())[0];
 
 // Server-rendered stats describe every row (the no-JS view). The filter
 // island recomputes them for the default "Campaigns only" view.
@@ -43,19 +39,19 @@ const selling = Boolean(SITE.founding.monthlyLink || SITE.founding.annualLink);
         <dl class="stats hero-stats" aria-live="polite">
           <div class="stat"><dt class="eyebrow label">Emails shown</dt><dd class="value" data-stat="count">{ranked.length}</dd></div>
           <div class="stat"><dt class="eyebrow label">Average</dt><dd class="value"><span data-stat="avg">{avg.toFixed(1)}</span><small>/{TOTAL_MAX}</small></dd></div>
-          <div class="stat"><dt class="eyebrow label">Hard fails</dt><dd class="value accent" data-stat="fails">{fails}</dd></div>
+          <div class="stat"><dt class="eyebrow label">Capped emails</dt><dd class="value accent" data-stat="fails">{fails}</dd></div>
         </dl>
       </header>
 
       <p class="late-notice" role="status" data-late-notice hidden>
-        There's no board for today yet. This is the most recent one, covering emails sent {formatLong(sendsDay)}. Boards are sometimes held for review or skipped, so a day can go without one.
+        There's no board for today yet, so this one covers emails sent {formatLong(sendsDay)}.
       </p>
 
       <div class="pair">
         {best && <EmailMiniCard email={best.email}
-          label={`Highest score${tie(best.tiedWith)}`} tone="best" />}
+          label={`Highest score of the day${tie(best.tiedWith)}`} shortNote />}
         {worst && <EmailMiniCard email={worst.email}
-          label={worstIsCap ? 'Hard fail' : `Lowest score${tie(worst.tiedWith)}`} tone="fail" />}
+          label={worstIsCap ? 'Capped, ranked last' : `Lowest score of the day${tie(worst.tiedWith)}`} shortNote />}
       </div>
 
       {/* The rail drops below all the rows on narrow screens, so the offer also gets a line here. */}
@@ -63,18 +59,15 @@ const selling = Boolean(SITE.founding.monthlyLink || SITE.founding.annualLink);
 
       <section class="section" aria-labelledby="board-heading">
         <h2 id="board-heading" class="sr-only">All emails, ranked</h2>
-        <p class="new-here">New here? <a href="/how-to-read/">How to read the scoreboard</a></p>
+        <p class="new-here">Each email gets 1 to 5 on eight dimensions, for a total out of {TOTAL_MAX}. <a href="/how-to-read/">How to read the scoreboard</a> or <a href="/methodology/">the full methodology</a>.</p>
         <Scoreboard ranked={ranked} />
       </section>
     </div>
 
     <aside class="rail" aria-label="More from Inbox Teardown">
       <WatchlistRailCard />
-      <TeardownRailCard teardown={teardown} />
-      <PileRailCard />
-      <TrackerRailCard />
       <SignupCard />
-      <HowScoresCard />
+      <RailLinks />
     </aside>
   </div>
 </Base>
@@ -91,19 +84,25 @@ const selling = Boolean(SITE.founding.monthlyLink || SITE.founding.annualLink);
 <style>
   .hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px 40px; }
   .hero > div:first-child { flex: 1 1 400px; min-width: 0; }
-  .hero h1 { margin-top: 12px; font-size: clamp(2.375rem, 1.2rem + 4vw, 4.5rem); }
-  .hero-stats { gap: 28px; flex: none; }
+  .hero h1 { margin-top: 12px; font-size: clamp(2.375rem, 2rem + 1.4vw, 3rem); }
+  .hero-stats { gap: 12px 28px; flex: 0 1 auto; }
   @media (max-width: 520px) {
-    .hero-stats { gap: 20px; }
+    .hero-stats { gap: 12px 20px; }
     .hero-stats .value { font-size: 1.625rem; }
   }
   .hero-stats .stat { display: flex; flex-direction: column-reverse; }
-  .late-notice { margin-top: 28px; padding: 14px 18px; border: 1px solid var(--rule); border-left: 6px solid var(--ink); background: var(--surface); font-size: var(--text-sm); color: var(--ink-2); }
+  .late-notice { margin-top: 16px; font-size: var(--text-sm); color: var(--ink-2); }
+  .section { margin-top: 36px; }
   .new-here { margin-bottom: 12px; font-size: var(--text-sm); color: var(--ink-2); }
   .new-here a { display: inline-block; padding-block: 12px; margin-block: -12px; }
   .watch-line { margin-top: 24px; font-size: var(--text-sm); color: var(--ink-2); }
   .watch-line a { display: inline-block; padding-block: 12px; margin-block: -12px; font-weight: 600; color: var(--ink); }
   /* The rail sits beside the board from about 955px. */
   @media (min-width: 960px) { .watch-line { display: none; } }
-  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 36px; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 28px; }
+  @media (max-width: 640px) {
+    .pair { gap: 12px; margin-top: 20px; }
+    .watch-line { margin-top: 16px; }
+    .section { margin-top: 20px; }
+  }
 </style>

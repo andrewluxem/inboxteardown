@@ -47,7 +47,7 @@ const lastReceived = brand.sends[0]!.email.sendDate;
       {brand.mixedChecksVersions && <dd class="muted checks-note">{checksNote}</dd>}
     </div>
     <div class="stat card"><dt class="eyebrow label">Sends per week</dt><dd class="value">{brand.sendsPerWeek.toFixed(1)}{brand.coveredDays < FREE_WINDOW_DAYS && <small> over {brand.coveredDays} {brand.coveredDays === 1 ? 'day' : 'days'}</small>}</dd></div>
-    <div class="stat card"><dt class="eyebrow label">Hard fails</dt><dd class:list={['value', { accent: brand.hardFails > 0 }]}>{brand.hardFails}</dd></div>
+    <div class="stat card"><dt class="eyebrow label">Capped emails</dt><dd class:list={['value', { accent: brand.hardFails > 0 }]}>{brand.hardFails}</dd></div>
   </dl>
 
   <section class="section" aria-labelledby="strip-heading">

@@ -23,6 +23,7 @@ const spread = scoreSpread(inWindow(all, await getWindowEnd()));
 const ex = guideExample(all, EXAMPLE_ID);
 // The board opens on campaigns only, so rank the example the way a reader sees it.
 const exRank = ex && rank(all.filter((e) => e.boardDate === ex.email.boardDate && e.kind === ex.email.kind)).find((r) => r.email.id === ex.email.id)!.rank;
+const exFails = ex ? ex.email.checks.filter((c) => c.result === 'fail').length : 0;
 const exLow = ex && lowestDimension(ex.email);
 
 const count = (n: number) => n.toLocaleString('en-US');
@@ -107,17 +108,17 @@ const reportOnly = new Intl.ListFormat('en-US').format(REPORT_ONLY);
           <span class="row-main">
             <span class="row-brand">{ex.email.brand} <span class="muted">· {industryLabel(ex.email.industry)}</span></span>
             <span>{ex.email.subject}</span>
-            <span class="row-flag">Failed check: {ex.failed.name}</span>
+            <span class="row-flag">{exFails} failed {exFails === 1 ? 'check' : 'checks'}</span>
           </span>
           <ScoreBadge total={ex.total} band={ex.band} />
         </div>
       )}
       <dl class="terms">
-        <div><dt>Rank</dt><dd>Equal totals share a rank. With so many emails a point or two apart, a few places up or down mean little. Phones leave the number out and keep the order.</dd></div>
+        <div><dt>Rank</dt><dd>Equal totals share a rank. With so many emails a point or two apart, a few places up or down mean little.</dd></div>
         <div><dt>Subject line</dt><dd>Links to the scorecard. If a brand sent more than once that day, a tag such as "2nd of 3" shows which send this is.</dd></div>
-        <div><dt>Red line</dt><dd>Names any automated check the email failed.</dd></div>
+        <div><dt>Failed checks</dt><dd>How many automated checks the email failed. The scorecard names each one.</dd></div>
         <div><dt>Badge</dt><dd>The total, colored by band.<Legend /></dd></div>
-        <div><dt>Capped</dt><dd>A 1 on Trust or Technical hygiene, such as a broken main button. Capped emails rank last whatever their total, and the board counts them as hard fails.</dd></div>
+        <div><dt>Capped</dt><dd>A 1 on Trust or Technical hygiene, such as a broken main button. Capped emails rank last whatever their total, and the board shows how many there were that day.</dd></div>
         <div><dt>Filters</dt><dd>The board opens on campaigns only. Turn that off to see welcome and transactional email. Ranks and the average update as you filter.</dd></div>
       </dl>
     </section>
@@ -256,7 +257,7 @@ const reportOnly = new Intl.ListFormat('en-US').format(REPORT_ONLY);
   .row-main { display: grid; gap: 2px; overflow-wrap: anywhere; }
   .row-brand { font-weight: 600; }
   .row-brand .muted { font-weight: 400; }
-  .row-flag { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); }
+  .row-flag { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
 
   .terms { margin-top: 24px; border-top: 2px solid var(--ink); }
   .terms > div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 4px 24px; padding-block: 14px; border-bottom: 1px solid var(--rule); }
