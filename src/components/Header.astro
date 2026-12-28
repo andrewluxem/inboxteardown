@@ -11,7 +11,7 @@ const items = [
 ];
 const path = Astro.url.pathname;
 ---
-<header class="site-header">
+<header class="site-header" style={`--nav-items: ${items.length}`}>
   <div class="wrap">
     <a class="wordmark" href="/" aria-label="Inbox Teardown, home">INBOX<span class="slash" aria-hidden="true">/</span>TEARDOWN</a>
     <nav class="nav-desktop" aria-label="Primary">

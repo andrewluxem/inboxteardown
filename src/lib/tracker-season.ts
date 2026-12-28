@@ -3,7 +3,7 @@
 import { formatShort } from './dates';
 import type { SeasonTheme, SeasonTracker } from './schemas';
 import { median } from './scoring';
-import { launchGrid, preStartLabel } from './tracker';
+import { launchGrid, preStartLabel, seasonStartedDefinition } from './tracker';
 
 type Brand = SeasonTracker['brands'][number];
 
@@ -32,10 +32,8 @@ export function seasonPreStartNote(t: Pick<SeasonTracker, 'start' | 'recorded_si
   );
 }
 
-export function seasonDefinition(t: Pick<SeasonTracker, 'metrics'>): string {
-  const parts = [
-    'A brand counts from its first email in our inbox matching the season signals in the subject, preheader, body (excluding the footer) or image alt text.',
-  ];
+export function seasonDefinition(t: Pick<SeasonTracker, 'metrics' | 'season'>): string {
+  const parts = [seasonStartedDefinition(t.season)];
   if (hasMetric(t, 'order_by_dates')) {
     parts.push('Order-by dates are extracted from explicit shipping cutoff lines.');
   }

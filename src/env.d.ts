@@ -10,4 +10,6 @@ declare namespace App {
 interface ImportMetaEnv {
   readonly PUBLIC_MEMBERS_SUPABASE_URL?: string;
   readonly PUBLIC_MEMBERS_SUPABASE_KEY?: string;
+  /** Whether this build has the /admin/ pages (src/integrations/dashboard-preview.ts). */
+  readonly DASHBOARD_ADMIN?: boolean;
 }

@@ -3,9 +3,9 @@ import DashLayout from '../DashLayout.astro';
 import EmailRow from '../EmailRow.astro';
 import { TOTAL_MAX } from '../../config/rubric';
 import { getAllEmails, getWindowEnd } from '../../lib/content';
-import { formatLong, formatShort } from '../../lib/dates';
+import { formatLong, formatMedium, formatShort } from '../../lib/dates';
 import { average } from '../../lib/scoring';
-import { brandHistory, watchlistFeed, WATCHLIST_CAP, type BrandHistory } from '../lib';
+import { brandHistory, rateSpan, watchlistFeed, WATCHLIST_CAP, type BrandHistory } from '../lib';
 import { loadWatchlist } from '../watchlist';
 
 const all = await getAllEmails();
@@ -49,7 +49,8 @@ function formatIsoMinus(iso: string, n: number): string {
       {brands.map((b) => (
         <li class="card brand-tile">
           <a class="bt-name" href={`/app/brand/${b.slug}/`}>{b.name}</a>
-          <p class="mono bt-line">{b.sends.length} emails · avg {b.avgAll.toFixed(1)} · {b.sendsPerWeek.toFixed(1)}/wk</p>
+          <p class="mono bt-line">{b.sends.length} {b.sends.length === 1 ? 'email' : 'emails'} since {formatMedium(b.trackedSince)} · avg {b.avgAll.toFixed(1)}</p>
+          <p class="mono bt-line">{b.sendsPerWeek.toFixed(1)} sends/wk {rateSpan(b)}</p>
         </li>
       ))}
     </ul>

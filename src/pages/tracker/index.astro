@@ -21,7 +21,7 @@ const rows = files.map((t) => ({
 if (!files.some((t) => t.slug === CURRENT_TRACKER)) {
   rows.push({
     slug: CURRENT_TRACKER,
-    title: trackerCopy(CURRENT_TRACKER_KIND, CURRENT_TRACKER_START).title,
+    title: trackerCopy(CURRENT_TRACKER_KIND, CURRENT_TRACKER_START, undefined, CURRENT_TRACKER).title,
     start: CURRENT_TRACKER_START,
     label: dayLabel(CURRENT_TRACKER_START),
     range: `From ${formatMedium(CURRENT_TRACKER_START)}`,

@@ -1,0 +1,20 @@
+---
+// Home-page card for the paid Watchlist, the one dark card in the rail.
+// Facts and prices come from SITE, like /watchlist/.
+import { SITE } from '../config/site';
+
+const f = SITE.founding;
+const selling = Boolean(f.monthlyLink || f.annualLink);
+---
+<section class="card dark" aria-labelledby="rail-watchlist">
+  <p class="eyebrow">Watchlist · {selling ? 'Founding seats open' : 'Waitlist open'}</p>
+  <h2 id="rail-watchlist" class="display rail-title">Watch the brands that matter to you</h2>
+  <p class="muted">Pick up to 5 of the brands we score and get a brief on their emails every Monday.</p>
+  {selling && <p class="rail-price"><strong class="num">{f.monthlyPrice}</strong> for founding members</p>}
+  <a class="btn btn--accent" href="/watchlist/">{selling ? 'See the Watchlist' : 'Join the waitlist'}</a>
+</section>
+<style>
+  .rail-title { font-size: 2rem; margin-top: 8px; }
+  .rail-price strong { font-size: 1.25rem; font-weight: 600; }
+  .btn { margin-top: 16px; }
+</style>

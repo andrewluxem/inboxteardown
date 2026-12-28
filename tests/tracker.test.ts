@@ -117,6 +117,13 @@ describe('day label', () => {
       expect(after.lede + after.description).not.toContain('Tracking starts');
     }
   });
+  it('names a season from its slug, and falls back for one it does not know', () => {
+    const copy = trackerCopy('season', '2026-12-26', '2026-12-28', 'eoy-winter-clearance-2026-27');
+    expect(copy.title).toBe('End-of-Year & Winter Clearance 2026\u201327');
+    expect(copy.card).toBe('Which brands in our inbox have started end-of-year or winter clearance, updated daily.');
+    expect(copy.h1).toEqual({ text: 'Tracking since ', accent: 'Dec 26' });
+    expect(trackerCopy('season', '2027-01-24', '2027-01-20', 'unlisted-2027').title).toBe('Seasonal tracker 2027');
+  });
   it('counts days from the start once published with data', () => {
     const t = { ...base, published: true, days };
     expect(showsData(t)).toBe(true);

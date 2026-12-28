@@ -1,6 +1,6 @@
 ---
 title: "Privacy"
-description: "What Inbox Teardown collects when you sign up or buy a founding membership, who stores it, and how to unsubscribe or ask for deletion."
+description: "What Inbox Teardown collects when you sign up, buy a founding membership or use a member account, who stores it, and how to ask for deletion."
 ---
 
 ## What we collect
@@ -21,9 +21,21 @@ Founding memberships are sold through Stripe. When you buy, Stripe's checkout pa
 
 To cancel or ask a billing question, email support@inboxteardown.com. If you ask us to delete your data, we delete what we hold except payment records we are required to keep.
 
+## Member accounts
+
+Member accounts are set up by us, for members and for testers we invite. For each account we store your email address, a one-way hash of your password (never the password itself), when the account was created and last used to sign in, the access it has, and the brands you save to your watchlist. We use this to sign you in and show you your watchlist. Accounts are stored by Supabase, separately from newsletter signups.
+
+If a member page fails, an error report goes to [Sentry](https://sentry.io/privacy/) with the error, the page address and your account's ID. We do not add your email address, password or cookies to it.
+
+To have your account and watchlist deleted, email {contactEmail}.
+
 ## Cookies
 
-This site does not set cookies and does not store anything in your browser. The fonts are served from this site, not from a font service.
+The public pages of this site do not set cookies and do not store anything in your browser.
+
+If you sign in to a member account, we set cookies that keep you signed in. They are used only for that, cannot be read by scripts on the page, and are removed when you sign out. If you don't sign out, your browser can keep them for up to 400 days.
+
+The fonts are served from this site, not from a font service.
 
 ## Analytics
 
@@ -51,4 +63,4 @@ Questions about this page: {contactEmail}.
 
 ## Effective date
 
-This policy takes effect on December 11, 2026.
+This policy takes effect on December 27, 2026.

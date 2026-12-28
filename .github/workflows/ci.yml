@@ -10,9 +10,15 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run for the commit it replaces.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,7 +28,12 @@ jobs:
       - run: npm ci
       - run: npx vitest run
       - run: npx astro check
+      # This build is checked and thrown away; Vercel builds the live site. offline
+      # skips one request to Vercel Blob per screenshot (thousands, up to 13
+      # minutes) and uses the fallback image size: see src/lib/shots.ts.
       - run: npm run build
+        env:
+          SHOT_SIZES: offline
       - name: prelaunch (only the signup endpoint rule may fail)
         run: |
           # Actions runs this with bash -e; prelaunch's exit code is judged below.
