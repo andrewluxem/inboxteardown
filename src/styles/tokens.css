@@ -23,8 +23,8 @@
   --capped-bg: #111318;
 
   /* Type */
-  --font-display: 'Archivo Variable', 'Archivo Narrow', 'Arial Narrow', sans-serif;
-  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'Archivo Variable', 'Archivo Fallback', 'Archivo Narrow', 'Arial Narrow', sans-serif;
+  --font-body: 'IBM Plex Sans', 'IBM Plex Sans Fallback', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --display-stretch: 70%;
@@ -45,5 +45,5 @@
   --gutter: 24px;
   --gap: 32px;
   --touch: 44px;
-  --measure: 68ch;
+  --measure: 40.8em; /* 68ch in IBM Plex Sans. In em so a fallback font wraps at the same width. */
 }
