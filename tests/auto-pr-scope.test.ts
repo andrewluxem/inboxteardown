@@ -32,6 +32,10 @@ describe('auto-pr-scope workflow', () => {
   it('runs on pull_request', () => {
     expect(Object.keys(workflow.on)).toEqual(['pull_request']);
   });
+  it('skips the job, not the workflow, on other branches, so the required check still reports', () => {
+    expect(workflow.on.pull_request).toBeNull();
+    expect(workflow.jobs['auto-pr-scope'].if).toBe("startsWith(github.head_ref, 'auto/')");
+  });
   it('passes an auto/ PR that changes only boards', () => {
     expect(check('auto/2026-10-16', ['src/content/scoreboard/2026-10-16.md']).code).toBe(0);
   });
