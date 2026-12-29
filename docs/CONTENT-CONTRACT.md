@@ -346,6 +346,17 @@ Merge that before the scorer publishes the season: the scope check refuses the
 nightly pull request, board included, if it carries a tracker file not named
 there.
 
+### The upcoming season's early page
+
+`UPCOMING_SEASON` in `src/lib/content.ts` (now `valentines-day-2027`) opens a
+season's page before its daily tracker. Until that season's file is published
+with data, `/tracker/<slug>/` renders `TrackerEarly.astro`: which tracked
+brands have named the season in a subject or preheader, read from the boards
+with the season's theme rule in `src/config/themes.ts`, plus timing from the
+finished trackers. It shows counts and dates only, never a subject line. The
+slug must be the one the scorer will write, so the daily tracker takes over
+the same URL. Starting the season still takes the three changes above.
+
 ## Pages: `src/content/pages/*.md`
 
 `methodology.md` and `privacy.md`. Frontmatter: `title`, `description`,

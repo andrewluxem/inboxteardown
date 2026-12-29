@@ -179,6 +179,11 @@ const SEASON_WORDS: Record<string, SeasonWords> = {
     sale: 'end-of-year or winter clearance',
     signals: 'an after-Christmas, end-of-year, end-of-season, winter or New Year sale, or a clearance, markdown or warehouse sale,',
   },
+  'valentines-day': {
+    title: "Valentine's Day",
+    sale: "Valentine's Day emails",
+    signals: "Valentine's Day or Galentine's Day",
+  },
 };
 
 export function seasonWords(season?: string): SeasonWords {

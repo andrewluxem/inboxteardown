@@ -6,6 +6,7 @@ import { brandPages, brandSlugs, flatten, windowEnd, type FlatEmail } from './br
 import { fillSiteTokens } from './site-tokens';
 import { trackerKind, unknownTrackerBrands, type TrackerKind } from './tracker';
 import type { ScoreboardDay } from './schemas';
+import type { EarlySeason } from './tracker-early';
 import { volumeStats, type VolumeStats } from './volume';
 
 let cachedDays: ScoreboardDay[] | undefined;
@@ -84,6 +85,20 @@ export const CURRENT_TRACKER_START = '2026-12-26';
  * no content file (its file's own kind wins once there is one).
  */
 export const CURRENT_TRACKER_KIND: TrackerKind = 'season';
+
+/**
+ * A season whose page opens before its daily tracker: until its file is
+ * published with data, /tracker/<slug>/ shows TrackerEarly, built from the
+ * boards. Undefined when no season is coming up. Its dates come from the
+ * scorer's data/seasons.yaml.
+ */
+export const UPCOMING_SEASON: EarlySeason | undefined = {
+  slug: 'valentines-day-2027',
+  event: '2027-02-14',
+  start: '2027-01-24',
+  end: '2027-02-15',
+  theme: "Valentine's Day",
+};
 
 let cachedTrackers: CollectionEntry<'tracker'>[] | undefined;
 
