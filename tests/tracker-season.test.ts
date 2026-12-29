@@ -166,3 +166,15 @@ describe('tracker-season helpers', () => {
     expect(seasonPreStartNote(FIXTURE)).not.toContain('\u2014');
   });
 });
+
+describe('brandLifecycleLabel', () => {
+  it('leaves out an end call dated before the start', () => {
+    expect(brandLifecycleLabel({ sale_start: '2026-12-26', sale_end: '2026-12-23' })).toBe('Started Dec 26');
+  });
+
+  it('keeps an end call on or after the start, or with no start', () => {
+    expect(brandLifecycleLabel({ sale_start: '2026-12-26', sale_end: '2026-12-26' })).toBe('Started Dec 26; End call Dec 26');
+    expect(brandLifecycleLabel({ sale_start: '2026-12-24', sale_end: '2026-12-27' })).toBe('Started Dec 24; End call Dec 27');
+    expect(brandLifecycleLabel({ sale_end: '2026-12-23' })).toBe('End call Dec 23');
+  });
+});
