@@ -45,8 +45,8 @@ const description = `${v.month.rows.length} retail brands sent one inbox ${count
       <span class="accent num">{count(latest.sends!)}</span> marketing emails hit our inbox on {latestDay}
     </h1>
     <p class="lede pile-lede">
-      We're on the lists of {v.brands} retail brands and count every marketing email they send us.
-      That makes <strong class="num">{count(v.emails)}</strong> since {formatMedium(v.first)}, about {count(Math.round(v.recentPerDay))} a day this week.
+      We count every marketing email retail brands send our inbox: <strong class="num">{count(v.emails)}</strong> from {v.brands} brands since {formatMedium(v.first)}, about {count(Math.round(v.recentPerDay))} a day this week.{' '}
+      {v.month.rows.length} of those brands emailed us in the last 30 days.
     </p>
   </header>
 
@@ -66,7 +66,7 @@ const description = `${v.month.rows.length} retail brands sent one inbox ${count
     <aside class="rail" aria-label="Running totals">
       <dl class="card dark pile-stats">
         <div><dt class="eyebrow">Since {formatShort(v.first)}</dt><dd class="num">{count(v.emails)}</dd></div>
-        <div><dt class="eyebrow">Brands sending</dt><dd class="num">{v.brands}</dd></div>
+        <div><dt class="eyebrow">Brands since {formatShort(v.first)}</dt><dd class="num">{v.brands}</dd></div>
         <div><dt class="eyebrow">Biggest day</dt><dd class="num">{count(v.peakDay.sends!)} <span class="pile-sub">on {dayName(v.peakDay)}</span></dd></div>
         <div><dt class="eyebrow">Subject lines with a % in them</dt><dd class="num">{percentShare}%</dd></div>
       </dl>

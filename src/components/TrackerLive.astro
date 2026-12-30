@@ -4,6 +4,7 @@
 import Base from '../layouts/Base.astro';
 import { industryLabel } from '../config/industries';
 import { TOTAL_MAX } from '../config/rubric';
+import { SITE } from '../config/site';
 import { brandSlugs } from '../lib/brands';
 import { getAllEmails } from '../lib/content';
 import { formatDateTimeMT, formatMedium, formatShort } from '../lib/dates';
@@ -40,6 +41,7 @@ const range = `${formatShort(t.start)} to ${final ? formatMedium(t.end) : format
 const year = t.end.slice(0, 4);
 // The wrap-up: whole-season figures, shown only once the tracker is final.
 const season = final ? seasonSummary(t) : undefined;
+const selling = Boolean(SITE.founding.monthlyLink || SITE.founding.annualLink);
 const count = (n: number) => n.toLocaleString('en-US');
 // "A", "A and B", or "A, B and 3 more".
 const lastNames = season?.last?.brands ?? [];
@@ -190,9 +192,9 @@ const description = season
   <section class="section cta-band dark" aria-labelledby="bf-cta">
     <div>
       <p class="eyebrow">Watchlist</p>
-      <h2 id="bf-cta" class="display">The Watchlist is coming</h2>
+      <h2 id="bf-cta" class="display">{selling ? 'Watch the brands that matter to you' : 'The Watchlist is coming'}</h2>
     </div>
-    <a class="btn btn--accent" href="/watchlist/">Join the Watchlist waitlist</a>
+    <a class="btn btn--accent" href="/watchlist/">{selling ? 'See the Watchlist' : 'Join the Watchlist waitlist'}</a>
   </section>
 </Base>
 
