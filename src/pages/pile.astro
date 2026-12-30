@@ -45,7 +45,7 @@ const description = `${v.month.rows.length} retail brands sent one inbox ${count
       <span class="accent num">{count(latest.sends!)}</span> marketing emails hit our inbox on {latestDay}
     </h1>
     <p class="lede pile-lede">
-      We count every marketing email retail brands send our inbox: <strong class="num">{count(v.emails)}</strong> from {v.brands} brands since {formatMedium(v.first)}, about {count(Math.round(v.recentPerDay))} a day this week.
+      We count every marketing email retail brands send our inbox: <strong class="num">{count(v.emails)}</strong> from {v.brands} brands since {formatMedium(v.first)}, about {count(Math.round(v.recentPerDay))} a day this week.{' '}
       {v.month.rows.length} of those brands emailed us in the last 30 days.
     </p>
   </header>
