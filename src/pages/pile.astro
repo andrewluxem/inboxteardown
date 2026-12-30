@@ -35,9 +35,10 @@ const labelled = bars.filter((b) => b.label);
 
 const monthRows = v.month.rows.slice(0, 20);
 const cards = Object.entries(SHARE_CARDS) as [ShareCard, string][];
-const description = `${count(latest.sends!)} marketing emails hit our inbox on ${latestDay} from ${latest.brands} brands. ${count(v.emails)} since ${formatShort(v.first)}. Updated every morning.`;
+const monthTotal = v.month.rows.reduce((n, r) => n + r.sends, 0);
+const description = `${v.month.rows.length} retail brands sent one inbox ${count(monthTotal)} marketing emails from ${formatShort(v.month.start)} to ${formatShort(v.month.end)}. See how many each brand sent. Updated every morning.`;
 ---
-<Base title="The Pile" description={description} ogImage={ogPath.pile}>
+<Base title="How Many Emails Retail Brands Send" description={description} ogImage={ogPath.pile}>
   <header class="pile-hero">
     <p class="eyebrow num">The Pile · {formatLong(latest.date)} · Updated every morning</p>
     <h1 class="display pile-h1">
