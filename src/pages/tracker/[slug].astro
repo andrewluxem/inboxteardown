@@ -5,12 +5,15 @@
 // TrackerSeason for kind: season). Otherwise (no file, published: false, or no days yet) it is
 // the pre-start page (TrackerSoon) at the same URL, so a link to the tracker
 // never 404s, never shows "Day 0", and never shows unpublished data.
+// The upcoming season (UPCOMING_SEASON) also has its page here: TrackerEarly
+// until its own file has data to show.
 import type { GetStaticPaths } from 'astro';
 import TrackerDelivery from '../../components/TrackerDelivery.astro';
+import TrackerEarly from '../../components/TrackerEarly.astro';
 import TrackerLive from '../../components/TrackerLive.astro';
 import TrackerSeason from '../../components/TrackerSeason.astro';
 import TrackerSoon from '../../components/TrackerSoon.astro';
-import { CURRENT_TRACKER, CURRENT_TRACKER_KIND, CURRENT_TRACKER_START, getTrackers } from '../../lib/content';
+import { CURRENT_TRACKER, CURRENT_TRACKER_KIND, CURRENT_TRACKER_START, UPCOMING_SEASON, getTrackers } from '../../lib/content';
 import { isDelivery, isSeason, showsData } from '../../lib/tracker';
 import type { AnyTracker } from '../../lib/schemas';
 
@@ -21,14 +24,19 @@ export const getStaticPaths = (async () => {
   if (!trackers.some((t) => t.data.slug === CURRENT_TRACKER)) {
     paths.push({ params: { slug: CURRENT_TRACKER }, props: {} });
   }
+  if (UPCOMING_SEASON && !paths.some((p) => p.params.slug === UPCOMING_SEASON?.slug)) {
+    paths.push({ params: { slug: UPCOMING_SEASON.slug }, props: {} });
+  }
   return paths;
 }) satisfies GetStaticPaths;
 
 interface Props { tracker?: AnyTracker }
 const { tracker } = Astro.props;
+const early = UPCOMING_SEASON?.slug === Astro.params.slug ? UPCOMING_SEASON : undefined;
 ---
 {tracker && showsData(tracker)
   ? isDelivery(tracker) ? <TrackerDelivery tracker={tracker} />
     : isSeason(tracker) ? <TrackerSeason tracker={tracker} />
     : <TrackerLive tracker={tracker} />
+  : early ? <TrackerEarly season={early} />
   : <TrackerSoon start={tracker?.start ?? CURRENT_TRACKER_START} kind={CURRENT_TRACKER_KIND} tracker={tracker} />}

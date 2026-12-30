@@ -35,17 +35,18 @@ const labelled = bars.filter((b) => b.label);
 
 const monthRows = v.month.rows.slice(0, 20);
 const cards = Object.entries(SHARE_CARDS) as [ShareCard, string][];
-const description = `${count(latest.sends!)} marketing emails hit our inbox on ${latestDay} from ${latest.brands} brands. ${count(v.emails)} since ${formatShort(v.first)}. Updated every morning.`;
+const monthTotal = v.month.rows.reduce((n, r) => n + r.sends, 0);
+const description = `${v.month.rows.length} retail brands sent one inbox ${count(monthTotal)} marketing emails from ${formatShort(v.month.start)} to ${formatShort(v.month.end)}. See how many each brand sent. Updated every morning.`;
 ---
-<Base title="The Pile" description={description} ogImage={ogPath.pile}>
+<Base title="How Many Emails Retail Brands Send" description={description} ogImage={ogPath.pile}>
   <header class="pile-hero">
     <p class="eyebrow num">The Pile · {formatLong(latest.date)} · Updated every morning</p>
     <h1 class="display pile-h1">
       <span class="accent num">{count(latest.sends!)}</span> marketing emails hit our inbox on {latestDay}
     </h1>
     <p class="lede pile-lede">
-      We're on the lists of {v.brands} retail brands and count every marketing email they send us.
-      That makes <strong class="num">{count(v.emails)}</strong> since {formatMedium(v.first)}, about {count(Math.round(v.recentPerDay))} a day this week.
+      We count every marketing email retail brands send our inbox: <strong class="num">{count(v.emails)}</strong> from {v.brands} brands since {formatMedium(v.first)}, about {count(Math.round(v.recentPerDay))} a day this week.{' '}
+      {v.month.rows.length} of those brands emailed us in the last 30 days.
     </p>
   </header>
 
@@ -65,7 +66,7 @@ const description = `${count(latest.sends!)} marketing emails hit our inbox on $
     <aside class="rail" aria-label="Running totals">
       <dl class="card dark pile-stats">
         <div><dt class="eyebrow">Since {formatShort(v.first)}</dt><dd class="num">{count(v.emails)}</dd></div>
-        <div><dt class="eyebrow">Brands sending</dt><dd class="num">{v.brands}</dd></div>
+        <div><dt class="eyebrow">Brands since {formatShort(v.first)}</dt><dd class="num">{v.brands}</dd></div>
         <div><dt class="eyebrow">Biggest day</dt><dd class="num">{count(v.peakDay.sends!)} <span class="pile-sub">on {dayName(v.peakDay)}</span></dd></div>
         <div><dt class="eyebrow">Subject lines with a % in them</dt><dd class="num">{percentShare}%</dd></div>
       </dl>

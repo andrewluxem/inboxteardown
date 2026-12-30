@@ -1,0 +1,137 @@
+---
+// A coming season's page before its daily tracker has data: the brands that
+// have already named the season, when, and what earlier trackers say about
+// timing. Counts and dates only: no subject lines and no links to emails.
+// Rebuilt with every nightly board. Once the season's file is published, the
+// same URL shows TrackerSeason instead.
+import Base from '../layouts/Base.astro';
+import { getAllEmails, getTrackedBrands, getTracker, getWindowEnd } from '../lib/content';
+import { formatMedium, formatShort } from '../lib/dates';
+import { ogPath } from '../lib/og';
+import { hasStarted, isDelivery, isFinal, isSeason, seasonWords, splitSeasonSlug } from '../lib/tracker';
+import { blackFridayPace, christmasCutoff, earlyMentions, type EarlySeason } from '../lib/tracker-early';
+
+interface Props { season: EarlySeason }
+const { season } = Astro.props;
+const { title: name } = seasonWords(splitSeasonSlug(season.slug).season);
+const year = season.event.slice(0, 4);
+
+const emails = await getAllEmails();
+const brands = await getTrackedBrands();
+const mentions = earlyMentions(emails, brands, season);
+const through = [await getWindowEnd(), season.end].sort()[0]!;
+const since = emails.map((e) => e.sendDate).sort()[0]!;
+
+const bf = (await getTracker('black-friday-2026'))?.data;
+const bfFinal = bf && isFinal(bf) && !isDelivery(bf) && !isSeason(bf) ? bf : undefined;
+const pace = bfFinal ? blackFridayPace(bfFinal, season.event) : [];
+const xmas = (await getTracker('christmas-delivery-2026'))?.data;
+const cutoff = xmas && isDelivery(xmas) && isFinal(xmas) ? christmasCutoff(xmas, season.event) : undefined;
+
+const dayWord = (n: number) => (n === 0 ? 'On the day' : `${n} ${n === 1 ? 'day' : 'days'}`);
+const title = `${name} Emails ${year}: When Brands Start`;
+const verb = mentions.length === 1 ? 'has' : 'have';
+const description = mentions.length
+  ? `${mentions.length} of ${brands.length} retail brands ${verb} named ${name} in a subject line or preheader through ${formatMedium(through)}. See who and when.`
+  : `None of the ${brands.length} retail brands we track had named ${name} in a subject line or preheader through ${formatMedium(through)}. Checked every morning.`;
+---
+<Base title={title} description={description} ogImage={ogPath.tracker(season.slug)}>
+  <p class="eyebrow num">{name} {year} · Through {formatMedium(through)} · Checked every morning</p>
+  <h1 class="display early-h1"><span class="accent">{mentions.length} of {brands.length}</span> brands {verb} named {name}</h1>
+  <p class="lede early-lede">
+    {mentions.length
+      ? `Counted from subject lines and preheaders. The first came on ${formatMedium(mentions[0]!.date)}, ${mentions[0]!.daysBefore} days ahead.`
+      : `No brand we track has named ${name} in a subject line or preheader yet.`}
+    {!hasStarted(season.start) && ` Daily tracking starts ${formatShort(season.start)}.`}
+  </p>
+
+  <section class="section" aria-labelledby="early-first">
+    <h2 id="early-first" class="display">First mentions</h2>
+    {mentions.length ? (
+      <div class="card early-scroll">
+        <table class="early-table">
+          <thead><tr><th scope="col">Brand</th><th scope="col">First mention</th><th scope="col">Before {formatShort(season.event)}</th></tr></thead>
+          <tbody>
+            {mentions.map((m) => (
+              <tr>
+                <th scope="row"><a href={`/brand/${m.slug}/`}>{m.name}</a></th>
+                <td class="num">{formatShort(m.date)}</td>
+                <td class="num">{m.daysBefore < 0 ? 'After' : dayWord(m.daysBefore)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <p class="early-p">None yet. The first brand to name {name} will be listed here the next morning, with the date.</p>
+    )}
+  </section>
+
+  {bfFinal && pace.length > 0 && (
+    <section class="section" aria-labelledby="early-pace">
+      <h2 id="early-pace" class="display">How early brands started Black Friday</h2>
+      <p class="early-p">
+        This is our first {name} season, so there is no past year to compare. The closest record we have is <a href={`/tracker/${bfFinal.slug}/`}>Black Friday 2026</a>, across {bfFinal.cohort_size} brands.
+        The last column shows the same point before {formatShort(season.event)}. It is a yardstick, not a forecast: Black Friday is a sale, and {name} is mostly gifts.
+      </p>
+      <div class="card early-scroll">
+        <table class="early-table">
+          <thead><tr><th scope="col">Days before</th><th scope="col">Black Friday brands started</th><th scope="col">Same point for {name}</th></tr></thead>
+          <tbody>
+            {pace.map((p) => (
+              <tr>
+                <th scope="row">{dayWord(p.daysBefore)}</th>
+                <td class="num">{p.started} of {bfFinal.cohort_size}</td>
+                <td class="num">{formatShort(p.eventDate)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  {cutoff && xmas && (
+    <section class="section" aria-labelledby="early-cutoff">
+      <h2 id="early-cutoff" class="display">When to say “order by”</h2>
+      <p class="early-p">
+        For Christmas, {cutoff.brands} brands named an order-by date, leaving out faster-shipping dates. The middle one was {formatShort(cutoff.date)}, {cutoff.daysBefore} days ahead (<a href={`/tracker/${xmas.slug}/`}>Christmas delivery 2026</a>).
+        The same gap before {name} is {formatShort(cutoff.eventDate)}. Check your own carrier’s cutoffs before you promise a date.
+      </p>
+    </section>
+  )}
+
+  {season.slug === 'valentines-day-2027' && (
+    <section class="section" aria-labelledby="early-dates">
+      <h2 id="early-dates" class="display">Dates to plan around</h2>
+      <ul class="early-dates">
+        <li><strong>Sunday, February 14:</strong> Valentine’s Day, and <a href="https://www.nfl.com/news/super-bowl-lxi-event-info-overview">Super Bowl LXI</a> the same day.</li>
+        <li><strong>Monday, February 15:</strong> Presidents’ Day, so the holiday weekend and Valentine’s Day share the same days.</li>
+      </ul>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="early-how">
+    <h2 id="early-how" class="display">How we count</h2>
+    <p class="early-p">
+      A brand counts from its first email in our inbox that names {season.slug.startsWith('valentines-day') ? 'Valentine’s or Galentine’s Day' : name} in the subject line or preheader. We have tracked one inbox since {formatMedium(since)}, so your own emails from a brand may differ.
+      The daily tracker will also read the body of each email, so its count can be higher than this one.
+    </p>
+    <p class="early-p"><a href="/tracker/">All trackers</a> · <a href="/watchlist/">Watch the brands that matter to you</a></p>
+  </section>
+</Base>
+
+<style>
+  .early-h1 { margin-top: 14px; max-width: 9.5em; }
+  .early-lede { margin-top: 18px; }
+  .early-p { margin-top: 12px; max-width: var(--measure); color: var(--ink-2); }
+  .early-scroll { overflow-x: auto; padding: 0; margin-top: 16px; max-width: 760px; }
+  .early-table { width: 100%; border-collapse: collapse; }
+  .early-table th, .early-table td { padding: 12px 16px; text-align: left; border-top: 1px solid var(--rule-2); vertical-align: top; }
+  .early-table thead th { background: var(--header-bg-2); border-top: 0; font-family: var(--font-mono); font-size: var(--eyebrow); font-weight: 500; text-transform: uppercase; letter-spacing: var(--tracking); color: var(--muted); }
+  .early-table tbody th { font-weight: 600; }
+  .early-table tbody th a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+  .early-dates { margin-top: 12px; padding-left: 1.25em; max-width: var(--measure); color: var(--ink-2); }
+  .early-dates li + li { margin-top: 8px; }
+  @media (max-width: 520px) { .early-table th, .early-table td { padding: 10px 12px; } }
+</style>

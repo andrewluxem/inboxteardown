@@ -3,9 +3,9 @@
 // exists) and the finished ones, which stay here as that year's record. Each
 // links to its own page; a tracker's data shows here only when its page shows it.
 import Base from '../../layouts/Base.astro';
-import { CURRENT_TRACKER, CURRENT_TRACKER_KIND, CURRENT_TRACKER_START, getTrackers } from '../../lib/content';
+import { CURRENT_TRACKER, CURRENT_TRACKER_KIND, CURRENT_TRACKER_START, UPCOMING_SEASON, getTrackers } from '../../lib/content';
 import { formatMedium, formatShort } from '../../lib/dates';
-import { dayLabel, isFinal, preStartSummary, showsData, trackerCopy, trackerHeadline } from '../../lib/tracker';
+import { dayLabel, hasStarted, isFinal, preStartSummary, showsData, trackerCopy, trackerHeadline } from '../../lib/tracker';
 
 const files = (await getTrackers()).map((t) => t.data);
 const rows = files.map((t) => ({
@@ -27,6 +27,20 @@ if (!files.some((t) => t.slug === CURRENT_TRACKER)) {
     range: `From ${formatMedium(CURRENT_TRACKER_START)}`,
     summary: preStartSummary(CURRENT_TRACKER_START),
   });
+}
+if (UPCOMING_SEASON && !files.some((t) => t.slug === UPCOMING_SEASON!.slug && showsData(t))) {
+  const { slug, start, end } = UPCOMING_SEASON;
+  const row = {
+    slug,
+    title: trackerCopy('season', start, undefined, slug).title,
+    start,
+    label: hasStarted(start) ? 'Under way' : 'Coming up',
+    range: `${formatShort(start)} to ${formatMedium(end)}`,
+    summary: `Which brands have started early, checked every morning.${hasStarted(start) ? '' : ` Daily tracking starts ${formatShort(start)}.`}`,
+  };
+  const i = rows.findIndex((r) => r.slug === slug);
+  if (i >= 0) rows[i] = row;
+  else rows.push(row);
 }
 rows.sort((a, b) => b.start.localeCompare(a.start));
 ---

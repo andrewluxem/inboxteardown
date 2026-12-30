@@ -111,10 +111,11 @@ export function formatDiscount(b: Pick<Brand, 'discount' | 'up_to' | 'extra_disc
   return b.extra_discount && b.extra_discount !== b.discount ? `${base} (+${b.extra_discount}%)` : base;
 }
 
+/** An end call dated before the start belongs to an earlier sale, so it is left out. */
 export function brandLifecycleLabel(b: Pick<Brand, 'sale_start' | 'sale_end' | 'extended_at'>): string {
   const parts: string[] = [];
   if (b.sale_start) parts.push(`Started ${formatShort(b.sale_start)}`);
-  if (b.sale_end) parts.push(`End call ${formatShort(b.sale_end)}`);
+  if (b.sale_end && !(b.sale_start && b.sale_end < b.sale_start)) parts.push(`End call ${formatShort(b.sale_end)}`);
   if (b.extended_at) parts.push(`Extended ${formatShort(b.extended_at)}`);
   return parts.join('; ');
 }

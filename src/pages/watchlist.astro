@@ -15,7 +15,7 @@ const included = [
   'A next-morning alert when a watched brand sends',
 ];
 ---
-<Base title="Watchlist" description="Pick up to 5 brands Inbox Teardown scores and follow every email we receive from them. Founding members lock in a lower rate.">
+<Base title="Watchlist: Competitor Email Monitoring for Retail" description="Competitor email monitoring for retail teams: pick up to 5 brands Inbox Teardown scores and follow every email we receive from them. Founding members lock in a lower rate.">
   <div class="wl-layout">
     <div class="wl-intro">
       <p class="eyebrow">Watchlist · {selling ? 'Founding seats open' : 'Waitlist open'}</p>
@@ -52,21 +52,28 @@ const included = [
   </div>
 </Base>
 <script>
+  import { pageSource } from '../lib/purchase-source';
+
   // A brand page's "Watch <brand>" button links here with ?brand=<slug>.
   // Show it, and pass it to Stripe as client_reference_id so the purchase
-  // records which brand the buyer started from.
+  // records which brand the buyer started from. From any other page of ours,
+  // pass that page instead (page-pile, page-tracker-black-friday-2026).
   const slug = new URLSearchParams(location.search).get('brand');
   const box = document.querySelector<HTMLElement>('[data-picked]');
   const names: Record<string, string> = JSON.parse(box?.dataset.brands ?? '{}');
+  let source = pageSource(document.referrer, location.origin);
   if (slug && /^[a-z0-9-]{1,80}$/.test(slug) && Object.hasOwn(names, slug)) {
     const name = document.querySelector<HTMLElement>('[data-picked-name]');
     if (name && box) {
       name.textContent = names[slug]!;
       box.hidden = false;
     }
+    source = `brand-${slug}`;
+  }
+  if (source) {
     for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-checkout]')) {
       const url = new URL(a.href);
-      url.searchParams.set('client_reference_id', `brand-${slug}`);
+      url.searchParams.set('client_reference_id', source);
       a.href = url.toString();
     }
   }

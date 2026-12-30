@@ -18,7 +18,9 @@ digests launch. This is the process the site's promises depend on:
    payments so a sale is never found a day late.
 2. For each new subscription, note the `client_reference_id` on the Checkout
    Session. `brand-<slug>` means the buyer came from that brand's page and
-   wants it on their watchlist.
+   wants it on their watchlist. `page-<path>` (such as `page-pile` or
+   `page-tracker-black-friday-2026`) is the free page they came from. The owner
+   alert email shows only `brand-` sources, so check Stripe for the rest.
 3. Update the seat count (below). Stripe limits completed sessions per link,
    not across both, so the combined count is kept by hand.
 
