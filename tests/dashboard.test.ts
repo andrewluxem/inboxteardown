@@ -168,6 +168,8 @@ describe('member gate', () => {
     expect(areaOf('/app/')).toBe('app');
     expect(areaOf('/admin/jobs/')).toBe('admin');
     expect(areaOf('/login/')).toBe('auth');
+    expect(areaOf('/set-password/')).toBe('auth');
+    expect(areaOf('/forgot-password/')).toBe('auth');
     expect(areaOf('/apple/')).toBeNull();
     expect(areaOf('/administer/')).toBeNull();
   });

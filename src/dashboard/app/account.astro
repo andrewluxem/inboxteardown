@@ -16,14 +16,14 @@ const plan = planCard(subs.data as SubRow[], comps.data as CompRow[], member.isA
 <DashLayout title="Account" area="app">
   <p class="eyebrow">Account</p>
   <h1 class="display">Your account</h1>
-  <p class="lede">Password changes, billing and linking another purchase email arrive before launch.</p>
+  <p class="lede">Billing and linking another purchase email arrive before launch.</p>
 
   <div class="grid">
     <section class="card" aria-labelledby="login-h">
       <h2 id="login-h" class="eyebrow">Sign-in</h2>
       <dl class="kv">
         <div><dt>Email</dt><dd>{member.email}</dd></div>
-        <div><dt>Password</dt><dd>Set · <button class="linkish" type="button" disabled>Change password</button></dd></div>
+        <div><dt>Password</dt><dd><a href="/set-password/">Change password</a></dd></div>
       </dl>
       <form method="post" action="/logout/"><button class="btn btn--ghost" type="submit">Sign out</button></form>
     </section>
@@ -56,6 +56,5 @@ const plan = planCard(subs.data as SubRow[], comps.data as CompRow[], member.isA
   .kv div { display: grid; grid-template-columns: 90px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
   .kv dt { color: var(--muted); }
   .small { font-size: var(--text-sm); }
-  .linkish { background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; font: inherit; }
   .field input { min-height: var(--touch); flex: 1 1 200px; padding: 0 12px; }
 </style>
