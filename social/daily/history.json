@@ -101,6 +101,16 @@
       ],
       "slides": 5,
       "episode_dir": "social/episodes/daily/2026-12-23-blue-nile-mobile-layout"
+    },
+    {
+      "date": "2027-01-01",
+      "format": "One Send",
+      "slug": "2027-01-01-qvc-button-hierarchy",
+      "brands": [
+        "qvc"
+      ],
+      "slides": 5,
+      "episode_dir": "social/episodes/daily/2027-01-01-qvc-button-hierarchy"
     }
   ]
 }

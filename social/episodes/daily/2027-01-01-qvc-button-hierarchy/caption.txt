@@ -1,0 +1,15 @@
+QVC's Dec 31, 2026 email fits a 375px phone screen, stays at 98KB HTML (under Gmail's 102KB clipping limit), includes alt text on all 33 content images, and carries about 469 words of live text.
+
+On the Jan 1, 2027 board, it failed four automated checks and scored 27/40 (Solid, Rubric v1.0, pre-calibration).
+
+The first issue starts in the hero. The top three button graphics ("Shop Now" in the $20 off banner, "Shop Now" under the bracelet hero, and "Shop the TSV") are baked into image slices. The first real HTML button ("Shop Now") starts 2,046px down, past three phone screens and past the 667px threshold. Main button position failed. Design & hierarchy scored 2/5.
+
+The second issue sits in the product stack. All three live HTML buttons use the same navy block and the same "Shop Now" label. Single main button failed (3 of 3 identical). Body text size failed at a 10px median (90% under 14px, against a 13px minimum), and Plain-text version failed as missing. Call to action scored 3/5. Technical hygiene scored 4/5.
+
+Four targeted updates clear those checks: move the primary hero CTA into live HTML at or above 667px, keep fewer than three buttons at the same visual weight, raise median body copy to at least 13px, and include a plain-text part.
+
+Full scorecard: inboxteardown.com/email/2027-01-01-qvc-2/
+QVC archive: inboxteardown.com/brand/qvc/
+Link in bio for the Jan 1, 2027 board at inboxteardown.com.
+
+#emailmarketing #emaildesign #lifecyclemarketing

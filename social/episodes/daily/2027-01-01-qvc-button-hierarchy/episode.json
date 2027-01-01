@@ -1,0 +1,242 @@
+{
+  "slug": "2027-01-01-qvc-button-hierarchy",
+  "date": "2027-01-01",
+  "format": "One Send",
+  "series_label": "ONE SEND",
+  "series_sublabel": "JAN 1, 2027",
+  "title": "QVC: FIRST LIVE BUTTON AT 2,046PX",
+  "footer_left": "@INBOXTEARDOWN · INBOXTEARDOWN.COM",
+  "footer_right": "Rubric v1.0, pre-calibration",
+  "slides": [
+    {
+      "type": "cover",
+      "role": "COVER",
+      "kicker": "ONE SEND · DEC 31, 2026 SEND",
+      "badge": "27/40 · SOLID",
+      "headlineParts": [
+        { "text": "QVC'S FIRST LIVE BUTTON STARTS AT " },
+        { "text": "2,046PX", "accent": true }
+      ],
+      "dek": "The top three Shop Now graphics are baked into images. Three identical HTML buttons sit lower on the Jan 1, 2027 board.",
+      "stats": [
+        {
+          "value": "27",
+          "suffix": "/40",
+          "label": "SOLID BAND · DESIGN 2/5"
+        },
+        {
+          "value": "2,046px",
+          "label": "FIRST LIVE BUTTON (LIMIT 667PX)"
+        },
+        {
+          "value": "3 of 3",
+          "label": "IDENTICAL LIVE SHOP NOW BUTTONS"
+        }
+      ],
+      "rubricNote": "Rubric v1.0, pre-calibration. Source: Jan 1, 2027 board.",
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2027-01-01/2027-01-01-qvcs-todays-special-value-1.webp",
+        "barLeft": "QVC · 375PX",
+        "barRight": "DEC 31, 2026",
+        "cropTopPx": 45,
+        "sourceWidth": 375,
+        "alt": "Top section of QVC Dec 31, 2026 promotional email at 375px phone width"
+      }
+    },
+    {
+      "type": "annotated-send",
+      "role": "ANNOTATED SEND",
+      "kicker": "JAN 1, 2027 BOARD · QVC",
+      "headline": "CLEAN FIT, FOUR FAILED CHECKS",
+      "badge": "27/40 SOLID",
+      "band": "solid",
+      "subjectLabel": "SUBJECT & PREHEADER (4/5)",
+      "subject": "A Message That Marks the Moment + Get $20 Off",
+      "preheader": "Preheader: \"Today Only! Inspirational Jewelry on Sale\"",
+      "checksHeading": "NAMED CHECKS",
+      "checksSub": "18 PASS · 4 FAIL",
+      "checks": [
+        {
+          "name": "Phone width",
+          "detail": "Fits 375px screen · HTML 98KB",
+          "status": "pass",
+          "badge": "PASS"
+        },
+        {
+          "name": "Main button position",
+          "detail": "2,046px down (limit <= 667px)",
+          "status": "fail",
+          "badge": "FAIL"
+        },
+        {
+          "name": "Single main button",
+          "detail": "3 of 3 identical Shop Now buttons",
+          "status": "fail",
+          "badge": "FAIL"
+        },
+        {
+          "name": "Body text size",
+          "detail": "10px median (limit >= 13px)",
+          "status": "fail",
+          "badge": "FAIL"
+        },
+        {
+          "name": "Plain-text version",
+          "detail": "Missing (Technical hygiene 4/5)",
+          "status": "fail",
+          "badge": "FAIL"
+        }
+      ],
+      "legend": [
+        { "key": "1", "text": "Banner Shop Now is baked into the image." },
+        { "key": "2", "text": "Hero Shop Now graphic sits below 667px." }
+      ],
+      "footnote": "Rubric v1.0, pre-calibration. Design & hierarchy scored 2/5.",
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2027-01-01/2027-01-01-qvcs-todays-special-value-1.webp",
+        "barLeft": "QVC · TOP HERO",
+        "barRight": "120 TO 865PX",
+        "cropTopPx": 120,
+        "sourceWidth": 375,
+        "alt": "Annotated top hero of QVC email showing two image-baked Shop Now graphics",
+        "annotations": [
+          {
+            "label": "1",
+            "top": 10.0,
+            "left": 27.0,
+            "width": 46.0,
+            "height": 4.2
+          },
+          {
+            "label": "2",
+            "top": 88.2,
+            "left": 27.0,
+            "width": 46.0,
+            "height": 4.2
+          }
+        ]
+      }
+    },
+    {
+      "type": "callout-single",
+      "role": "CALLOUT 01",
+      "index": "01",
+      "dimension": "MAIN BUTTON POSITION",
+      "headline": "FIRST HTML BUTTON AT 2,046PX",
+      "paragraphs": [
+        "QVC passes phone width at 375px and stays at 98KB HTML. The top three buttons are still baked into image slices.",
+        "The first live HTML button starts 2,046px down, past three phone screens. Main button position failed. Design & hierarchy scored 2/5."
+      ],
+      "legend": [
+        { "key": "1", "text": "Shop the TSV graphic is part of an image slice." },
+        { "key": "2", "text": "First live HTML Shop Now button starts at 2,046px." }
+      ],
+      "evidence": {
+        "label": "CHECK & THRESHOLD",
+        "value": "Main button position: FAIL at 2,046px (limit <= 667px). Live text: about 469 words. Rubric v1.0, pre-calibration."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2027-01-01/2027-01-01-qvcs-todays-special-value-1.webp",
+        "barLeft": "QVC · CARD 01",
+        "barRight": "1,450 TO 2,295PX",
+        "cropTopPx": 1450,
+        "sourceWidth": 375,
+        "alt": "Mid-email view of QVC send showing image-baked Shop the TSV and first live HTML Shop Now button at 2046px",
+        "annotations": [
+          {
+            "label": "1",
+            "top": 8.4,
+            "left": 26.5,
+            "width": 47.0,
+            "height": 3.8
+          },
+          {
+            "label": "2",
+            "top": 71.8,
+            "left": 26.5,
+            "width": 47.0,
+            "height": 4.6
+          }
+        ]
+      }
+    },
+    {
+      "type": "callout-single",
+      "role": "CALLOUT 02",
+      "index": "02",
+      "dimension": "SINGLE MAIN BUTTON",
+      "headline": "THREE IDENTICAL LIVE BUTTONS",
+      "paragraphs": [
+        "All three live HTML buttons share the same navy rectangle and Shop Now copy. None visually outranks the other two.",
+        "Single main button failed (3 of 3 identical). Body text size failed at 10px median (90% under 14px). Call to action scored 3/5."
+      ],
+      "legend": [
+        { "key": "1", "text": "Live button 2: Shop Now on silver zircon ring." },
+        { "key": "2", "text": "Live button 3: identical Shop Now on two-tone ring." }
+      ],
+      "evidence": {
+        "label": "CHECKS & THRESHOLDS",
+        "value": "Single main button: FAIL (< 3 identical required). Body text size: FAIL at 10px (limit >= 13px). Rubric v1.0, pre-calibration."
+      },
+      "specimen": {
+        "src": "https://fnlmdoepsgemyryt.public.blob.vercel-storage.com/shots/2027-01-01/2027-01-01-qvcs-todays-special-value-1.webp",
+        "barLeft": "QVC · RINGS",
+        "barRight": "2,345 TO 3,190PX",
+        "cropTopPx": 2345,
+        "sourceWidth": 375,
+        "alt": "Lower product cards of QVC email showing two additional identical navy Shop Now HTML buttons",
+        "annotations": [
+          {
+            "label": "1",
+            "top": 26.3,
+            "left": 26.5,
+            "width": 47.0,
+            "height": 4.6
+          },
+          {
+            "label": "2",
+            "top": 88.5,
+            "left": 26.5,
+            "width": 47.0,
+            "height": 4.6
+          }
+        ]
+      }
+    },
+    {
+      "type": "closing",
+      "role": "TAKEAWAY & CTA",
+      "kicker": "PRACTITIONER TAKEAWAYS · QVC",
+      "headline": "WHAT CLEARS THESE CHECKS",
+      "takeaways": [
+        {
+          "tag": "MAIN BUTTON POSITION",
+          "title": "Build the hero CTA in live HTML at or above 667px",
+          "body": "Clears Main button position (limit <= 667px)."
+        },
+        {
+          "tag": "SINGLE MAIN BUTTON",
+          "title": "Style secondary product card CTAs lighter than the hero",
+          "body": "Clears Single main button (fewer than 3 identical)."
+        },
+        {
+          "tag": "READABILITY & HYGIENE",
+          "title": "Set body copy to 13px+ and ship a plain-text part",
+          "body": "Clears Body text size (>= 13px) and Plain-text version."
+        }
+      ],
+      "links": [
+        {
+          "label": "FULL SCORECARD · JAN 1, 2027 BOARD",
+          "url": "inboxteardown.com/email/2027-01-01-qvc-2/",
+          "tag": "SCORECARD"
+        }
+      ],
+      "cta": {
+        "kicker": "READ THE FULL ARCHIVE",
+        "text": "See all 23 checks and inboxteardown.com/brand/qvc/ via the link in bio at inboxteardown.com."
+      },
+      "meta": "QVC (Dec 31, 2026 send, Jan 1, 2027 board) · 27/40 Solid · Rubric v1.0, pre-calibration."
+    }
+  ]
+}
