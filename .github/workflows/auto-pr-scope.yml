@@ -5,11 +5,14 @@
 #                    (checked first: these branches are auto/* too)
 #   other auto/*     the nightly publisher: src/content/scoreboard/ and the
 #                    current tracker file
-#                    src/content/tracker/christmas-delivery-2026.md (the
-#                    finished Black Friday 2026 file is not writable)
+#                    src/content/tracker/eoy-winter-clearance-2026-27.md
+#                    (the finished Black Friday and Christmas delivery 2026
+#                    files are not writable)
 # Any other changed path (including the old path of a rename) fails this
-# check; every other PR passes. Runs no PR code: the file list comes from the
-# GitHub API.
+# check. On every other PR the job is skipped, which costs no runner time and
+# which GitHub counts as a pass for a required check. Keep the condition on the
+# job: a branch or path filter under "on" would leave the check pending and
+# block the merge. Runs no PR code: the file list comes from the GitHub API.
 name: auto-pr-scope
 
 on:
@@ -21,7 +24,9 @@ permissions:
 
 jobs:
   auto-pr-scope:
+    if: startsWith(github.head_ref, 'auto/')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: auto/ PRs change only their own content
         env:
@@ -38,9 +43,9 @@ jobs:
               what='src/content/teardowns/YYYY-MM-DD-week-of-YYYY-MM-DD.md'
               ok='are weekly teardown posts' ;;
             auto/*)
-              allowed='^(src/content/scoreboard/.+|src/content/tracker/christmas-delivery-2026\.md)$'
-              what='src/content/scoreboard/ and src/content/tracker/christmas-delivery-2026.md'
-              ok='are boards or the Christmas delivery tracker file' ;;
+              allowed='^(src/content/scoreboard/.+|src/content/tracker/eoy-winter-clearance-2026-27\.md)$'
+              what='src/content/scoreboard/ and src/content/tracker/eoy-winter-clearance-2026-27.md'
+              ok='are boards or the winter clearance tracker file' ;;
             *) echo "head branch $HEAD_REF is not auto/*: nothing to check"; exit 0 ;;
           esac
           files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" \

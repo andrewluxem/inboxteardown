@@ -13,8 +13,9 @@ import { biggestDays } from '../lib/volume';
 const v = await getVolume();
 const count = (n: number) => n.toLocaleString('en-US');
 const dayName = (d: { date: string; label?: string }) => d.label ?? formatShort(d.date);
-const yesterday = v.latest;
-const top = yesterday.top.slice(0, 5);
+const latest = v.latest;
+const latestDay = dayName(latest);
+const top = latest.top.slice(0, 5);
 const leaders = v.leaderboard.slice(0, 15);
 const bursts = biggestDays(v, 5);
 const percentShare = Math.round((v.percentSubjects / v.emails) * 100);
@@ -34,23 +35,24 @@ const labelled = bars.filter((b) => b.label);
 
 const monthRows = v.month.rows.slice(0, 20);
 const cards = Object.entries(SHARE_CARDS) as [ShareCard, string][];
-const description = `${count(yesterday.sends!)} marketing emails hit our inbox yesterday from ${yesterday.brands} brands. ${count(v.emails)} since ${formatShort(v.first)}. Updated every morning.`;
+const monthTotal = v.month.rows.reduce((n, r) => n + r.sends, 0);
+const description = `${v.month.rows.length} retail brands sent one inbox ${count(monthTotal)} marketing emails from ${formatShort(v.month.start)} to ${formatShort(v.month.end)}. See how many each brand sent. Updated every morning.`;
 ---
-<Base title="The Pile" description={description} ogImage={ogPath.pile}>
+<Base title="How Many Emails Retail Brands Send" description={description} ogImage={ogPath.pile}>
   <header class="pile-hero">
-    <p class="eyebrow num">The Pile · {formatLong(yesterday.date)} · Updated every morning</p>
+    <p class="eyebrow num">The Pile · {formatLong(latest.date)} · Updated every morning</p>
     <h1 class="display pile-h1">
-      <span class="accent num">{count(yesterday.sends!)}</span> marketing emails hit our inbox {yesterday.label ? `on ${yesterday.label}` : 'yesterday'}
+      <span class="accent num">{count(latest.sends!)}</span> marketing emails hit our inbox on {latestDay}
     </h1>
     <p class="lede pile-lede">
-      We're on the lists of {v.brands} retail brands and count every marketing email they send us.
-      That makes <strong class="num">{count(v.emails)}</strong> since {formatMedium(v.first)}, about {count(Math.round(v.recentPerDay))} a day this week.
+      We count every marketing email retail brands send our inbox: <strong class="num">{count(v.emails)}</strong> from {v.brands} brands since {formatMedium(v.first)}, about {count(Math.round(v.recentPerDay))} a day this week.{' '}
+      {v.month.rows.length} of those brands emailed us in the last 30 days.
     </p>
   </header>
 
   <div class="with-rail pile-top">
     <section class="main" aria-labelledby="yday-h">
-      <h2 id="yday-h" class="eyebrow">Who sent the most yesterday</h2>
+      <h2 id="yday-h" class="eyebrow">Who sent the most on {latestDay}</h2>
       <ol class="pile-list">
         {top.map((b) => (
           <li>
@@ -59,12 +61,12 @@ const description = `${count(yesterday.sends!)} marketing emails hit our inbox y
           </li>
         ))}
       </ol>
-      <p class="pile-cta"><a class="btn btn--accent" href="/">See how yesterday's emails scored</a></p>
+      <p class="pile-cta"><a class="btn btn--accent" href="/">See how these emails scored</a></p>
     </section>
     <aside class="rail" aria-label="Running totals">
       <dl class="card dark pile-stats">
         <div><dt class="eyebrow">Since {formatShort(v.first)}</dt><dd class="num">{count(v.emails)}</dd></div>
-        <div><dt class="eyebrow">Brands sending</dt><dd class="num">{v.brands}</dd></div>
+        <div><dt class="eyebrow">Brands since {formatShort(v.first)}</dt><dd class="num">{v.brands}</dd></div>
         <div><dt class="eyebrow">Biggest day</dt><dd class="num">{count(v.peakDay.sends!)} <span class="pile-sub">on {dayName(v.peakDay)}</span></dd></div>
         <div><dt class="eyebrow">Subject lines with a % in them</dt><dd class="num">{percentShare}%</dd></div>
       </dl>
@@ -193,7 +195,7 @@ const description = `${count(yesterday.sends!)} marketing emails hit our inbox y
 </Base>
 <style>
   .pile-hero { padding-bottom: 8px; }
-  .pile-h1 { margin-top: 12px; max-width: 18ch; }
+  .pile-h1 { margin-top: 12px; max-width: 8.42em; }
   .pile-h1 .accent { display: block; font-size: 1.9em; line-height: 0.85; }
   .pile-lede { margin-top: 20px; }
   .pile-top { margin-top: 40px; }

@@ -3,7 +3,7 @@
 import { formatShort } from './dates';
 import type { SeasonTheme, SeasonTracker } from './schemas';
 import { median } from './scoring';
-import { launchGrid, preStartLabel } from './tracker';
+import { launchGrid, preStartLabel, seasonStartedDefinition } from './tracker';
 
 type Brand = SeasonTracker['brands'][number];
 
@@ -32,10 +32,8 @@ export function seasonPreStartNote(t: Pick<SeasonTracker, 'start' | 'recorded_si
   );
 }
 
-export function seasonDefinition(t: Pick<SeasonTracker, 'metrics'>): string {
-  const parts = [
-    'A brand counts from its first email in our inbox matching the season signals in the subject, preheader, body (excluding the footer) or image alt text.',
-  ];
+export function seasonDefinition(t: Pick<SeasonTracker, 'metrics' | 'season'>): string {
+  const parts = [seasonStartedDefinition(t.season)];
   if (hasMetric(t, 'order_by_dates')) {
     parts.push('Order-by dates are extracted from explicit shipping cutoff lines.');
   }
@@ -113,10 +111,11 @@ export function formatDiscount(b: Pick<Brand, 'discount' | 'up_to' | 'extra_disc
   return b.extra_discount && b.extra_discount !== b.discount ? `${base} (+${b.extra_discount}%)` : base;
 }
 
+/** An end call dated before the start belongs to an earlier sale, so it is left out. */
 export function brandLifecycleLabel(b: Pick<Brand, 'sale_start' | 'sale_end' | 'extended_at'>): string {
   const parts: string[] = [];
   if (b.sale_start) parts.push(`Started ${formatShort(b.sale_start)}`);
-  if (b.sale_end) parts.push(`End call ${formatShort(b.sale_end)}`);
+  if (b.sale_end && !(b.sale_start && b.sale_end < b.sale_start)) parts.push(`End call ${formatShort(b.sale_end)}`);
   if (b.extended_at) parts.push(`Extended ${formatShort(b.extended_at)}`);
   return parts.join('; ');
 }

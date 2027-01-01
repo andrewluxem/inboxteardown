@@ -157,18 +157,60 @@ export function trackerHeadline(t: AnyTracker): { count: string; rest: string } 
   const rest = isDelivery(t)
     ? final ? 'brands named a Christmas order-by date' : 'brands have named a Christmas order-by date'
     : isSeason(t)
-      ? final ? 'brands participated in this season' : 'brands have started this season'
+      ? final ? `brands ran ${seasonWords(t.season).sale}` : `brands have started ${seasonWords(t.season).sale}`
       : final ? 'brands participated in Black Friday' : 'brands have started Black Friday';
   return { count: `${launched} of ${t.cohort_size}`, rest };
+}
+
+interface SeasonWords {
+  title: string;
+  sale: string;
+  signals: string;
+}
+
+/**
+ * A season's name, what its emails mention (in plain words, for the scorer's
+ * signals in data/seasons.yaml) and what its brands run, by its recurring slug (the file's
+ * `season`). A season not listed here reads as "this seasonal campaign".
+ */
+const SEASON_WORDS: Record<string, SeasonWords> = {
+  'eoy-winter-clearance': {
+    title: 'End-of-Year & Winter Clearance',
+    sale: 'end-of-year or winter clearance',
+    signals: 'an after-Christmas, end-of-year, end-of-season, winter or New Year sale, or a clearance, markdown or warehouse sale,',
+  },
+  'valentines-day': {
+    title: "Valentine's Day",
+    sale: "Valentine's Day emails",
+    signals: "Valentine's Day or Galentine's Day",
+  },
+};
+
+export function seasonWords(season?: string): SeasonWords {
+  return (season && SEASON_WORDS[season]) || { title: 'Seasonal tracker', sale: 'this seasonal campaign', signals: 'this season' };
+}
+
+/** What counts as a brand having started a season, in plain words. */
+export function seasonStartedDefinition(season?: string): string {
+  return (
+    `A brand counts from its first email in our inbox that mentions ${seasonWords(season).signals} ` +
+    'in the subject, preheader, body (excluding the footer) or image alt text.'
+  );
+}
+
+/** "eoy-winter-clearance-2026-27" is season "eoy-winter-clearance", year "2026-27". */
+export function splitSeasonSlug(slug: string): { season: string; year?: string } {
+  const m = slug.match(/^(.+)-(\d{4}(?:-\d{2})?)$/);
+  return m ? { season: m[1]!, year: m[2] } : { season: slug };
 }
 
 /**
  * Words that depend on the kind of tracker, for every surface that has no
  * data to show (the pre-start page, the home card, the tracker index, the
  * OG image), including before a content file exists. Only a Black Friday
- * tracker has a signup list.
+ * tracker has a signup list. A season's words come from its slug.
  */
-export function trackerCopy(kind: TrackerKind, start: string, today: string = buildDay()) {
+export function trackerCopy(kind: TrackerKind, start: string, today: string = buildDay(), slug = '') {
   const year = start.slice(0, 4);
   const first = formatShort(firstUpdate(start));
   const started = hasStarted(start, today);
@@ -193,17 +235,19 @@ export function trackerCopy(kind: TrackerKind, start: string, today: string = bu
     };
   }
   if (kind === 'season') {
+    const { season, year: seasonYear } = splitSeasonSlug(slug);
+    const { title, sale } = seasonWords(season);
     return {
-      title: `Seasonal tracker ${year}`,
-      card: 'Which brands in our inbox have started this seasonal campaign, updated daily.',
+      title: `${title} ${(seasonYear ?? year).replace('-', '\u2013')}`,
+      card: `Which brands in our inbox have started ${sale}, updated daily.`,
       cardFinal: 'This seasonal tracker has wrapped up. See which brands participated, when, and the final numbers.',
-      description: `Which brands in our inbox have started this seasonal campaign. ${when}`,
+      description: `Which brands in our inbox have started ${sale}. ${when}`,
       lede: started
-        ? `${when} This page will show which brands in our inbox have started this season, updated daily.`
-        : `${when} From ${first}, this page shows which brands in our inbox have started this season, updated daily.`,
+        ? `${when} This page will show which brands in our inbox have started ${sale}, updated daily.`
+        : `${when} From ${first}, this page shows which brands in our inbox have started ${sale}, updated daily.`,
       h1,
       definitionHeading: 'What counts',
-      definition: 'A brand counts from its first email in our inbox matching the season signals in the subject, preheader, body (excluding the footer) or image alt text.',
+      definition: seasonStartedDefinition(season),
       signupList: undefined,
     };
   }

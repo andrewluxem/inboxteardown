@@ -1,8 +1,12 @@
-// Stripe webhook for the Watchlist, phase 0: RECORD ONLY. It verifies each
-// event, fetches the subscription's current state from Stripe (so replays and
-// out-of-order events converge), and upserts public.subscriptions. It does
-// not link subscriptions to logins and sends no invites; both arrive behind a
-// flag in launch week.
+// Stripe webhook for the Watchlist. It verifies each event, fetches the
+// subscription's current state from Stripe (so replays and out-of-order events
+// converge), and upserts public.subscriptions. A database trigger links the
+// purchase to a login with the same confirmed email
+// (migrations/20261230060000_link_purchases.sql).
+//
+// Member invites (optional): with MEMBER_INVITES=on, a live purchase with no
+// login gets one Supabase invite email to set a password. Like owner alerts,
+// an invite never changes the response Stripe gets.
 //
 // Deployed with --no-verify-jwt: Stripe sends no Supabase key; the Stripe
 // signature is the authentication.
@@ -27,6 +31,7 @@
 import * as Sentry from 'npm:@sentry/deno@11';
 import Stripe from 'npm:stripe@17';
 import { ownerAlertFor, type AlertContext } from './alerts.ts';
+import { inviteMember, type Purchase } from './invites.ts';
 import { HANDLED, lower, priceList, sessionEmail, subscriptionIdFrom, toRow, type PriceIds } from './lib.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -84,6 +89,7 @@ const crypto = Stripe.createSubtleCryptoProvider();
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') ?? '';
 const OWNER_ALERT_EMAIL = Deno.env.get('OWNER_ALERT_EMAIL') ?? '';
+const MEMBER_INVITES = Deno.env.get('MEMBER_INVITES') === 'on';
 const OWNER_ALERT_FROM = Deno.env.get('OWNER_ALERT_FROM') || 'Inbox Teardown <onboarding@resend.dev>';
 
 async function upsert(table: string, conflict: string, row: Record<string, unknown>): Promise<void> {
@@ -174,6 +180,23 @@ async function sendOwnerAlert(event: Stripe.Event, object: Record<string, unknow
   }
 }
 
+// Never throws, for the same reason as sendOwnerAlert.
+async function sendInvite(event: Stripe.Event, purchase: Purchase): Promise<void> {
+  if (!MEMBER_INVITES) return;
+  try {
+    const result = await inviteMember(purchase, SUPABASE_URL, SERVICE_ROLE_KEY);
+    console.log(`member invite for ${purchase.stripe_subscription_id}: ${result}`);
+  } catch (err) {
+    console.error(`member invite failed for ${purchase.stripe_subscription_id}: ${err instanceof Error ? err.message : String(err)}`);
+    try {
+      // Supabase's error text can repeat the address, so only the ids are reported.
+      await report('Member invite failed', { stripe_event_type: event.type, stripe_event_id: event.id, part: 'member_invite' }, 'warning');
+    } catch {
+      // Reporting is best effort too.
+    }
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   const signature = req.headers.get('stripe-signature');
@@ -219,6 +242,7 @@ Deno.serve(async (req) => {
       await sendOwnerAlert(event, object, {
         subscriptionId: subId, email: row.email, plan: row.plan, status: row.status, livemode: event.livemode,
       });
+      await sendInvite(event, row);
       return new Response('ok', { status: 200 });
     }
 

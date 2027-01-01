@@ -60,6 +60,12 @@ were included and skipped, and why, checks the plan against the built pages, and
 ones as 308 routes into `.vercel/output/config.json` (the `@astrojs/vercel` adapter's Build Output).
 Nothing is listed in `vercel.json`, so the map can land before or after the registry boards.
 
+`src/data/brand-variants.json` lists the sender names that belong to one brand ("Sephora Sale" is
+Sephora), as the scorer's registry does. The registry covers boards from Dec 16, 2026; the site merges
+older boards when it reads them (`src/lib/brand-variants.ts`). The board files and email URLs stay as
+published, and each old brand page redirects to the merged one. To merge another sender name, add its
+slug to the brand's `variants`, and to the registry so new boards publish it merged.
+
 ## Commands
 
 Requires Node 22+.

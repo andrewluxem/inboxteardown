@@ -1,10 +1,11 @@
 // Gate for the member (/app/) and admin (/admin/) dashboards. Runs only for
 // pages rendered on demand; every public page is prerendered and passes
-// straight through. Dashboard routes exist only on preview deploys for now
-// (src/integrations/dashboard-preview.ts).
+// straight through. Which deploys have dashboard routes at all is decided in
+// src/integrations/dashboard-preview.ts.
 import type { APIContext } from 'astro';
 import { defineMiddleware } from 'astro:middleware';
-import { areaOf, decide, loadMember, membersClient, membersConfig } from './lib/members';
+import { areaOf, decide, loadMember, membersClient } from './lib/members';
+import { membersConfig } from './lib/members-config';
 import { reportError } from './lib/monitoring';
 
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -32,7 +33,7 @@ async function gate(
   area: NonNullable<ReturnType<typeof areaOf>>,
   path: string,
 ): Promise<Response> {
-  const config = membersConfig();
+  const config = membersConfig(import.meta.env);
   if (!config) return new Response('Member sign-in is not configured on this deploy.', { status: 503 });
   const supabase = membersClient(config, context.request, context.cookies);
   context.locals.supabase = supabase;

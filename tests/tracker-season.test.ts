@@ -129,7 +129,7 @@ describe('seasonTrackerSchema', () => {
 describe('tracker-season helpers', () => {
   it('computes progress, headline, cards, rows, themes, and grid', () => {
     expect(trackerProgress(FIXTURE)).toMatchObject({ launched: 2, dayN: 2, totalDays: 36 });
-    expect(trackerHeadline(FIXTURE)).toEqual({ count: '2 of 4', rest: 'brands have started this season' });
+    expect(trackerHeadline(FIXTURE)).toEqual({ count: '2 of 4', rest: 'brands have started end-of-year or winter clearance' });
 
     const cards = seasonCards(FIXTURE);
     expect(cards.earliest).toEqual({ brand: 'Everlane', label: 'Before Dec 26' });
@@ -164,5 +164,17 @@ describe('tracker-season helpers', () => {
     });
     expect(seasonDefinition(FIXTURE)).not.toContain('\u2014');
     expect(seasonPreStartNote(FIXTURE)).not.toContain('\u2014');
+  });
+});
+
+describe('brandLifecycleLabel', () => {
+  it('leaves out an end call dated before the start', () => {
+    expect(brandLifecycleLabel({ sale_start: '2026-12-26', sale_end: '2026-12-23' })).toBe('Started Dec 26');
+  });
+
+  it('keeps an end call on or after the start, or with no start', () => {
+    expect(brandLifecycleLabel({ sale_start: '2026-12-26', sale_end: '2026-12-26' })).toBe('Started Dec 26; End call Dec 26');
+    expect(brandLifecycleLabel({ sale_start: '2026-12-24', sale_end: '2026-12-27' })).toBe('Started Dec 24; End call Dec 27');
+    expect(brandLifecycleLabel({ sale_end: '2026-12-23' })).toBe('End call Dec 23');
   });
 });

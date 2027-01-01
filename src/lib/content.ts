@@ -1,15 +1,17 @@
 // Build-time access to content. Cross-file rules that a per-file Zod schema
 // cannot express are enforced here and throw, which fails the build.
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { mergeBrand, mergeBrandVariants } from './brand-variants';
 import { brandPages, brandSlugs, flatten, windowEnd, type FlatEmail } from './brands';
 import { fillSiteTokens } from './site-tokens';
 import { trackerKind, unknownTrackerBrands, type TrackerKind } from './tracker';
 import type { ScoreboardDay } from './schemas';
+import type { EarlySeason } from './tracker-early';
 import { volumeStats, type VolumeStats } from './volume';
 
 let cachedDays: ScoreboardDay[] | undefined;
 
-/** All scoreboard days, oldest first. */
+/** All scoreboard days, oldest first, with each brand's sender names merged. */
 export async function getScoreboardDays(): Promise<ScoreboardDay[]> {
   if (cachedDays) return cachedDays;
   const entries = await getCollection('scoreboard');
@@ -26,7 +28,7 @@ export async function getScoreboardDays(): Promise<ScoreboardDay[]> {
       ids.set(e.id, entry.id);
     }
   }
-  cachedDays = entries.map((e) => e.data).sort((a, b) => a.date.localeCompare(b.date));
+  cachedDays = entries.map((e) => mergeBrandVariants(e.data)).sort((a, b) => a.date.localeCompare(b.date));
   return cachedDays;
 }
 
@@ -71,24 +73,41 @@ export async function getTeardowns(): Promise<TeardownEntry[]> {
   return entries.sort((a, b) => b.data.date.localeCompare(a.data.date) || b.data.number - a.data.number);
 }
 
-export const CURRENT_TRACKER = 'christmas-delivery-2026';
+export const CURRENT_TRACKER = 'eoy-winter-clearance-2026-27';
 /**
  * First day of the current tracker, and the single source for it: the page
  * shows a "First update" state before this date or until a content file exists, and
  * the current tracker's content file must use the same `start`.
  */
-export const CURRENT_TRACKER_START = '2026-12-01';
+export const CURRENT_TRACKER_START = '2026-12-26';
 /**
  * The current tracker's kind, for the words every surface uses while it has
  * no content file (its file's own kind wins once there is one).
  */
-export const CURRENT_TRACKER_KIND: TrackerKind = 'delivery';
+export const CURRENT_TRACKER_KIND: TrackerKind = 'season';
+
+/**
+ * A season whose page opens before its daily tracker: until its file is
+ * published with data, /tracker/<slug>/ shows TrackerEarly, built from the
+ * boards. Undefined when no season is coming up. Its dates come from the
+ * scorer's data/seasons.yaml.
+ */
+export const UPCOMING_SEASON: EarlySeason | undefined = {
+  slug: 'valentines-day-2027',
+  event: '2027-02-14',
+  start: '2027-01-24',
+  end: '2027-02-15',
+  theme: "Valentine's Day",
+};
 
 let cachedTrackers: CollectionEntry<'tracker'>[] | undefined;
 
 export async function getTrackers(): Promise<CollectionEntry<'tracker'>[]> {
   if (cachedTrackers) return cachedTrackers;
-  const entries = await getCollection('tracker');
+  // Trackers name brands by the same slugs as the boards, so they merge the same way.
+  const entries = (await getCollection('tracker')).map(
+    (t) => ({ ...t, data: { ...t.data, brands: t.data.brands.map((b) => mergeBrand(b)) } }) as CollectionEntry<'tracker'>,
+  );
   const boardSlugs = brandSlugs(await getAllEmails());
   for (const t of entries) {
     const unknown = unknownTrackerBrands(t.data, boardSlugs);

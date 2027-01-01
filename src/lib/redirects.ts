@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { BRAND_VARIANTS, mergeBrandVariants } from './brand-variants';
 import { brandPages, flatten, windowEnd } from './brands';
 import { brandRedirectsSchema, scoreboardSchema, type BrandRedirects, type ScoreboardDay } from './schemas';
 
@@ -81,7 +82,12 @@ export function vercelRedirectRoutes(active: Redirect[]): VercelRoute[] {
   }));
 }
 
-/** Parse and validate every scoreboard file in `dir`, oldest first. */
+/** The retired brand page of every merged sender name (src/data/brand-variants.json). */
+export function variantRedirects(): Redirect[] {
+  return [...BRAND_VARIANTS].map(([old, b]) => ({ source: brandPath(old), destination: brandPath(b.slug), permanent: true }));
+}
+
+/** Parse and validate every scoreboard file in `dir`, oldest first, with each brand's sender names merged. */
 export function readBoards(dir: string): ScoreboardDay[] {
   return readdirSync(dir)
     .filter((f) => f.endsWith('.md'))
@@ -90,7 +96,7 @@ export function readBoards(dir: string): ScoreboardDay[] {
       if (!m) throw new Error(`No frontmatter in ${join(dir, f)}`);
       const r = scoreboardSchema.safeParse(parse(m[1]!));
       if (!r.success) throw new Error(`${join(dir, f)} fails the scoreboard schema: ${r.error.message}`);
-      return r.data;
+      return mergeBrandVariants(r.data);
     })
     .sort((a, b) => a.date.localeCompare(b.date));
 }

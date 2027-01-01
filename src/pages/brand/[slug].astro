@@ -24,9 +24,10 @@ const checksNote = "This brand's scores use more than one version of the automat
 const rankDescription = peers ? `, rank ${brand.rank} of ${brand.rankOf} in ${industry}` : '';
 const kindLabel = { campaign: 'Campaign', welcome: 'Welcome', transactional: 'Transactional' } as const;
 const pct = (n: number, max: number) => `${((n / max) * 100).toFixed(1)}%`;
+const received = `${brand.sends.length} ${brand.sends.length === 1 ? 'email' : 'emails'}`;
 const lastReceived = brand.sends[0]!.email.sendDate;
 ---
-<Base title={brand.name} description={`${brand.name} marketing email scores for the last 30 days: ${brand.avgTotal.toFixed(1)}/${TOTAL_MAX} average${rankDescription}.`}>
+<Base title={`${brand.name} Email Marketing: Send Frequency and Scores`} description={`${brand.name} sent our inbox ${received} from ${formatShort(brand.windowStart)} to ${formatShort(brand.windowEnd)}, averaging ${brand.avgTotal.toFixed(1)}/${TOTAL_MAX}${rankDescription}. Independent counts and scores, updated every morning.`}>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <ol>
       <li><a href="/">Scoreboard</a></li>
@@ -39,6 +40,7 @@ const lastReceived = brand.sends[0]!.email.sendDate;
     {industry} · Tracked since <span class="num">{formatMedium(brand.trackedSince)}</span>
     {peers && <> · Rank <span class="num">{brand.rank}</span> of <span class="num">{brand.rankOf}</span> in {industry} (30 days)</>}
   </p>
+  <p>{brand.name} sent our inbox <strong class="num">{received}</strong> from {formatShort(brand.windowStart)} to {formatShort(brand.windowEnd)}.</p>
 
   <dl class="stats brand-stats">
     <div class="stat card">
@@ -47,7 +49,7 @@ const lastReceived = brand.sends[0]!.email.sendDate;
       {brand.mixedChecksVersions && <dd class="muted checks-note">{checksNote}</dd>}
     </div>
     <div class="stat card"><dt class="eyebrow label">Sends per week</dt><dd class="value">{brand.sendsPerWeek.toFixed(1)}{brand.coveredDays < FREE_WINDOW_DAYS && <small> over {brand.coveredDays} {brand.coveredDays === 1 ? 'day' : 'days'}</small>}</dd></div>
-    <div class="stat card"><dt class="eyebrow label">Hard fails</dt><dd class:list={['value', { accent: brand.hardFails > 0 }]}>{brand.hardFails}</dd></div>
+    <div class="stat card"><dt class="eyebrow label">Capped emails</dt><dd class:list={['value', { accent: brand.hardFails > 0 }]}>{brand.hardFails}</dd></div>
   </dl>
 
   <section class="section" aria-labelledby="strip-heading">

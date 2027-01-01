@@ -173,9 +173,10 @@ Markdown body.
 The tracker page is built from this file alone. It is served at
 `/tracker/<slug>/`.
 
-There are two kinds of tracker. A file without `kind` is a Black Friday
+There are three kinds of tracker. A file without `kind` is a Black Friday
 tracker (below, unchanged). A file with `kind: delivery` is a Christmas
-delivery tracker ("Tracker, kind: delivery" further down). The schema reads
+delivery tracker ("Tracker, kind: delivery" further down). A file with
+`kind: season` is any other season ("Tracker, kind: season"). The schema reads
 each file as exactly one of them.
 
 The page is always public: indexable, in the sitemap and the nav, and linked
@@ -324,6 +325,38 @@ What the page shows:
   send-by dates as a reference line linking USPS, and the note "Read from
   email text; text inside images is not read yet."
 
+## Tracker, kind: season
+
+Written by the scorer's `scripts/export_seasons.py` for each season in its
+`data/seasons.yaml` that is set to `publish: true`, with the nightly board, and
+rendered by `TrackerSeason.astro`. The fields are `seasonTrackerSchema` in
+`src/lib/schemas.ts`. The file is named after its `slug`: the season's
+recurring slug plus its year (`eoy-winter-clearance-2026-27`).
+
+To start the next season, change three things together:
+
+- `CURRENT_TRACKER`, `CURRENT_TRACKER_START` and `CURRENT_TRACKER_KIND` in
+  `src/lib/content.ts`.
+- The season's words in `SEASON_WORDS` in `src/lib/tracker.ts` (its name, what
+  its brands run, what counts).
+- The one tracker file the nightly publisher may write, in
+  `.github/workflows/auto-pr-scope.yml`.
+
+Merge that before the scorer publishes the season: the scope check refuses the
+nightly pull request, board included, if it carries a tracker file not named
+there.
+
+### The upcoming season's early page
+
+`UPCOMING_SEASON` in `src/lib/content.ts` (now `valentines-day-2027`) opens a
+season's page before its daily tracker. Until that season's file is published
+with data, `/tracker/<slug>/` renders `TrackerEarly.astro`: which tracked
+brands have named the season in a subject or preheader, read from the boards
+with the season's theme rule in `src/config/themes.ts`, plus timing from the
+finished trackers. It shows counts and dates only, never a subject line. The
+slug must be the one the scorer will write, so the daily tracker takes over
+the same URL. Starting the season still takes the three changes above.
+
 ## Pages: `src/content/pages/*.md`
 
 `methodology.md` and `privacy.md`. Frontmatter: `title`, `description`,
@@ -342,9 +375,9 @@ naming the file:
 - An email `id` that appears in more than one file.
 - A teardown that features an email id that does not exist.
 - A tracker brand whose `brand_slug` is not in any scoreboard file.
-- The current tracker (`CURRENT_TRACKER`, now `christmas-delivery-2026`)
-  whose `start` is not `CURRENT_TRACKER_START` (2026-12-01, in
+- The current tracker (`CURRENT_TRACKER`, now `eoy-winter-clearance-2026-27`)
+  whose `start` is not `CURRENT_TRACKER_START` (2026-12-26, in
   `src/lib/content.ts`), or whose kind is not `CURRENT_TRACKER_KIND`
-  (`delivery`). Those constants are the one place the start date and kind
+  (`season`). Those constants are the one place the start date and kind
   are set: the pre-start page reads them, and this check keeps the content
   file (and so the chart) in line with them.

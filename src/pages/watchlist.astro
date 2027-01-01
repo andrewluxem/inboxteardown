@@ -15,21 +15,14 @@ const included = [
   'A next-morning alert when a watched brand sends',
 ];
 ---
-<Base title="Watchlist" description="Pick up to 5 brands Inbox Teardown scores and follow every email we receive from them. Founding members lock in a lower rate.">
-  <div class="with-rail">
-    <div class="main">
+<Base title="Watchlist: Competitor Email Monitoring for Retail" description="Competitor email monitoring for retail teams: pick up to 5 brands Inbox Teardown scores and follow every email we receive from them. Founding members lock in a lower rate.">
+  <div class="wl-layout">
+    <div class="wl-intro">
       <p class="eyebrow">Watchlist · {selling ? 'Founding seats open' : 'Waitlist open'}</p>
       <h1 class="display wl-h1">Watch the brands that matter to you</h1>
       <p class="lede wl-lede">Pick up to 5 of the brands Inbox Teardown scores. Every marketing email we receive from them is scored on the public rubric the morning after, with a digest of all of it in your inbox every Monday.</p>
-      <section class="section wl-included" aria-labelledby="included-heading">
-        <h2 id="included-heading" class="eyebrow">What's included</h2>
-        <ul class="wl-list">
-          {included.map((item) => <li>{item}</li>)}
-        </ul>
-        <p class="muted wl-terms">Founding members don't wait for launch: within 48 hours of paying, we confirm your 5 brands and send a first brief on them, prepared by hand, then a new one every Monday until the Watchlist launches. Founding members keep their original rate for as long as their membership remains active. If the Watchlist has not launched by {f.refundBy}, all founding membership payments are automatically refunded in full. See the <a href="/terms/">terms</a> and <a href="/refunds/">refund policy</a>.</p>
-      </section>
     </div>
-    <aside class="rail" aria-label={selling ? 'Become a founding member' : 'Join the waitlist'}>
+    <aside class="wl-price" aria-label={selling ? 'Become a founding member' : 'Join the waitlist'}>
       <section class="card dark" aria-labelledby="price-heading">
         <p class="eyebrow">Founding rate</p>
         <p id="price-heading" class="price num">{f.monthlyPrice}</p>
@@ -37,8 +30,8 @@ const included = [
         <p class="wl-picked" data-picked data-brands={JSON.stringify(brandNames)} hidden>Starting with <strong data-picked-name></strong>. Pick your other 4 brands after checkout.</p>
         {selling ? (
           <div class="wl-buy">
-            {f.monthlyLink && <a class="btn btn--accent" data-checkout href={f.monthlyLink}>Founding monthly, {f.monthlyPrice}</a>}
-            {f.annualLink && <a class="btn btn--ghost wl-ghost" data-checkout href={f.annualLink}>Founding annual, {f.annualPrice}</a>}
+            {f.monthlyLink && <a class="btn btn--accent" data-checkout href={f.monthlyLink}>Monthly, {f.monthlyPrice}</a>}
+            {f.annualLink && <a class="btn btn--ghost wl-ghost" data-checkout href={f.annualLink}>Annual, {f.annualPrice}</a>}
             <p class="muted">First brief within 48 hours. Cancel anytime. Refunded in full if we haven't launched by {f.refundBy}.</p>
           </div>
         ) : (
@@ -49,32 +42,55 @@ const included = [
         )}
       </section>
     </aside>
+    <section class="section wl-included" aria-labelledby="included-heading">
+      <h2 id="included-heading" class="eyebrow">What's included</h2>
+      <ul class="wl-list">
+        {included.map((item) => <li>{item}</li>)}
+      </ul>
+      <p class="muted wl-terms">Founding members don't wait for launch: within 48 hours of paying, we confirm your 5 brands and send a first brief on them, prepared by hand, then a new one every Monday until the Watchlist launches. Founding members keep their original rate for as long as their membership remains active. If the Watchlist has not launched by {f.refundBy}, all founding membership payments are automatically refunded in full. See the <a href="/terms/">terms</a> and <a href="/refunds/">refund policy</a>.</p>
+    </section>
   </div>
 </Base>
 <script>
+  import { pageSource } from '../lib/purchase-source';
+
   // A brand page's "Watch <brand>" button links here with ?brand=<slug>.
   // Show it, and pass it to Stripe as client_reference_id so the purchase
-  // records which brand the buyer started from.
+  // records which brand the buyer started from. From any other page of ours,
+  // pass that page instead (page-pile, page-tracker-black-friday-2026).
   const slug = new URLSearchParams(location.search).get('brand');
   const box = document.querySelector<HTMLElement>('[data-picked]');
   const names: Record<string, string> = JSON.parse(box?.dataset.brands ?? '{}');
+  let source = pageSource(document.referrer, location.origin);
   if (slug && /^[a-z0-9-]{1,80}$/.test(slug) && Object.hasOwn(names, slug)) {
     const name = document.querySelector<HTMLElement>('[data-picked-name]');
     if (name && box) {
       name.textContent = names[slug]!;
       box.hidden = false;
     }
+    source = `brand-${slug}`;
+  }
+  if (source) {
     for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-checkout]')) {
       const url = new URL(a.href);
-      url.searchParams.set('client_reference_id', `brand-${slug}`);
+      url.searchParams.set('client_reference_id', source);
       a.href = url.toString();
     }
   }
 </script>
 <style>
-  .wl-h1 { margin-top: 12px; max-width: 14ch; }
+  /* On phones the price follows the intro; from 940px it sits beside both text blocks. */
+  .wl-layout { display: grid; gap: var(--gap); }
+  .wl-layout > * { min-width: 0; }
+  .wl-included { margin-top: 0; }
+  @media (min-width: 940px) {
+    .wl-layout { grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto 1fr; gap: 0 var(--gap); align-items: start; }
+    .wl-included { margin-top: 32px; }
+    .wl-price { grid-column: 2; grid-row: 1 / span 2; }
+  }
+  .wl-h1 { margin-top: 12px; max-width: 6.55em; }
   .wl-lede { margin-top: 18px; }
-  .wl-included { margin-top: 32px; max-width: var(--measure); }
+  .wl-included { max-width: var(--measure); }
   .wl-list { margin-top: 10px; padding-left: 1.2em; }
   .wl-list li { margin-top: 6px; }
   .wl-terms { margin-top: 14px; font-size: var(--text-sm); }
@@ -83,4 +99,5 @@ const included = [
   .wl-buy { display: grid; gap: 10px; margin-top: 16px; }
   .wl-picked { margin-top: 14px; font-size: var(--text-sm); }
   .wl-ghost { color: inherit; border-color: currentColor; }
+  .wl-ghost:hover { background: var(--ink-2); border-color: currentColor; }
 </style>

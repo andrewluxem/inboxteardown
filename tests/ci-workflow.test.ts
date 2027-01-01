@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
 const workflow = parse(readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'));
-const steps: { run?: string; name?: string }[] = workflow.jobs.ci.steps;
+const steps: { run?: string; name?: string; env?: Record<string, string> }[] = workflow.jobs.ci.steps;
 const gate = steps.find((s) => s.name?.startsWith('prelaunch'))!;
 
 const report = (fails: string[]) =>
@@ -38,6 +38,13 @@ describe('ci workflow', () => {
       'npm ci', 'npx vitest run', 'npx astro check', 'npm run build', '# Actions runs this with bash -e; prelaunch\'s exit code is judged below.',
     ]);
     expect(gate.run).toContain('npm run prelaunch');
+  });
+  it('cancels the run a new push replaces, per pull request, and has a time limit', () => {
+    expect(workflow.concurrency).toEqual({ group: 'ci-${{ github.event.pull_request.number }}', 'cancel-in-progress': true });
+    expect(workflow.jobs.ci['timeout-minutes']).toBe(15);
+  });
+  it('builds without fetching screenshot sizes', () => {
+    expect(steps.find((s) => s.run === 'npm run build')?.env).toEqual({ SHOT_SIZES: 'offline' });
   });
   it('passes when prelaunch passes or fails only on the signup endpoint', () => {
     expect(runGate(report([]), 0).code).toBe(0);

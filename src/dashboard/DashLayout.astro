@@ -1,6 +1,6 @@
 ---
-// Shell for every prototype dashboard page: never indexed, a banner that says
-// it is a prototype, and the member or admin sub-navigation.
+// Shell for every dashboard page: never indexed, a banner that says it is
+// unfinished, and the member or admin sub-navigation.
 import Base from '../layouts/Base.astro';
 
 interface Props {
@@ -29,10 +29,10 @@ const nav = area === 'app' ? appNav : adminNav;
 <Base title={title} noindex>
   <div slot="banner" class="banner proto-banner">
     <div class="wrap">
-      <span>{area === 'app' ? 'Preview · real scores · alerts and digests are not sending yet' : 'Preview · admin · members and Stripe data are live'}</span>
+      <span>{area === 'app' ? 'Early access · real scores · alerts and digests are not sending yet' : 'Preview · admin · members and Stripe data are live'}</span>
       <span class="who">
         {member && <span>Signed in as {member.email}</span>}
-        {member?.isAdmin && <a class="proto-switch" href={area === 'app' ? '/admin/' : '/app/'}>{area === 'app' ? 'Admin view' : 'Member view'}</a>}
+        {member?.isAdmin && import.meta.env.DASHBOARD_ADMIN && <a class="proto-switch" href={area === 'app' ? '/admin/' : '/app/'}>{area === 'app' ? 'Admin view' : 'Member view'}</a>}
         <form method="post" action="/logout/"><button class="linkish" type="submit">Sign out</button></form>
       </span>
     </div>

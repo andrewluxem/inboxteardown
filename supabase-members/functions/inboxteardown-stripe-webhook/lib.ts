@@ -93,7 +93,7 @@ export interface SubscriptionRow {
 
 /**
  * The subscriptions row for a Stripe subscription. Never carries user_id:
- * linking is a separate, later step and must not be overwritten here.
+ * a database trigger sets it, and it must not be overwritten here.
  */
 export function toRow(sub: Obj, email: string | null, prices: PriceIds, now = new Date()): SubscriptionRow {
   const items = ((sub.items as Obj | undefined)?.data as Obj[] | undefined) ?? [];
