@@ -57,7 +57,7 @@ export type Area = 'app' | 'admin' | 'auth' | null;
 export function areaOf(path: string): Area {
   if (/^\/admin(\/|$)/.test(path)) return 'admin';
   if (/^\/app(\/|$)/.test(path)) return 'app';
-  if (/^\/(login|logout)(\/|$)/.test(path)) return 'auth';
+  if (/^\/(login|logout|forgot-password|set-password)(\/|$)/.test(path)) return 'auth';
   return null;
 }
 

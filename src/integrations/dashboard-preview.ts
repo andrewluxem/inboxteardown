@@ -31,6 +31,8 @@ export const DASHBOARD_ROUTES: { pattern: string; entrypoint: string }[] = [
   { pattern: '/admin/jobs', entrypoint: './src/dashboard/admin/jobs.astro' },
   { pattern: '/login', entrypoint: './src/dashboard/login.astro' },
   { pattern: '/logout', entrypoint: './src/dashboard/logout.astro' },
+  { pattern: '/forgot-password', entrypoint: './src/dashboard/forgot-password.astro' },
+  { pattern: '/set-password', entrypoint: './src/dashboard/set-password.astro' },
 ];
 
 /** The dashboard routes a build with this environment contains. */
@@ -42,7 +44,7 @@ export function dashboardRoutes(env: Record<string, string | undefined> = proces
 
 const isAdminPath = (path: string) => /^\/admin(\/|$)/.test(path);
 
-export const isDashboardPath = (path: string) => /^\/(app|admin|login|logout)(\/|$)/.test(path);
+export const isDashboardPath = (path: string) => /^\/(app|admin|login|logout|forgot-password|set-password)(\/|$)/.test(path);
 
 export function dashboardPreview(): AstroIntegration {
   return {
