@@ -4,10 +4,10 @@ Everything here targets the dedicated Supabase project for Watchlist members,
 not the shared content-pipeline project that `../supabase/` (signups) targets.
 Keeping the two apart keeps member logins out of the content-pipeline user pool.
 
-Phase 0 (December 2026) is **record only**: the Stripe webhook keeps
-`public.subscriptions` current, and nothing links a subscription to a login or
-emails members. Linking and invites arrive behind a flag in launch week. The
-one email it does send is an owner alert to Andrew (see below).
+The Stripe webhook keeps `public.subscriptions` current, and the database links each
+purchase to the login with the same confirmed email. Invites to members are off until
+`MEMBER_INVITES` is set (see "Logins for paying members"). The webhook can also send
+owner alerts to Andrew (see below).
 
 ## Contents
 
@@ -18,9 +18,11 @@ one email it does send is an owner alert to Andrew (see below).
 | `migrations/20261226010000_product_access.sql` | Per-product access: `plan_products`, `comps.products`, `has_access(product)` |
 | `migrations/20261226020000_watchlists.sql` | `watchlist_brands`: saved brands, 5 per login, own rows only |
 | `migrations/20261219010000_owner_alerts.sql` | `owner_alerts`: one row per Stripe event an owner alert was claimed for |
+| `migrations/20261230060000_link_purchases.sql` | Links purchases to logins by confirmed email; `member_invites`, one row per invited purchase |
 | `functions/inboxteardown-stripe-webhook/` | Edge function: verifies the Stripe signature, fetches the subscription, upserts the row |
 
-Pure helpers live in `lib.ts` and `alerts.ts` and are tested by `tests/stripe-webhook.test.ts`.
+Pure helpers live in `lib.ts`, `alerts.ts` and `invites.ts` and are tested by
+`tests/stripe-webhook.test.ts` and `tests/member-invites.test.ts`.
 
 ## Setup
 
@@ -75,9 +77,38 @@ To take the pages down, remove either setting from Production and redeploy.
    Auto Confirm on.
 2. Give them access with an end date:
    `insert into public.comps (user_id, reason, products, expires_at) select id, 'Alpha tester', '{inbox}', '2027-02-28' from auth.users where email = 'tester@example.com';`
-3. Send them the address and password separately. They can't change the password themselves yet.
+3. Send them the address and password separately. They can change the password on their account page.
 
 To end access early, delete their `comps` row. To delete the account and its watchlist, delete the user.
+
+## Logins for paying members
+
+With invites on, a purchase leads to a login like this:
+
+1. The webhook records the purchase. If a login already has that email, confirmed, the
+   database links them and no invite is sent.
+2. Otherwise Supabase emails an invite that opens `/set-password/`.
+3. Setting a password confirms the email, which links the purchase and opens `/app/`.
+
+An expired invite is not a dead end: `/forgot-password/` sends the same person a new link.
+Someone who paid with a different email than their login is linked by hand:
+`update public.subscriptions set user_id = '<user id>' where stripe_subscription_id = '<sub id>';`
+
+To turn invites on:
+
+1. Apply `20261230060000_link_purchases.sql`.
+2. In Supabase > Authentication, set the site URL to `https://www.inboxteardown.com`, keep
+   public sign-ups off, set the minimum password length to 10, and set up custom SMTP.
+   Supabase's built-in sender only delivers to the project's own team.
+3. Point both email templates at the site. The default links would skip `/set-password/`,
+   and an email scanner opening one would use it up:
+   - Invite user: `{{ .SiteURL }}/set-password/?token_hash={{ .TokenHash }}&type=invite`
+   - Reset password: `{{ .SiteURL }}/set-password/?token_hash={{ .TokenHash }}&type=recovery`
+4. Deploy the webhook, then set its `MEMBER_INVITES` secret to `on`.
+5. For anyone who paid earlier, resend their `customer.subscription.created` event from Stripe.
+
+Check invites: `select * from public.member_invites order by created_at desc;`. A failed
+invite is not retried. Fix the cause in `error`, delete the row and resend the Stripe event.
 
 ## Owner alerts
 

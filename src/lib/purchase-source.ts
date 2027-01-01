@@ -3,7 +3,7 @@
 // visitor just left and stores nothing.
 
 /** Pages people check on the way to buying, so they are not a source. */
-const NOT_A_SOURCE = new Set(['watchlist', 'terms', 'refunds', 'privacy', 'founding-welcome', 'signed-up', 'login', 'app', 'admin']);
+const NOT_A_SOURCE = new Set(['watchlist', 'terms', 'refunds', 'privacy', 'founding-welcome', 'signed-up', 'login', 'forgot-password', 'set-password', 'app', 'admin']);
 
 /** `page-<path>` for one of our own pages ("/" is `page-home`), else null. */
 export function pageSource(referrer: string, origin: string): string | null {
