@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planFor, sessionEmail, subscriptionIdFrom, toRow } from '../supabase-members/functions/inboxteardown-stripe-webhook/lib';
+import { planFor, priceList, sessionEmail, subscriptionIdFrom, toRow } from '../supabase-members/functions/inboxteardown-stripe-webhook/lib';
 import { companyFrom, money, ownerAlertFor, sourceBrand, when } from '../supabase-members/functions/inboxteardown-stripe-webhook/alerts';
 
 const prices = { foundingMonthly: 'price_fm', foundingAnnual: 'price_fa', standardMonthly: 'price_sm' };
@@ -11,6 +11,16 @@ describe('stripe webhook helpers', () => {
     expect(planFor('price_sm', prices)).toBe('standard_monthly');
     expect(planFor('price_other', prices)).toBe('unknown');
     expect(planFor(null, prices)).toBe('unknown');
+  });
+
+  it('maps any number of Social and all-sites prices', () => {
+    const all = { ...prices, social: priceList(' price_s1, price_s2 ,'), teardown: priceList('price_t1') };
+    expect(planFor('price_s1', all)).toBe('social');
+    expect(planFor('price_s2', all)).toBe('social');
+    expect(planFor('price_t1', all)).toBe('teardown_monthly');
+    expect(planFor('price_fm', all)).toBe('founding_monthly');
+    expect(planFor('price_other', all)).toBe('unknown');
+    expect(priceList(undefined)).toEqual([]);
   });
 
   it('finds the subscription for each handled event shape', () => {
@@ -65,6 +75,17 @@ describe('owner alerts', () => {
     expect(a.text).toContain('https://dashboard.stripe.com/subscriptions/sub_9');
     expect(a.text).toContain(`by ${when(1797670800 + 48 * 3600)}`);
     expect(ownerAlertFor('checkout.session.completed', { mode: 'payment' }, ctx)).toBeNull();
+  });
+
+  it('keeps the Inbox brief out of alerts for other plans, and explains an unknown price', () => {
+    const session = { mode: 'subscription', amount_total: 100, currency: 'usd', created: 1797670800 };
+    const social = ownerAlertFor('checkout.session.completed', session, { ...ctx, plan: 'social' })!;
+    expect(social.subject).toBe('New member: buyer@acme.com');
+    expect(social.text).toContain('Plan: Social Watchlist');
+    expect(social.text).not.toContain('48-hour');
+    const unknown = ownerAlertFor('checkout.session.completed', session, { ...ctx, plan: 'unknown' })!;
+    expect(unknown.text).toContain('opens no site');
+    expect(unknown.text).not.toContain('48-hour');
   });
 
   it('flags test mode and falls back to the email without a company', () => {

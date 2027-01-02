@@ -1,12 +1,24 @@
 // Pure helpers for the Stripe webhook: no Deno or network APIs, so vitest can
 // import them (tests/stripe-webhook.test.ts).
 
-export type Plan = 'founding_monthly' | 'founding_annual' | 'standard_monthly' | 'unknown';
+export type Plan = 'founding_monthly' | 'founding_annual' | 'standard_monthly' | 'teardown_monthly' | 'social' | 'unknown';
+
+/** The plans sold on inboxteardown.com; they come with the hand-built brief. */
+export const INBOX_PLANS: ReadonlySet<string> = new Set<Plan>(['founding_monthly', 'founding_annual', 'standard_monthly']);
 
 export interface PriceIds {
   foundingMonthly?: string;
   foundingAnnual?: string;
   standardMonthly?: string;
+  /** All-sites membership prices. */
+  teardown?: string[];
+  /** Social Teardown Watchlist prices. */
+  social?: string[];
+}
+
+/** The price ids in a comma-separated secret. */
+export function priceList(value: string | undefined): string[] {
+  return (value ?? '').split(',').map((id) => id.trim()).filter(Boolean);
 }
 
 /** The plan a Stripe price id stands for; unknown prices are kept, not dropped. */
@@ -15,6 +27,8 @@ export function planFor(priceId: string | null | undefined, prices: PriceIds): P
   if (priceId === prices.foundingMonthly) return 'founding_monthly';
   if (priceId === prices.foundingAnnual) return 'founding_annual';
   if (priceId === prices.standardMonthly) return 'standard_monthly';
+  if (prices.teardown?.includes(priceId)) return 'teardown_monthly';
+  if (prices.social?.includes(priceId)) return 'social';
   return 'unknown';
 }
 

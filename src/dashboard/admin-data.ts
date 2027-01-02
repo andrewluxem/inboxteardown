@@ -34,6 +34,7 @@ export const PLAN_NAMES: Record<string, string> = {
   founding_annual: 'Founding annual',
   standard_monthly: 'Standard monthly',
   teardown_monthly: 'Teardown membership',
+  social: 'Social Watchlist',
   unknown: 'Unknown price',
 };
 

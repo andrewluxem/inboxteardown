@@ -3,6 +3,8 @@
 // Pure, like lib.ts, so vitest can import it (tests/stripe-webhook.test.ts).
 // Sending, the once-per-event claim and error handling live in index.ts.
 
+import { INBOX_PLANS } from './lib.ts';
+
 type Obj = Record<string, unknown>;
 
 export type AlertKind = 'new_member' | 'payment_failed' | 'cancel_scheduled' | 'canceled';
@@ -29,6 +31,8 @@ const PLAN_LABEL: Record<string, string> = {
   founding_monthly: 'Founding monthly',
   founding_annual: 'Founding annual',
   standard_monthly: 'Standard monthly',
+  teardown_monthly: 'Teardown membership',
+  social: 'Social Watchlist',
 };
 const planLabel = (plan: string): string => PLAN_LABEL[plan] ?? `Unknown plan (${plan})`;
 
@@ -98,16 +102,19 @@ export function ownerAlertFor(type: string, object: Obj, ctx: AlertContext, prev
       const created = num(object.created);
       const details = object.customer_details as Obj | undefined;
       const discount = num((object.total_details as Obj | undefined)?.amount_discount);
-      return build('new_member', `New founding member: ${company ?? who}`, ctx, [
+      const inbox = INBOX_PLANS.has(ctx.plan);
+      const brief = created === null
+        ? 'Start the 48-hour brief: confirm their 5 brands and send the first hand-built brief.'
+        : `Start the 48-hour brief: confirm their 5 brands and send the first hand-built brief by ${when(created + 48 * 3600)}.`;
+      const unmapped = "The webhook doesn't recognize this price, so it opens no site. If it is a Teardown membership, add the price id to the webhook's secrets and resend this event from Stripe.";
+      return build('new_member', `New ${inbox ? 'founding ' : ''}member: ${company ?? who}`, ctx, [
         `Email: ${who}`,
         `Name: ${str(details?.name) ?? 'not given'}`,
         `Company: ${company ?? 'not given'}`,
         `Charged today: ${money(num(object.amount_total), object.currency)}${discount ? ` (after a ${money(discount, object.currency)} discount)` : ''}`,
         `Came from: ${brand ? `the ${brand} brand page` : 'a direct Payment Link (no brand page)'}`,
         created === null ? null : `Bought: ${when(created)}`,
-      ], created === null
-        ? 'Start the 48-hour brief: confirm their 5 brands and send the first hand-built brief.'
-        : `Start the 48-hour brief: confirm their 5 brands and send the first hand-built brief by ${when(created + 48 * 3600)}.`);
+      ], inbox ? brief : ctx.plan === 'unknown' ? unmapped : undefined);
     }
 
     case 'invoice.payment_failed': {

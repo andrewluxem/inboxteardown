@@ -17,6 +17,7 @@ owner alerts to Andrew (see below).
 | `migrations/20261216010000_member_access.sql` | `admins`, `comps`, the access functions and member read policies |
 | `migrations/20261226010000_product_access.sql` | Per-product access: `plan_products`, `comps.products`, `has_access(product)` |
 | `migrations/20261226020000_watchlists.sql` | `watchlist_brands`: saved brands, 5 per login, own rows only |
+| `migrations/20261226213000_social_plan.sql` | The `social` plan, which opens Social only |
 | `migrations/20261219010000_owner_alerts.sql` | `owner_alerts`: one row per Stripe event an owner alert was claimed for |
 | `migrations/20261230060000_link_purchases.sql` | Links purchases to logins by confirmed email; `member_invites`, one row per invited purchase |
 | `functions/inboxteardown-stripe-webhook/` | Edge function: verifies the Stripe signature, fetches the subscription, upserts the row |
@@ -54,8 +55,12 @@ Inbox, Page and Social Teardown share this project. Each site calls
 - Founding plans open Inbox only.
 - A comp opens the products it lists, Inbox by default:
   `insert into public.comps (user_id, reason, products, expires_at) values ('<user id>', 'Alpha tester', '{inbox}', '2027-02-28');`
-- `teardown_monthly` is reserved for the planned membership. The webhook doesn't map a
-  price to it yet, so don't sell it until that ships.
+- `social` is the Social Watchlist and opens Social only. `teardown_monthly` is the
+  planned membership for all three sites.
+- The webhook maps prices to those two plans from the optional secrets
+  `STRIPE_PRICES_SOCIAL` and `STRIPE_PRICES_TEARDOWN` (price ids, comma separated). Set
+  the secret before selling a price. If one sells first it is recorded as `unknown`:
+  set the secret, then resend the event from Stripe.
 
 Apply new migrations one at a time from this repo. The live migration versions differ
 from these file names, so `supabase db push` would try to run old ones again.

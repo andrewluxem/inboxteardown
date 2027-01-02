@@ -16,6 +16,8 @@
 // STRIPE_WEBHOOK_SECRET, and the price ids STRIPE_PRICE_FOUNDING_MONTHLY,
 // STRIPE_PRICE_FOUNDING_ANNUAL, STRIPE_PRICE_STANDARD_MONTHLY (optional),
 // and SENTRY_DSN (optional: when set, failures are reported to Sentry).
+// STRIPE_PRICES_SOCIAL and STRIPE_PRICES_TEARDOWN (optional) hold the price ids,
+// comma separated, of the Social Watchlist and the all-sites membership.
 //
 // Owner alerts (optional): with RESEND_API_KEY and OWNER_ALERT_EMAIL set, the
 // owner gets one plain-text email per new founding member, failed payment,
@@ -30,7 +32,7 @@ import * as Sentry from 'npm:@sentry/deno@11';
 import Stripe from 'npm:stripe@17';
 import { ownerAlertFor, type AlertContext } from './alerts.ts';
 import { inviteMember, type Purchase } from './invites.ts';
-import { HANDLED, lower, sessionEmail, subscriptionIdFrom, toRow, type PriceIds } from './lib.ts';
+import { HANDLED, lower, priceList, sessionEmail, subscriptionIdFrom, toRow, type PriceIds } from './lib.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -39,6 +41,8 @@ const PRICES: PriceIds = {
   foundingMonthly: Deno.env.get('STRIPE_PRICE_FOUNDING_MONTHLY') ?? undefined,
   foundingAnnual: Deno.env.get('STRIPE_PRICE_FOUNDING_ANNUAL') ?? undefined,
   standardMonthly: Deno.env.get('STRIPE_PRICE_STANDARD_MONTHLY') ?? undefined,
+  teardown: priceList(Deno.env.get('STRIPE_PRICES_TEARDOWN')),
+  social: priceList(Deno.env.get('STRIPE_PRICES_SOCIAL')),
 };
 
 // Edge functions share one isolate across requests, so Sentry's automatic
